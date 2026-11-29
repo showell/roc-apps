@@ -2,8 +2,8 @@
 -- This script publishes roc-js-interpreter's two pages to staging: the
 -- JavaScript playground at site/live/js/ and its book, A JavaScript
 -- Interpreter in Roc, at site/live/js-book/, as site/publish_markdown.shale
--- does for roc-markdown's playground. Both pages are unlisted: no card on the
--- landing page links them.
+-- does for roc-markdown's playground. The landing page's KavaScript card
+-- links the playground; no card links the book.
 --
 --   cd <roc-apps checkout> && shale site/publish_roc_js.shale
 --   cd <roc-apps checkout> && shale site/publish_roc_js.shale dry=1
