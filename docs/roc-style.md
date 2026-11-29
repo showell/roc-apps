@@ -613,6 +613,11 @@ Roc's own rules are in the langref's
   save = button({ label: "Save" })
   cancel = button({ label: "Cancel", width: Fill, state: Disabled })
   ```
+
+  At the pin a default belongs to a nominal type: `??` is taken in the
+  backing record of a `:=` declaration, as here, and `roc check` refuses it
+  in a type alias, an inline annotation or a nested record. A caller passes
+  a plain record literal, and the fields it leaves out take their defaults.
 - **A default that means "let the platform decide" is a tag** (`Auto`,
   `Inherit`), never a `0` or a `""` that stands for it.
 - **A field is defaulted (`??`) unless its presence matters; only then is
@@ -1009,37 +1014,20 @@ is the base; these rules sharpen it.
   	Ok({})
   }
   ```
-- **Best-effort work runs in an aside, and gives back what it could not
+- **Best-effort work fails only itself, and gives back what it could not
   spend.** Work the request does not stand on (a broadcast, a welcome)
-  runs between `Host.mark_aside!(Begin)` and `Host.mark_aside!(End)`: a read
-  that fails there fails the aside, never the request. Whatever the work was
-  owed is handed back to the host when it did not happen, so it is tried
-  again later rather than lost. `Begin` answers nothing, so its call stands
-  alone; `End` answers how the aside went, which the `match` reads, so no
-  answer is thrown away.
+  answers its own `Try`, which the caller reads where the work is done: a
+  failure there is counted and the request goes on. Whatever the work was
+  owed is handed back when it did not happen, so it is tried again later
+  rather than lost. Nothing is thrown away: the `match` reads every answer.
 
   ```roc
-  Host.mark_aside!(Begin)
-  told = came_online!(who)
-  match (Host.mark_aside!(End).status, told) {
-  	(Done, Ok({})) => {}
-  	_ => Host.presence_unspent!({})
-  }
-  ```
-- **A failure that must not fail the request travels by an aside, not by
-  each primitive.** The primitives fail the same way everywhere (the
-  request, or the aside around them); `End` answers the aside's `fault`,
-  the host's error as a number the Roc carries and never reads, for the
-  counter that says it. Asides nest, so a step that must not fail the
-  aside around it (one member's feed, inside the welcome's message) gets
-  its own. Example: one member's feed entry, written in its own aside,
-  published only if the write held, its fault counted if not.
-
-  ```roc
-  ended = Host.mark_aside!(End)
-  match ended.status {
-  	Done => Host.publish!(key, event)
-  	Failed => Host.count!(FanoutFailure, Fanout.failure(surface, details))
+  match Feed.write!(member, entry) {
+  	Ok({}) => Feed.publish!(member, entry)
+  	Err(fault) => {
+  		Metrics.count!(FeedWriteFailed, fault)
+  		Feed.hand_back!(member, entry)
+  	}
   }
   ```
 
@@ -1094,8 +1082,10 @@ is the base; these rules sharpen it.
   chat's `docs!` only split `/post` from the rest for its one caller, a
   match whose other arms make the same split in place. Two kinds stay: a
   one-caller function that is a rule's one home, and the public name of a
-  function the twins hold to its Zig. A `##` doc doesn't keep one; if
-  documenting a helper would take more text than its body, inline it. A
+  function the twins hold to its Zig. A `##` doc doesn't keep one, unless
+  it says the function is a rule's one home in those words (the hunt reads
+  them); if documenting a helper would take more text than its body, inline
+  it. A
   function nothing reaches goes.
 - **Don't break a coherent flow into pieces.** Ten readable lines beat five
   two-line helpers: each helper is one more name to remember and one more
@@ -1463,8 +1453,9 @@ is the base; these rules sharpen it.
     constant); `entry`, the same for a recursion's start; `constant`, a pure
     function of `{}`; `bool_param`, a flag passed as a Bool, which only
     `types=1` can see; `dead`, a function nothing reaches; and `single`, a
-    one-caller helper of up to four lines that is no rule's one home and no
-    twin's public name (a `##` doc doesn't keep one). Safari's gate holds all six, and `unused_api` and `same_branches`
+    one-caller helper of up to four statements (and 96 syntax-tree nodes,
+    two ways through) that no expect or test reaches and whose `##` doc, if
+    any, doesn't call it a rule's one home. Safari's gate holds all six, and `unused_api` and `same_branches`
     print as questions;
   - `check_how_failure_is_reported.shale`: `error_alias` (a result's `Try` whose error is a shared
     alias, not its tags in place), `optional_tag` (a tag named as an optional,

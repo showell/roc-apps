@@ -409,16 +409,21 @@ planted cases, and let the compiler judge any rewrite.
   record.
 - **The recipes.** `find_awkward_names` (awkward names, tense, container words),
   `check_how_failure_is_reported` (an error alias, an optional tag), `find_functions_and_parameters_that_dont_earn_their_keep` (a
-  one-caller wrapper, a fixed parameter), `find_calls_nested_three_deep`, `find_and_remove_extra_parentheses`
-  (an emitter's braceless `if`s and wrapped bodies), `check_and_fix_group_stacking` (a group that should stack or unstack,
+  one-caller wrapper, a fixed parameter), `find_calls_nested_three_deep` (and `concat_chain`, a `concat` of a
+  `concat`), `find_and_remove_extra_parentheses` (an emitter's wrapped
+  bodies and `else { if }` blocks), `check_and_fix_group_stacking` (a group that should stack or unstack,
   or a line past 100 columns), `wrap_long_lines_with_trailing_commas` (trailing commas so `roc fmt`
   stacks or joins groups), `rewrite_module_calls_as_method_calls`, `compare_machine_code` (two builds the same machine
   code, the judge of a pure reformat) and `write_tree_patch`. Each is a recipe,
   not a builtin: copy one and change it for the job.
 - **A finding is a question for a reader.** Each prints
   `path:line: check: why`. Fix it, or answer it in the code the hunt
-  reads: `find_functions_and_parameters_that_dont_earn_their_keep`' `single`, for instance, accepts a one-caller
-  wrapper that a `##` doc or an `expect` keeps. A gate holds each hunt it
+  reads: `find_functions_and_parameters_that_dont_earn_their_keep`' `single`, for instance, leaves a one-caller
+  helper of up to four statements that an `expect` or a test reaches, or
+  whose `##` doc calls it a rule's one home; any other doc keeps nothing.
+  `find_names_and_docs_that_say_too_little`'s `expect_doc` reads only the
+  files a change touches (its `since=`), so a file you touch leaves with a
+  `##` doc before each top-level `expect`. A gate holds each hunt it
   runs at zero, never at a count.
 - **A rule a script can check gets a check, and a gate runs it.**
   `docs/roc-style.md`, "Testing and enforcement", lists the hunts. roc-chat's
