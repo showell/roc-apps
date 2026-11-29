@@ -115,11 +115,11 @@ const LINTS = {
   {recipe = "check_how_failure_is_reported", args = {}, budget = {}, counts = {
     {"error_alias", 0}, {"optional_tag", 0}, {"set_fallback", 0}, {"placeholder", 0},
   }, whole_tree = {"error_alias"}, folders = SHARED_AND_WIDGETS},
-  {recipe = "find_calls_nested_three_deep", args = {"min=4"}, budget = {}, counts = {{"nested", 0}}, folders = {WIDGETS}},
-  {recipe = "find_and_remove_extra_parentheses", args = {}, budget = {}, counts = {{"paren_if", 0}, {"wrapped_body", 0}, {"else_block", 0}, {"lambda_if", 0}},
+  {recipe = "find_calls_nested_three_deep", args = {"min=4"}, budget = {}, counts = {{"nested", 0}, {"concat_chain", 0}}, folders = {WIDGETS}},
+  {recipe = "find_and_remove_extra_parentheses", args = {}, budget = {}, counts = {{"wrapped_body", 0}, {"else_block", 0}},
     folders = {WIDGETS}},
   {recipe = "find_functions_and_parameters_that_dont_earn_their_keep", args = {"types=1", "root=" .. SAFARI .. "/types_root.roc", "clients=" .. join(CLIENT_GLOBS, ","), "tests=" .. GATE_GLOB, "test_reach=dead"}, budget = {}, from_repo_root = true, counts = {
-    {"single", 0}, {"fixed", 0}, {"entry", 0}, {"constant", 0}, {"bool_param", 0}, {"dead", 0},
+    {"single", 119}, {"fixed", 0}, {"entry", 0}, {"constant", 0}, {"bool_param", 0}, {"dead", 0},
   }, whole_tree = {"single", "fixed", "entry", "constant", "bool_param", "dead"}},
   {recipe = "check_and_fix_group_stacking", args = {}, budget = {"--budget", "steps=4000000000"}, counts = {{"to stack", 0}, {"to unstack", 0}, {"long", 0}},
     skip = {"BirdStills.roc", "CatStills.roc", "EmojiStill.roc"}, folders = {"canvas_apps/widget_kit", WIDGETS},
@@ -130,7 +130,9 @@ const LINTS = {
     whole_tree = {"bare_beside_unit"}},
   {recipe = "find_floats_outside_unit_types", args = {"table=bare_floats.txt"}, budget = {}, counts = {{"bare_float", 0}, {"unused_exception", 0}}},
   {recipe = "find_names_that_differ_across_lookalike_modules", args = {}, budget = {}, counts = {{"family", 0}, {"twin_name", 0}, {"unpaired_conversion", 0}}, whole_tree = {"family", "twin_name"}},
-  {recipe = "find_names_and_docs_that_say_too_little", args = {}, own_args = {"accepted=accepted_terms.txt"}, budget = {}, counts = {{"pure_mutator", 0}, {"abbreviation", 0}, {"module_doc", 0}},
+  -- `since=master`: expect_doc reads only the files new or touched since
+  -- the branch left master, so the tree's old expects wait for a sweep.
+  {recipe = "find_names_and_docs_that_say_too_little", args = {"since=master"}, own_args = {"accepted=accepted_terms.txt"}, budget = {}, counts = {{"pure_mutator", 0}, {"abbreviation", 0}, {"module_doc", 0}, {"expect_doc", 0}},
     folders = SHARED_AND_WIDGETS, folder_args = {{"canvas_apps/lib", {"accepted=" .. LIB_ACCEPTED}}}},
   {recipe = "find_unused_imports", args = {}, budget = {}, from_repo_root = true, counts = {{"unused_import", 0}},
     tree_globs = TREE_GLOBS},

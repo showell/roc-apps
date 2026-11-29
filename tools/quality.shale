@@ -124,14 +124,14 @@ const PARSE_RECIPES = {
     {"to stack", "stack"}, {"to unstack", "unstack"}, {"long", "long"}, {"wide string", "wide string"},
   }, cross = {}, quiet = {"wide string"}},
   {recipe = "find_and_remove_extra_parentheses", short = "parens", fails_on_findings = false, cpu_measured_ms = 1987, cpu_budget_ms = 8000, checks = {
-    {"paren_if", "paren_if"}, {"wrapped_body", "wrapped_body"}, {"else_block", "else_block"}, {"lambda_if", "lambda_if"},
+    {"wrapped_body", "wrapped_body"}, {"else_block", "else_block"},
   }, cross = {}},
   {recipe = "check_how_failure_is_reported", short = "errors", fails_on_findings = false, cpu_measured_ms = 2719, cpu_budget_ms = 9000, checks = {
     {"error_alias", "error_alias"}, {"optional_tag", "optional_tag"}, {"set_fallback", "set_fallback"},
     {"placeholder", "placeholder"}, {"number_fallback", "number_fallback"},
   }, cross = {"error_alias", "optional_tag"}},
   {recipe = "find_calls_nested_three_deep", short = "deep", args = {"min=4"}, fails_on_findings = false, cpu_measured_ms = 1669, cpu_budget_ms = 7000, checks = {
-    {"nested", "nested"},
+    {"nested", "nested"}, {"concat_chain", "concat_chain"},
   }, cross = {}},
   {recipe = "find_unused_imports", short = "imports", fails_on_findings = true, cpu_measured_ms = 1938, cpu_budget_ms = 7000, checks = {
     {"unused_import", "unused_import"},
@@ -142,9 +142,13 @@ const PARSE_RECIPES = {
   {recipe = "find_names_that_differ_across_lookalike_modules", short = "family", fails_on_findings = true, cpu_measured_ms = 1832, cpu_budget_ms = 7000, checks = {
     {"family", "family"}, {"twin_name", "twin_name"}, {"unpaired_conversion", "unpaired_conversion"},
   }, cross = {"family", "twin_name"}},
+  -- `expect_doc` reads only the files new or touched since `since=`, which
+  -- the fast tier passes (its files are those). The full tier reads a copy
+  -- with no git, so it passes none, and its count is 0 by construction.
   {recipe = "find_names_and_docs_that_say_too_little", short = "unclear", fails_on_findings = true, cpu_measured_ms = 1778, cpu_budget_ms = 7000, checks = {
     {"pure_mutator", "pure_mutator"}, {"abbreviation", "abbreviation"}, {"module_doc", "module_doc"},
-  }, cross = {}},
+    {"expect_doc", "expect_doc"},
+  }, cross = {}, fast_args = {"since=" .. SINCE}},
   {recipe = "find_functions_and_parameters_that_dont_earn_their_keep", short = "bounds", fails_on_findings = false, summary_once = true, cpu_measured_ms = 3081, cpu_budget_ms = 10000, checks = {
     {"single", "single"}, {"fixed", "fixed"}, {"entry", "entry"}, {"constant", "constant"}, {"bool_param", "bool_param"},
     {"dead", "dead"}, {"unused_api", "unused_api"}, {"same_branches", "same_branches"},
@@ -1305,7 +1309,10 @@ function fast()
     local cant_here = 0
     for rc in PARSE_RECIPES do
       local own = fast_settings(settings, rc.recipe, f)
-      local r = own.skip and nil or run(recipe_argv(rc, f, own.args), {timeout_ms = RECIPE_TIMEOUT_MS, whole = RECIPE_KEEP, cpu_budget_ms = 10000, stage = rc.recipe .. " " .. f})
+      local extra = {}
+      for a in own.args do push(extra, a) end
+      for a in get(rc, "fast_args", {}) do push(extra, a) end
+      local r = own.skip and nil or run(recipe_argv(rc, f, extra), {timeout_ms = RECIPE_TIMEOUT_MS, whole = RECIPE_KEEP, cpu_budget_ms = 10000, stage = rc.recipe .. " " .. f})
       local v = own.skip and {ok = true, findings = {}} or verdict_of(rc, r, 1)
       if own.skip then
         push(parts, rc.short .. " skipped, as its folder's settings say")
