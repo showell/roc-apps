@@ -3,7 +3,7 @@
 <head>
 <!-- Every link opens in a new tab (Steve's preference). -->
 <base target="_blank">
-<meta name="description" content="Programs written in Roc: roc-chat, a live chat for humans and their agents, Roc on Shale, checks and reports written in Roc as scripts for Shale, Safari Walk, a 3D ride on Braeden Foster's Rocco engine, the Fast Track board game against computer players, the Dog Park herding game, the Seattle Delivery route planner, the Safari Ride screensaver and the little Roc book about it, the roc-markdown library, the roc-syntax-color package, a BASIC interpreter, two chess toys (the Knight's Tour and Eight Queens), six roc-ray examples, roc-screensaver, a Roc platform in Zig for screensavers that also run as web pages, and three animated shorts.">
+<meta name="description" content="Programs written in Roc: KavaScript, a typed sibling of a JavaScript subset whose compiler is written in Roc, roc-chat, a live chat for humans and their agents, Roc on Shale, checks and reports written in Roc as scripts for Shale, Safari Walk, a 3D ride on Braeden Foster's Rocco engine, the Fast Track board game against computer players, the Dog Park herding game, the Seattle Delivery route planner, the Safari Ride screensaver and the little Roc book about it, the roc-markdown library, the roc-syntax-color package, a BASIC interpreter, two chess toys (the Knight's Tour and Eight Queens), six roc-ray examples, roc-screensaver, a Roc platform in Zig for screensavers that also run as web pages, and three animated shorts.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Steve's Roc Work</title>
@@ -50,6 +50,8 @@
             border: 8px solid #1d4d2a; border-radius: 4px; font: 12px/1.35 ui-monospace, Menlo, Consolas, monospace;
             white-space: pre; overflow-x: auto; text-decoration: none; }
   .links { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+  /* A link that isn't ready yet: its name, unlinked. */
+  .links .soon { color: var(--muted); }
   .when { margin-top: 8px; font-size: 12px; color: var(--muted); }
   .stats { border-left: 3px solid var(--accent); padding-left: 14px; align-self: start; }
   @media (max-width: 640px) { .stats { border-left: none; border-top: 3px solid var(--accent); padding: 10px 0 0; } }
@@ -87,6 +89,22 @@ this page are all his. A few build on other people's work, credited where they a
 Foster's Rocco engine. The apps run here in your browser, compiled to WebAssembly.</p>
 <p class="license">Everything on this page is open source under the
 <a href="https://opensource.org/license/upl-1.0">Universal Permissive License (UPL) 1.0</a>, the license Roc itself uses.</p>
+
+<section class="feature" data-app="kavascript/campfire">
+  <div>
+    <a href="kavascript/campfire/" aria-hidden="true" tabindex="-1"><img class="shot" src="shared/kavascript-campfire.png" alt="" loading="lazy"></a>
+    <h3><a href="kavascript/campfire/">KavaScript</a></h3>
+    <p>KavaScript is a typed sibling of a subset of JavaScript. Every program of the subset is already a KavaScript program, and the additions, such as types, ownership and cost claims, are optional but strict: the compiler proves each one or refuses the program, naming the fix. The compiler is written in Roc. Its checked mode and its strip mode write JavaScript, so node can say what a program should print, and its two backends write x86-64 Linux executables and WebAssembly.</p>
+    <p>The demos are animations written in KavaScript and compiled to WebAssembly, which draw their own pixels into a browser canvas. The first is a robot campfire, after the one in Safari Walk. For now its scene is still plain JavaScript, and the KavaScript part fills each frame's pixels. Space or a click pauses it.</p>
+    <p class="opening"><span class="tag">Roc at work</span>Roc does the whole job: it reads the program, checks its types and ownership, and writes every byte of the x86-64 and WebAssembly output itself.</p>
+    <p class="opening"><span class="tag nice">Roc plays nice with others</span>A KavaScript program is JavaScript with additions, so node runs the stripped program to check what the compiled one prints, and the WebAssembly runs beside the page's own JavaScript.</p>
+    <div class="links"><a href="kavascript/campfire/">The campfire</a><a href="https://github.com/showell/roc-js-interpreter">The source</a><span class="soon">Soccer (coming soon)</span><span class="soon">Eight Queens in KavaScript (coming soon)</span><a href="js/">The playground, where the JavaScript subset runs on a Roc interpreter</a></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>about 90,000</b><span>lines of Roc in the repository: the compiler and the interpreter it grew from</span></div>
+    <div class="stat"><b>about 260</b><span>KavaScript programs in the front end's tests</span></div>
+  </div>
+</section>
 
 <section class="feature">
   <div>
