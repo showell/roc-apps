@@ -43,7 +43,8 @@ numbers, or a file read that bypasses its module, is a Shale hunt. See
 1. [Principles](#principles)
 2. [Naming](#naming)
 3. [Types and data](#types-and-data): tags, records, nominal and opaque types,
-   decoding at the door
+   decoding at the door, configuration, record builders, type annotations
+   and well-known methods
 4. [Text and bytes](#text-and-bytes)
 5. [Errors and failure](#errors-and-failure)
 6. [Effects and purity](#effects-and-purity)
@@ -133,8 +134,12 @@ Roc's own rules are in the langref's
   user_by_name : Users, Name -> Try(User, [NoSuchUser])
   ```
 - **Prefer a plain word to an abbreviation.** `position`, not `pos`;
-  `acceleration`, not `accel`. Shale's `find_names_and_docs_that_say_too_little` holds this as
+  `acceleration`, not `accel`; `inverse`, not `inv`. Shale's `find_names_and_docs_that_say_too_little` holds this as
   `abbreviation`, from its list of them.
+- **Name an unused argument when the name documents it.** `|_arguments|`
+  says more than `|_|`, and the compiler warns when a name that starts with
+  `_` is used, so the name stays honest. (Luke Boswell's guide writes
+  `|_args|`; we keep `args` on our list of abbreviations.)
 - **A method a `where` clause names has at least two words.** A `where`
   clause matches a method by name alone, so any type with that method fits,
   whatever it means by it, and the name is the whole contract: a one-word
@@ -202,8 +207,10 @@ Roc's own rules are in the langref's
   `y` on lib's `Point`, with `z`, and `w` beside `x` and `y`), a colour's
   channels (`r`, `g`, `b`, and `a` beside them, as in lib's `Brush.Rgba`), and a
   triangle's corners (`a`, `b` and `c`, all three, as in lib's
-  `ConvexCut.cross3`). A local or a lambda's parameter can be short: its
-  definition is in view.
+  `ConvexCut.cross3`). A local or a parameter is named in words too:
+  `count`, not `n`. Only a tiny lambda's parameter, whose whole life is on
+  one line, can be short (`.map(|x| x * 2)`). The name hunt's `short_name`
+  holds this.
 - **A type or a field is named for what it holds, not where it sits.**
   `Entry`, `Item`, `Node`, `Data` and `Info` say only that a value is in a list
   or a tree; the domain usually has the word. One row of a customer's order
@@ -377,6 +384,18 @@ Roc's own rules are in the langref's
   	is_eq : _
   }
   ```
+- **Destructure a record argument when its fields are few and their names
+  are clear:** `|{ name, value }| "${name}: ${value}"`. The body then reads
+  the fields by name, with no `pair.` before each.
+- **A signature takes and gives records, not tuples.** A tuple is for a
+  really temporary pair, built and taken apart within a few lines, never
+  part of a signature someone else reads. A header is `{ name : Str, value
+  : Str }`, not `(Str, Str)`: a record names each field where it is built
+  and read, and two same-typed values can't be swapped. The `(input,
+  answer)` tables in our `expect`s are temporary pairs, and they stay.
+  roc-chat's `JsonOut.object` still takes a list of `(name, value)` tuples
+  (the example under "Structured output", below); it is the known case
+  that doesn't follow this rule yet.
 - **No list read by position.** A list of lists whose parts are known only by
   their index becomes a list of records.
 - **When one of two neighbors of the same type is a checked value, give it
@@ -492,11 +511,17 @@ Roc's own rules are in the langref's
   itself, or ship an order that was never placed.
 - **Decode into the type at the door, once.** The function that reads a
   request, a file or a host answer turns it into `UserId`, `Recipient`, `Money`;
-  nothing deeper takes the raw `Str` or bytes and decodes again.
-- **A nominal or opaque type derives `is_eq` with `is_eq : _`.** Write one by
-  hand only when equality isn't structural; a hand-written structural one is
-  more code to read and to get wrong
+  nothing deeper takes the raw `Str` or bytes and decodes again. Let a
+  record type say what a parse gives or a response holds: a decoded
+  `{ id : U64, name : Str }` is the clearest statement of the payload.
+- **A nominal or opaque type derives its methods with `_`:** `is_eq : _`,
+  and `to_hash : _`, `parser_for : _`, `encoder_for : _` or `map : _` where
+  the type has them. Write one by hand only when the structural answer is
+  wrong; a hand-written structural one is more code to read and to get
+  wrong
   ([compiler-derived methods](https://roc-lang.org/docs/main/langref/static-dispatch/#compiler-derived-methods)).
+  A type with a hand-written `is_eq` that is used as a key writes its
+  `to_hash` by hand too, to agree with it: equal values must hash the same.
 - **Call a value's own functions as methods:** `messages.last()`, not
   `List.last(messages)`; `id.to_str()`, `count.to_str()`.
   The subject comes first, as in a sentence, and a chain reads in the order
@@ -565,6 +590,101 @@ Roc's own rules are in the langref's
   its kind says `Jpeg`; kept as `{ kind, digits }`, the name is built from
   both when asked, and the two can't disagree.
 
+### Configuration
+
+- **Configure with a nominal record of defaulted fields, like a component's
+  props.** A required field has no default, and every other field has one,
+  so a caller names only what differs and each call reads as its own
+  spec. A new option is a new defaulted field, and no caller changes. A
+  record like this replaces a chain of `with_*` setters, a list of option
+  tags (`[Width(..), Padding(..)]`), and a family of functions such as
+  `button`, `button_wide` and `button_disabled`. The subject goes first
+  and the props beside it, which is the three-argument rule already kept:
+  `column({ width: Fill, gap: 12 }, children)`.
+
+  ```roc
+  Button := {
+  	label : Str,
+  	width : Length ?? Auto,
+  	padding : U32 ?? 8,
+  	state : [Enabled, Disabled] ?? Enabled,
+  }
+
+  save = button({ label: "Save" })
+  cancel = button({ label: "Cancel", width: Fill, state: Disabled })
+  ```
+- **A default that means "let the platform decide" is a tag** (`Auto`,
+  `Inherit`), never a `0` or a `""` that stands for it.
+- **A field is defaulted (`??`) unless its presence matters; only then is
+  it optional (`?:`).** A defaulted field answers "what is this if nobody
+  says?", and an optional one answers "did anybody say?", which
+  configuration rarely asks; JSON, where a missing field differs from an
+  empty one, does. A defaulted field whose type is `[Some(a), None]` is an
+  optional in disguise (see "No optionals"): name the absent case for what
+  it means, `on_open : [Idle, Run(Action)] ?? Idle`.
+
+### Record builders
+
+- **Combine independent values of one applicative type with a record
+  builder, never a `map3` family.** `{ a: fa, b: fb }.T` is sugar for
+  `T.map2`, so a type with `map2 : T(a), T(b), (a, b -> c) -> T(c)`
+  combines any number of fields, each result named by its field rather
+  than by its place in a tuple. Reach for one when every part can be
+  worked out without the others: a command line's or a config's parser, a
+  decoder, a form's checks, several `Try`s collected at once. The builder
+  sees every part, so it can do what `?` can't: report every failure, or
+  write help text from all the options.
+
+  ```roc
+  ## Reports every invalid field, not just the first.
+  signup = |form| {
+  	name: Check.required("name", form.name),
+  	email: Check.required("email", form.email),
+  	age: Check.at_least(18, form.age),
+  }.Check
+  ```
+- **A step that needs an earlier step's result is a sequence, not a
+  builder:** a block of `?`s. A builder has at least two fields; with one,
+  call the function itself.
+
+### Type annotations
+
+- **Annotate every top-level function, `main!` and small helpers
+  included.** The annotation is what a reader of the API reads first. A
+  top-level constant whose type is plain from its literal needs none.
+- **Write `_` in an annotation where spelling the type out shows only
+  plumbing,** most often an error row that only merges what `?` passes up.
+  Spell it out where it is part of the API.
+
+### Well-known methods
+
+Roc calls some methods by name, for operators, literals, `for` loops and
+`Str.inspect` (the langref's
+[table](https://roc-lang.org/docs/main/langref/static-dispatch/#well-known-methods)).
+Each is a hook, not an interface: a call still goes to one function. Define
+one only when it makes the type easier to use and its behaviour is what a
+reader would guess.
+
+- **`to_inspect` is for debug, log and test output,** through `Str.inspect`
+  and `dbg`, defined when the default inspection isn't the useful one.
+- **`to_str` is only for a type with one clear user-facing string.** A type
+  with several names each (`to_markdown`, `to_plain_text`, `to_html`), and
+  serializing is `encoder_for`'s job, never `to_str`'s.
+- **An ordering (`is_lt` and the rest) is only for a type with one obvious
+  order, and arithmetic (`plus`, `minus`, `times`, `negate`) only where the
+  operator is the clearest spelling and means what it seems to.** Ranges
+  (`..<`, `..=`) are the same: only where they read naturally for the type.
+- **A literal hook (`from_numeral`, `from_quote`, `from_interpolation`) is
+  only for a type that a plain literal should build, by a conversion that
+  is never lossy, never depends on context, and has one reading.** It runs
+  at compile time, so its `Err` is a compile error, which suits a validated
+  type: `port : Port` then `port = 8080`. Anything else gets a constructor
+  with a name.
+- **A collection defines `iter`,** so `for` loops and lazy pipelines work
+  on it; only an iterator defines `next`.
+- **A structured format has `parser_for` and `encoder_for`,** derived when
+  the type's own shape is the format.
+
 ### Syntax at the pinned nightly
 
 - declare: `X := T.{ ... }` (nominal) or `X :: T.{ ... }` (opaque);
@@ -617,10 +737,29 @@ Roc's own rules are in the langref's
 - **Join bytes only where bytes are the point:** inside an opaque builder
   (`Html`, `JsonOut`) or a decoder at the door, with `List.join`. Text past
   the door stays `Str`.
+- **A list made of parts is one `List.join([...])`, never a chain of
+  `.concat` calls.** The parts then read in order, side by side, and the
+  list is built once:
+
+  ```roc
+  # Not this:
+  header.concat(body).concat(footer)
+
+  # This:
+  List.join([header, body, footer])
+  ```
+
+  A loop that builds a list still appends into an accumulator
+  ([roc-notes.md](roc-notes.md), "Speed and copying").
 - **Refuse what isn't UTF-8.** A single read of text that isn't UTF-8 fails
   (`Try(Str, [Missing, Failed, NotUtf8])`). Inside a collection, the
   [damaged-entry rule](#errors-and-failure) applies instead:
-  the entry is skipped and counted.
+  the entry is skipped and counted. A `?? fallback` for bad bytes is only
+  for display at a boundary, and `Str.from_utf8_lossy` only where lossy
+  display is the point.
+- **Debug output is `Str.inspect`,** of a record, a tag, a byte list or a
+  Bool. A one-off `bytes_to_str` or `headers_to_str` helper is a second,
+  worse copy of it.
 - **A color is written in hex, in code and in the `expect` that holds it:**
   `0x1C5A22`, not `1858082`. Each channel can be read off the number.
 - **A Bool is `True` or `False`, without the module.** The tags are short and
@@ -730,6 +869,28 @@ is the base; these rules sharpen it.
 - **Keep distinct failures apart in the tags.** A read answers
   `Try(Str, [Missing, Failed])`: missing and failed are different answers,
   and as a `Try` they still work with `?` and `??`.
+- **Add context with infix `?` where the low-level error alone would lose
+  it:** `Http.send!(request) ? SendFailed`.
+- **Never discard a `Try`,** not with `_ = save!(path, bytes)` and not with
+  a `match` whose only arm is `_ => {}`. Pass it on with `?` or infix `?`,
+  handle it in a `match`, or give a fallback with `??` at a real boundary.
+  `_ =` stays for a value that isn't a failure.
+- **No `Ok(value) = result` unwrapping.** Use `?`, or a `match` when the
+  error deserves handling.
+- **When a workflow needs a fallback, write a fallible core and a thin
+  wrapper at the boundary.** The core answers a `Try` and uses `?`
+  throughout; the wrapper is one line that gives the fallback:
+
+  ```roc
+  route : Request -> Response
+  route = |request| route_result(request) ?? internal_error_response()
+  ```
+- **A command-line program lets its structured errors bubble up to
+  `main!`, and writes human-facing error text in one place.** The platform
+  prints an unexpected failure with `Str.inspect`, so there is no need to
+  turn each one into `Exit(1)` or a string, and no print-and-exit branch
+  scattered through the code. Custom text goes in one function, and only
+  where it is part of the program.
 - **`crash`, with a reason, on the impossible; never a silent `?? default`.**
   A default for a case that can't happen hides the bug that makes it happen.
   The message names the function and why the case can't arise
@@ -834,15 +995,31 @@ is the base; these rules sharpen it.
   (roc-chat's `tools/check_stream_endings.shale`). A step that may
   rightly be skipped (a cleanup only some callers want) is no bracket's:
   it stays the caller's.
+- **Where the cleanup must run whatever happened, keep the result, clean
+  up, then pass the result on.** A `?` before the cleanup would leave
+  without it:
+
+  ```roc
+  main! = |_arguments| {
+  	Tty.enable_raw_mode!()?
+  	result = game_loop!({})
+  	restored = Tty.disable_raw_mode!()
+  	result?
+  	restored?
+  	Ok({})
+  }
+  ```
 - **Best-effort work runs in an aside, and gives back what it could not
   spend.** Work the request does not stand on (a broadcast, a welcome)
   runs between `Host.mark_aside!(Begin)` and `Host.mark_aside!(End)`: a read
   that fails there fails the aside, never the request. Whatever the work was
   owed is handed back to the host when it did not happen, so it is tried
-  again later rather than lost.
+  again later rather than lost. `Begin` answers nothing, so its call stands
+  alone; `End` answers how the aside went, which the `match` reads, so no
+  answer is thrown away.
 
   ```roc
-  _ = Host.mark_aside!(Begin)
+  Host.mark_aside!(Begin)
   told = came_online!(who)
   match (Host.mark_aside!(End).status, told) {
   	(Done, Ok({})) => {}
@@ -912,13 +1089,17 @@ is the base; these rules sharpen it.
   searches in Bytes), not in whichever module wrote them first.
 - **A function earns its boundary.** It names a domain concept, hides a
   platform's fiddliness, removes real repetition, or is a pure decision an
-  `expect` reaches. A wrapper of a line or two with one caller, or a second
-  name for one function, is read better inline: the chat's `docs!` only
-  split `/post` from the rest for its one caller, a match whose other arms
-  make the same split in place. A rule of thumb: a one-caller function that
-  is a rule's one home, or the public name of a function the twins hold to
-  its Zig, stays, and a `##` doc or an `expect` answers the hunt. A function
-  nothing reaches goes.
+  `expect` reaches. A helper with one caller and a body under about four
+  lines, or a second name for one function, is read better inline: the
+  chat's `docs!` only split `/post` from the rest for its one caller, a
+  match whose other arms make the same split in place. Two kinds stay: a
+  one-caller function that is a rule's one home, and the public name of a
+  function the twins hold to its Zig. A `##` doc doesn't keep one; if
+  documenting a helper would take more text than its body, inline it. A
+  function nothing reaches goes.
+- **Don't break a coherent flow into pieces.** Ten readable lines beat five
+  two-line helpers: each helper is one more name to remember and one more
+  call to jump to, and its name rarely says everything its body does.
 - **A building block never imports a type built from it.** If a narrower
   caller needs the same operation, it uses a builtin or keeps its own call,
   and a test holds the two equal. A letter-folding module that takes
@@ -1113,29 +1294,27 @@ is the base; these rules sharpen it.
 
   That's `roc fmt`'s own shape: a call whose one argument is a stacked list
   keeps the bracket on the call's line.
-- **An `if` takes braces, and a body takes no parentheses.** `roc fmt` keeps
-  both of an emitter's habits, and adds the parentheses to a braceless `if`
-  itself, so `if (x) a else b` is the layout it gives a form we don't write.
-  An `if` that is a lambda's whole body starts its own line, never
-  `|x| if x > 1 {`.
-  Parentheses that group an operand stay: a float's order rests on them.
-  Parentheses that group nothing go: `a * b + c * d`, not
-  `(a * b) + (c * d)`, and `f(a * b)`, not `f((a * b))`. This is our taste,
-  not Roc's. Safari holds it at zero; older trees still carry the braceless
-  form.
+- **A one-line `if` is written as `roc fmt` writes it, `if (c) a else b`,
+  and a branch over several lines takes braces.** `roc fmt` puts the
+  parentheses on the condition of an `if` whose branches aren't blocks, so
+  `if (n < 0) -n else n` is Roc's own layout, and it may be a lambda's
+  whole body on the lambda's line. Once a branch needs a second line, both
+  take braces.
+- **A body takes no parentheses or braces it doesn't need.** A body that
+  is one expression, one `match`, one `if` or one record update stands
+  bare, not in `{ }` or `( )`. Parentheses that group an operand stay: a
+  float's order rests on them. Parentheses that group nothing go: `a * b +
+  c * d`, not `(a * b) + (c * d)`, and `f(a * b)`, not `f((a * b))`.
 
   ```roc
   # Not this:
   shipping = |order| (if (order.is_rush) 900 else 400)
 
   # This:
-  shipping = |order|
-  	if order.is_rush {
-  		900
-  	} else {
-  		400
-  	}
+  shipping = |order| if (order.is_rush) 900 else 400
   ```
+- **Keep a short pure helper compact, but lay a nested `if` or `match` out
+  over lines when one line would make it hard to scan.**
 - **A call nested four deep is read inside out; write it left to right.**
   A method chain first, where the values carry methods (the builtins' do:
   `s.split_on("\n").map(Str.trim).drop_if(|l| l.is_empty())`); a
@@ -1173,6 +1352,20 @@ is the base; these rules sharpen it.
   `expect`, so the source is the count, and each must pass exactly once
   (safari's `gates/run.shale`, roc-chat's `tools/verify.shale`). Below the
   block it names members as a caller does (`PigHerd.NoPigs.herd_pigs(...)`) and helpers bare.
+- **A `##` doc comment stands directly before every top-level `expect`.**
+  `roc test` prints it with a failure, so it is the test's name. Shale's
+  `find_names_and_docs_that_say_too_little` holds this as `expect_doc`, on
+  the files a change adds or touches; older files gain their docs when
+  they are next touched, and no tree has been swept yet.
+
+  ```roc
+  ## A ninety-unit hold takes nine more.
+  expect room({ held: 90, adding: 9 }) == Fits
+  ```
+- **Compare decoded values, not `Try`s, on the happy path, and set up with
+  `?`.** Inside an `expect`, `?` on a setup step fails the test at its
+  `Err`, so the comparison is between the values themselves, and no
+  `match` on `Ok` and `Err` stands in the way.
 - **An `expect` that no one module can write goes in a gates-only app.** A
   check may need two modules that don't import each other, and a production
   import added only for a test is the wrong fix. Safari's
@@ -1216,7 +1409,25 @@ is the base; these rules sharpen it.
   ```
 
   A tuple or record of results compared to a tuple or record of answers
-  has the same fault; write an `and` chain of equalities instead.
+  has the same fault. A simple test stays a direct comparison, and an
+  `and` chain of two or three equalities is fine. Several related facts
+  are a labelled report: a multiline `actual` beside a multiline
+  `expected`, with `Str.inspect` for a Bool, a tag or a record, so a
+  failure shows the very line that differs.
+
+  ```roc
+  ## A full room refuses a guest and keeps its count.
+  expect {
+  	after = full_room.add_guest(guest)
+  	actual =
+  		\\answer: ${Str.inspect(after.answer)}
+  		\\guests: ${after.room.guest_count().to_str()}
+  	expected =
+  		\\answer: Refused(Full)
+  		\\guests: 12
+  	actual == expected
+  }
+  ```
 - **Tests too large to sit beside the code get their own module,
   `<Module>Spec.roc`:** `CartSpec.roc` tests `Cart.roc`. The hunts read a
   `*Spec.roc` file, or one under `test/`, as tests: its helpers aren't
@@ -1240,7 +1451,8 @@ is the base; these rules sharpen it.
     `List(T)` argument is judged as `T`). The words are shared files in Shale's
     `cookbook/words/`, and `words=1` lists every first word an effect starts
     with, for a reader to scan;
-  - `find_names_and_docs_that_say_too_little.shale`: `pure_mutator`, `abbreviation` and `module_doc`;
+  - `find_names_and_docs_that_say_too_little.shale`: `pure_mutator`, `abbreviation`, `module_doc`, and
+    `expect_doc` (a top-level `expect` with no `##` doc, in a file the change adds or touches);
   - `find_retired_words.shale`, `find_names_that_disagree_with_their_types.shale` and `find_names_that_differ_across_lookalike_modules.shale`, which take a
     project's own words. `name_types` also holds `no_value` (a constant that
     means "none", `no_frames`) and `bare_beside_unit` (a field that is a bare
@@ -1251,8 +1463,8 @@ is the base; these rules sharpen it.
     constant); `entry`, the same for a recursion's start; `constant`, a pure
     function of `{}`; `bool_param`, a flag passed as a Bool, which only
     `types=1` can see; `dead`, a function nothing reaches; and `single`, a
-    one-caller wrapper of a line or two that no `expect`, twin or `##` doc
-    keeps. Safari's gate holds all six, and `unused_api` and `same_branches`
+    one-caller helper of up to four lines that is no rule's one home and no
+    twin's public name (a `##` doc doesn't keep one). Safari's gate holds all six, and `unused_api` and `same_branches`
     print as questions;
   - `check_how_failure_is_reported.shale`: `error_alias` (a result's `Try` whose error is a shared
     alias, not its tags in place), `optional_tag` (a tag named as an optional,
@@ -1261,10 +1473,10 @@ is the base; these rules sharpen it.
     holds yet);
   - `find_calls_nested_three_deep.shale`: a call nested four deep or more, read inside out
     ([layout](#layout-and-formatting)), run with `min=4`;
-  - `find_and_remove_extra_parentheses.shale`: `paren_if` (`if (x) a else b`), `wrapped_body`
-    (`|x| (...)`), `else_block` (`else { if ... }`) and `lambda_if`
-    (`|x| if x > 1 {`), each rewritten by `write=1`
-    ([layout](#layout-and-formatting));
+  - `find_and_remove_extra_parentheses.shale`: `wrapped_body`
+    (`|x| (...)`) and `else_block` (`else { if ... }`), each rewritten by
+    `write=1` ([layout](#layout-and-formatting)). A braceless one-line
+    `if` is Roc's own layout, so no check flags it;
   - `check_and_fix_group_stacking.shale`: a group on one line that should stack, a stacked group that should sit on one line (`unstack`),
     or a line over 100 columns (`long`; one that only a string literal
     makes long is reported apart as `wide string`, and no gate holds it);
@@ -1289,4 +1501,4 @@ backend for every inner loop in §9, "Builds are slow by default".
 
 ---
 
-All of these suggestions solely reflect Steve Howell's preferences, but he thanks the Roc community (notramo in particular) for several useful suggestions.
+All of these suggestions solely reflect Steve Howell's preferences, but he thanks the Roc community (notramo in particular) for several useful suggestions, and Luke Boswell, whose Roc style guide gave this one its rules on configuration, record builders, annotations, well-known methods, error handling and naming tests.
