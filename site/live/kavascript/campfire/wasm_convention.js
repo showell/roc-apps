@@ -19,6 +19,9 @@ function WasmExit(code) {
 async function wasm_module(bytes, say) {
 	let memory = null;
 	let stopped = false;
+	// While `_start` runs, what the module writes is its own run's report
+	// (raster_wasm.kava prints its hand-worked cases), for the console alone.
+	let starting = false;
 	const wasi = {
 		// WASI's fd_write: each of `count` (address, length) pairs at `iovs`,
 		// as text, to `say`; the bytes written go to `written`.
@@ -33,7 +36,8 @@ async function wasm_module(bytes, say) {
 				total += length;
 			}
 			view.setUint32(written, total, true);
-			say(text);
+			if (starting) console.log(text);
+			else say(text);
 			return 0;
 		},
 		proc_exit(code) {
@@ -43,6 +47,17 @@ async function wasm_module(bytes, say) {
 	const { instance } = await WebAssembly.instantiate(bytes, { wasi_snapshot_preview1: wasi });
 	const exports = instance.exports;
 	memory = exports.memory;
+	// The program's own code runs once, first: it sets the top-level
+	// constants that calls make (campfire.kava's meshes), which live in the
+	// heap below `start`, so no frame's reset reaches them.
+	starting = true;
+	try {
+		exports._start();
+	} catch (e) {
+		if (!(e instanceof WasmExit && e.code === 0)) throw e;
+	} finally {
+		starting = false;
+	}
 	// The heap as the module starts it. The buffer is made past it once a
 	// size, and every block a frame makes is past the buffer (`frame_base`),
 	// where the next frame starts again.

@@ -3,25 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Robot Campfire, wasm raster</title>
+<title>Robot Campfire in KavaScript</title>
 <style>
 	:root { --bg: #05060c; --text: #9a93a8; --error: #ff8a80; }
 	html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, sans-serif; }
 	#scene { display: block; width: 100%; height: 100%; }
 	#info { position: fixed; left: 12px; bottom: 10px; opacity: 0.75; pointer-events: none; }
 	#title { position: fixed; left: 12px; top: 10px; opacity: 0.75; pointer-events: none; }
-	#error { position: fixed; left: 12px; top: 32px; color: var(--error); white-space: pre-wrap; }
+	#running { position: fixed; left: 12px; top: 30px; opacity: 0.75; pointer-events: none; }
+	#source-link { position: fixed; left: 12px; top: 52px; padding: 2px 8px; border: 1px solid #34343a; border-radius: 6px; background: #12161c; color: #7aa2f0; text-decoration: none; }
+	#source-link:hover { border-color: #7aa2f0; }
+	#error { position: fixed; left: 12px; top: 82px; color: var(--error); white-space: pre-wrap; }
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
-<div id="title">The robot campfire, filled by the KavaScript raster compiled to wasm. Space or a click pauses.</div>
+<div id="title">The robot campfire, the whole scene in KavaScript compiled to wasm. Space or a click pauses.</div>
+<div id="running"></div>
+<a id="source-link" href="#">Read the KavaScript</a>
 <div id="error"></div>
 <div id="info"></div>
-<script src="math.js"></script>
-<script src="campfire.js"></script>
 <script src="wasm_convention.js"></script>
-<script src="raster_wasm_module.js"></script>
-<script src="wasm_driver.js"></script>
+<script src="kava_module.js"></script>
+<script src="source_view.js"></script>
+<script src="kava_driver.js"></script>
 </body>
 </html>
