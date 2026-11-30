@@ -1,6 +1,6 @@
-published 2026-11-30T02:58:29Z
-roc-js-interpreter 0c41f6d0 canvas/campfire/kava.html
+published 2026-11-30T03:14:51Z
+roc-js-interpreter 1b13219f canvas/campfire/kava.html
 sha256 ce1201e93a58b9d8  4730 bytes  wasm_convention.js
-sha256 88edec39de6b9d2e  346415 bytes  kava_module.js
-sha256 4e880bbc2b244a56  7779 bytes  source_view.js
-sha256 21d03d790db17c58  3279 bytes  kava_driver.js
+sha256 7b9dc698ca04795c  313288 bytes  kava_module.js
+sha256 c4f18e5cdd6de5d7  7809 bytes  source_view.js
+sha256 32e017c6a79a2a94  3304 bytes  kava_driver.js
