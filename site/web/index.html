@@ -90,15 +90,15 @@ Foster's Rocco engine. The apps run here in your browser, compiled to WebAssembl
 <p class="license">Everything on this page is open source under the
 <a href="https://opensource.org/license/upl-1.0">Universal Permissive License (UPL) 1.0</a>, the license Roc itself uses.</p>
 
-<section class="feature" data-app="kavascript/campfire-kava">
+<section class="feature" data-app="kavascript/campfire">
   <div>
-    <a href="kavascript/campfire-kava/" aria-hidden="true" tabindex="-1"><img class="shot" src="shared/kavascript-campfire.png" alt="" loading="lazy"></a>
-    <h3><a href="kavascript/campfire-kava/">KavaScript</a></h3>
+    <a href="kavascript/campfire/" aria-hidden="true" tabindex="-1"><img class="shot" src="shared/kavascript-campfire.png" alt="" loading="lazy"></a>
+    <h3><a href="kavascript/campfire/">KavaScript</a></h3>
     <p>KavaScript is a typed sibling of a subset of JavaScript. Every program of the subset is already a KavaScript program, and the additions, such as types, ownership and cost claims, are optional but strict: the compiler proves each one or refuses the program, naming the fix. The compiler is written in Roc. Its checked mode and its strip mode write JavaScript, so node can say what a program should print, and its two backends write x86-64 Linux executables and WebAssembly.</p>
     <p>The demos are animations written in KavaScript and compiled to WebAssembly, which draw their own pixels into a browser canvas. The first is a robot campfire, after the one in Safari Walk. The whole scene is KavaScript: its meshes, its math and its rasterizer compile to one WebAssembly module, and the page loads no JavaScript scene at all. It isn't fast yet, but every frame is drawn on time. Space or a click pauses it.</p>
     <p class="opening"><span class="tag">Roc at work</span>Roc does the whole job: it reads the program, checks its types and ownership, and writes every byte of the x86-64 and WebAssembly output itself.</p>
     <p class="opening"><span class="tag nice">Roc plays nice with others</span>A KavaScript program is JavaScript with additions, so node runs the stripped program to check what the compiled one prints, and the WebAssembly runs beside the page's own JavaScript.</p>
-    <div class="links"><a href="kavascript/campfire-kava/">The campfire</a><a href="https://github.com/showell/roc-js-interpreter">The source</a><a href="kavascript/soccer/">A corner kick, with instant replays</a><a href="kavascript/queens/">Eight Queens (the search in KavaScript, the drawing in JavaScript)</a><a href="js/">The playground, where the JavaScript subset runs on a Roc interpreter</a></div>
+    <div class="links"><a href="kavascript/campfire/">The campfire</a><a href="https://github.com/showell/roc-js-interpreter">The source</a><a href="kavascript/soccer/">A corner kick, with instant replays</a><a href="kavascript/queens/">Eight Queens (the search in KavaScript, the drawing in JavaScript)</a><a href="js/">The playground, where the JavaScript subset runs on a Roc interpreter</a></div>
   </div>
   <div class="stats">
     <div class="stat"><b>about 90,000</b><span>lines of Roc in the repository: the compiler and the interpreter it grew from</span></div>

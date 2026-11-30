@@ -20,8 +20,8 @@
 
 -- roc-js-interpreter's checkout to copy from, and the page in its
 -- canvas/campfire/.
-const REPO = "build:lanes/wasm-page"
-const PAGE = "wasm.html"
+const REPO = "repos:roc-js-interpreter"
+const PAGE = "kava.html"
 const FROM = REPO .. "/canvas/campfire"
 const DEST = "site/live/kavascript/campfire"
 
