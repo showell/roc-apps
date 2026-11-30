@@ -1,5 +1,5 @@
-published 2026-11-30
-roc-js-interpreter 0d03c5b canvas/corner/kava.html (module built by its page check at that commit)
+published 2026-11-30T15:51:30Z
+roc-js-interpreter 87c1bcd2 canvas/corner/kava.html
 sha256 ce1201e93a58b9d8  4730 bytes  wasm_convention.js
 sha256 53cde0c8bab8c79f  566498 bytes  kava_module.js
 sha256 c9d9d04fdeb81574  9232 bytes  source_view.js

@@ -1,5 +1,5 @@
-published 2026-11-30
-roc-js-interpreter 0d03c5b canvas/queens/wasm.html (module built by its page check at that commit)
+published 2026-11-30T15:51:30Z
+roc-js-interpreter 87c1bcd2 canvas/queens/wasm.html
 sha256 599ecc88e79d797a  6212 bytes  queens.css
 sha256 55089873e4906df2  5475 bytes  math.js
 sha256 62d3c81d8d545eb1  33066 bytes  queens.js
@@ -7,4 +7,4 @@ sha256 d29796a2b145047a  3656 bytes  queens_wasm.js
 sha256 b7004c81345a4661  163925 bytes  queens_wasm_module.js
 sha256 c9d9d04fdeb81574  9232 bytes  source_view.js
 sha256 0e90649c1d44d803  1691 bytes  wasm_boot.js
-sha256 1b0568ef99ba2b28  6708 bytes  driver.js (loaded by wasm_boot.js)
+sha256 1b0568ef99ba2b28  6708 bytes  driver.js
