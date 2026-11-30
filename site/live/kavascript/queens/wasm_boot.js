@@ -1,12 +1,15 @@
 // wasm.html's start: the module (queens_wasm_module.js's base64) made into
 // the search's three functions through queens_wasm.js, `event_at`,
 // `board_at` and `plan`, set over queens.js's own, so queens.js's drawing
-// reads the module's state; then wasm_driver.js loaded to draw. queens.js's
+// reads the module's state; then driver.js loaded to draw. queens.js's
 // originals stay as `js_state`, for queens_wasm_check.mjs to draw the same
-// frame from queens.js's own search and compare.
+// frame from queens.js's own search and compare. The link under the
+// counters opens the KavaScript the module was compiled from
+// (../campfire/source_view.js, the text from queens_wasm_module.js).
 
 (async function () {
 	var error = document.getElementById("error");
+	source_view(document.getElementById("source-link"));
 	// The module's own run prints its check lines (`t=...`, `plan ...`),
 	// which are no error; anything else it writes is (a trap's message).
 	var heard = "";
@@ -23,6 +26,6 @@
 	window.board_at = state.board_at;
 	window.plan = state.plan;
 	var driver = document.createElement("script");
-	driver.src = "wasm_driver.js";
+	driver.src = "driver.js";
 	document.body.appendChild(driver);
 })();

@@ -1,8 +1,11 @@
-// wasm.html's driver: driver.js on a fixed 960 by 540 canvas the browser
-// scales into a letterboxed stage (no phone layout), the strip, counters and
-// ledger placed on the stage. queens.js's drawing runs as it does on
-// index.html; its event_at, board_at and plan are the module's
-// (wasm_boot.js), so the search and its timing come from the wasm.
+// The thin driver: each animation frame, ask the core for frame(t)'s
+// polygons and fill them on the canvas, then print what hud(t), strip(t)
+// and ledger(t) say in the page's DOM. The picture is a fixed 960 by 540
+// canvas the browser scales into a letterboxed stage (queens.css), the
+// strip, counters and ledger placed on the stage. index.html runs it over
+// queens.js; wasm.html over queens.js with its event_at, board_at and plan
+// the module's (wasm_boot.js). Space or a click pauses; the polygon count
+// and the frame time show in the corner. Adapted from canvas/corner/driver.js.
 
 var canvas = document.getElementById("scene");
 var g = canvas.getContext("2d");
@@ -12,6 +15,12 @@ var info = document.getElementById("info");
 var paused = false;
 var clock = 0;
 var last = null;
+// The clock moves by the real time between frames, so a slow frame jumps
+// further ahead (frame(t) is pure in t). A hidden tab gets no frames, so
+// becoming visible forgets the last frame's time and the clock resumes
+// where it left off; MOST_STEP bounds a step after any other stall.
+var MOST_STEP = 1;
+document.addEventListener("visibilitychange", function () { last = null; });
 var average_ms = 0;
 
 // The picture is always 960 by 540; the stage's CSS letterboxes it.
@@ -146,7 +155,7 @@ function lay_ledger(t) {
 }
 
 function tick(now) {
-	if (last !== null && !paused) clock += Math.min(0.1, (now - last) / 1000);
+	if (last !== null && !paused) clock += Math.min(MOST_STEP, (now - last) / 1000);
 	last = now;
 	var started = performance.now();
 	var polys = frame(clock, canvas.width, canvas.height);
