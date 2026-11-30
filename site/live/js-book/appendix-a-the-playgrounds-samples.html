@@ -43,19 +43,18 @@
 // proves each one before the program runs, then strips them out, and the
 // interpreter runs the plain JavaScript that is left.
 //
-// Change one line to see kava refuse the program:
-// - line 30, `if (width &gt;= 1) {`, to `if (width &gt;= 0) {`: `rows` requires
-//   a width of 1 or more (a width of 0 would loop for good), and kava can
-//   no longer prove it at the call;
-// - line 19, `!seen.has(w)`, to `!words.includes(w)`: a search of the list
-//   inside the loop makes `rows` quadratic, not the linear it claims;
-// - line 15, `linear` to `quadratic`: a claim must be exact, not loose.
+// Scan down to the CHANGE markers: each names a one-line edit kava refuses.
 
 // How many rows of `width` words the distinct words fill.
-function rows(words: string[], width: i64): i64 requires 1 &lt;= width cost linear(words.length) {
+function rows(words: string[], width: i64): i64
+  requires 1 &lt;= width
+  // CHANGE: `linear` to `quadratic`, and kava refuses: a claim must be exact.
+  cost linear(words.length) {
   const seen = new Set();
   let distinct: i64 = 0;
   for (const w of words) {
+    // CHANGE: to `!words.includes(w)`, and kava refuses: a search inside
+    // the loop makes `rows` quadratic, not the linear it claims.
     if (!seen.has(w)) {
       seen.add(w);
       distinct++;
@@ -67,6 +66,8 @@ function rows(words: string[], width: i64): i64 requires 1 &lt;= width cost line
 }
 
 function report(words: string[], width: i64): void {
+  // CHANGE: `1` to `0`, and kava refuses: `rows` requires a width of 1 or
+  // more (0 would loop for good), and kava can no longer prove it here.
   if (width &gt;= 1) {
     console.log(width, &quot;words to a row:&quot;, rows(words, width), &quot;rows&quot;);
   } else {
@@ -81,7 +82,9 @@ size rows(n) {
   return [words, 3];
 }
 
-const words: string[] = [&quot;the&quot;, &quot;cat&quot;, &quot;saw&quot;, &quot;the&quot;, &quot;dog&quot;, &quot;and&quot;, &quot;the&quot;, &quot;dog&quot;, &quot;saw&quot;, &quot;the&quot;, &quot;cat&quot;];
+const words: string[] = [
+  &quot;the&quot;, &quot;cat&quot;, &quot;saw&quot;, &quot;the&quot;, &quot;dog&quot;, &quot;and&quot;, &quot;the&quot;, &quot;dog&quot;, &quot;saw&quot;, &quot;the&quot;, &quot;cat&quot;,
+];
 report(words, 2);
 report(words, 4);
 report(words, 0);
@@ -93,14 +96,7 @@ report(words, 0);
 // after it was handed over and that no loan is misused, then strips the words
 // out, and the interpreter runs the plain JavaScript that is left.
 //
-// Change one line to see kava refuse the program:
-// - line 43, `console.log(&quot;receipt:&quot;, receipt);`, to
-//   `console.log(&quot;receipt:&quot;, receipt, cart.length);`: `checkout` took the
-//   cart at line 42, so it is spent here and no longer ours to read;
-// - line 37, `add(inout cart, &quot;apples&quot;);`, to `add(lent cart, &quot;apples&quot;);`:
-//   `add` changes the cart, so a loan to read isn&#39;t enough;
-// - line 42, `checkout(own cart)`, to `checkout(cart)`: a handover is said
-//   at the call, so the reader sees the cart go.
+// Scan down to the CHANGE markers: each names a one-line edit kava refuses.
 
 // Puts an item in the cart, which it borrows to change.
 function add(inout cart: string[], item: string): void {
@@ -110,6 +106,8 @@ function add(inout cart: string[], item: string): void {
 // How many times the item is in the cart, which it borrows to read.
 function count(lent cart: string[], item: string): i64 {
   let n: i64 = 0;
+  // CHANGE: `n++` to `cart.push(item)`, and kava refuses: `cart` is lent
+  // to read here, and a push would change it.
   for (const c of cart) if (c === item) n++;
   return n;
 }
@@ -127,7 +125,11 @@ add(inout cart, &quot;bread&quot;);
 add(inout cart, &quot;apples&quot;);
 console.log(&quot;apples:&quot;, count(lent cart, &quot;apples&quot;));
 console.log(&quot;the cart holds&quot;, cart.length, &quot;items&quot;);
+// CHANGE: drop `own`, and kava refuses: a handover is said at the call,
+// so the reader sees the cart go.
 const receipt: string = checkout(own cart);
+// CHANGE: add `, cart.length` after `receipt`, and kava refuses: `checkout`
+// took the cart, so it is spent here and no longer ours to read.
 console.log(&quot;receipt:&quot;, receipt);
 </code></pre></figure><h2 id="all-features">all features <a class="section-link" href="#all-features" aria-label="Link to this section">§</a></h2>
 <figure class="listing"><figcaption>js/tests/54-big-daddy.js, the whole file</figcaption><pre><code class="language-javascript"><span class="syn-comment">// all features: a day in a little simulated city, in stages. Each stage</span>

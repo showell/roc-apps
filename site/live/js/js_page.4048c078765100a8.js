@@ -15,7 +15,7 @@
 
 import { loadRunner, unescaped } from "./js_runner.3cb6ca5e735cb7cd.js";
 import { makePainter, SIZE } from "./js_painter.199dc8d08b3a2d42.js";
-import { CANVAS_SAMPLES, CONSOLE_SAMPLES, FEATURED_SAMPLES } from "./js_samples.ee11aba1b5770b39.js";
+import { CANVAS_SAMPLES, CONSOLE_SAMPLES, FEATURED_SAMPLES } from "./js_samples.ee03f125162cacac.js";
 import { memoryView, MEMORY_CSS, STRATEGY } from "./js_memory.406513a041cdcd2e.js";
 
 const FRAMES_PER_SECOND = 30;
