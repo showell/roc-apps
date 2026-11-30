@@ -27,7 +27,7 @@
 <li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">13</span>Roc&#39;s two builds</a></li>
 <li><a href="how-it-is-tested.html"><span class="number">14</span>How it is tested</a></li>
 <li><a href="limitations.html"><span class="number">15</span>Limitations</a></li>
-<li class="here"><a href="appendix-a-the-playgrounds-samples.html">Appendix A: The playground&#39;s samples</a><ol class="sections"><li><a href="appendix-a-the-playgrounds-samples.html#kavascript-types-a-contract-and-a-cost-claim">KavaScript: types, a contract and a cost claim</a></li><li><a href="appendix-a-the-playgrounds-samples.html#all-features">all features</a></li><li><a href="appendix-a-the-playgrounds-samples.html#garbage-collection">garbage collection</a></li><li><a href="appendix-a-the-playgrounds-samples.html#classes">classes</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-bouncing-ball">A bouncing ball</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-turtle-spiral">A turtle spiral</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-clock-that-ticks-once-a-second-on-a-chain-of-timeouts">A clock that ticks once a second, on a chain of timeouts</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-starfield-flown-through">A starfield, flown through</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-fractal-tree-each-branch-two-smaller-ones">A fractal tree, each branch two smaller ones</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-tiny-game-click-the-canvas-then-steer-with-the-arrow-keys">A tiny game: click the canvas, then steer with the arrow keys</a></li><li><a href="appendix-a-the-playgrounds-samples.html#click-to-place-dots">Click to place dots</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-countdown-on-timers">A countdown on timers</a></li><li><a href="appendix-a-the-playgrounds-samples.html#garbage-heard-by-oncollect">garbage, heard by onCollect</a></li><li><a href="appendix-a-the-playgrounds-samples.html#closures">Closures</a></li><li><a href="appendix-a-the-playgrounds-samples.html#fibonacci">Fibonacci</a></li><li><a href="appendix-a-the-playgrounds-samples.html#word-count">Word count</a></li><li><a href="appendix-a-the-playgrounds-samples.html#quicksort">Quicksort</a></li><li><a href="appendix-a-the-playgrounds-samples.html#timers">Timers</a></li><li><a href="appendix-a-the-playgrounds-samples.html#maps-patterns-and-errors">Maps, patterns and errors</a></li><li><a href="appendix-a-the-playgrounds-samples.html#outside-the-subset">Outside the subset</a></li></ol></li>
+<li class="here"><a href="appendix-a-the-playgrounds-samples.html">Appendix A: The playground&#39;s samples</a><ol class="sections"><li><a href="appendix-a-the-playgrounds-samples.html#kavascript-types-a-contract-and-a-cost-claim">KavaScript: types, a contract and a cost claim</a></li><li><a href="appendix-a-the-playgrounds-samples.html#kavascript-own-lent-and-inout">KavaScript: own, lent and inout</a></li><li><a href="appendix-a-the-playgrounds-samples.html#all-features">all features</a></li><li><a href="appendix-a-the-playgrounds-samples.html#garbage-collection">garbage collection</a></li><li><a href="appendix-a-the-playgrounds-samples.html#classes">classes</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-bouncing-ball">A bouncing ball</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-turtle-spiral">A turtle spiral</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-clock-that-ticks-once-a-second-on-a-chain-of-timeouts">A clock that ticks once a second, on a chain of timeouts</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-starfield-flown-through">A starfield, flown through</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-fractal-tree-each-branch-two-smaller-ones">A fractal tree, each branch two smaller ones</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-tiny-game-click-the-canvas-then-steer-with-the-arrow-keys">A tiny game: click the canvas, then steer with the arrow keys</a></li><li><a href="appendix-a-the-playgrounds-samples.html#click-to-place-dots">Click to place dots</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-countdown-on-timers">A countdown on timers</a></li><li><a href="appendix-a-the-playgrounds-samples.html#garbage-heard-by-oncollect">garbage, heard by onCollect</a></li><li><a href="appendix-a-the-playgrounds-samples.html#closures">Closures</a></li><li><a href="appendix-a-the-playgrounds-samples.html#fibonacci">Fibonacci</a></li><li><a href="appendix-a-the-playgrounds-samples.html#word-count">Word count</a></li><li><a href="appendix-a-the-playgrounds-samples.html#quicksort">Quicksort</a></li><li><a href="appendix-a-the-playgrounds-samples.html#timers">Timers</a></li><li><a href="appendix-a-the-playgrounds-samples.html#maps-patterns-and-errors">Maps, patterns and errors</a></li><li><a href="appendix-a-the-playgrounds-samples.html#outside-the-subset">Outside the subset</a></li></ol></li>
 <li><a href="appendix-b-the-tested-programs.html">Appendix B: The tested programs</a></li>
 <li><a href="appendix-c-the-tools.html">Appendix C: The tools</a></li>
 </ol>
@@ -85,6 +85,50 @@ const words: string[] = [&quot;the&quot;, &quot;cat&quot;, &quot;saw&quot;, &quo
 report(words, 2);
 report(words, 4);
 report(words, 0);
+</code></pre></figure><h2 id="kavascript-own-lent-and-inout">KavaScript: own, lent and inout <a class="section-link" href="#kavascript-own-lent-and-inout" aria-label="Link to this section">§</a></h2>
+<figure class="listing"><figcaption>js/web/ownership.kava, the whole file</figcaption><pre><code class="language-text">// KavaScript: own, lent and inout
+// kava knows who owns each array. `own` hands a value over, and the giver
+// may not touch it again; `lent` lends it to read, and `inout` lends it to
+// change in place. kava proves before the program runs that no value is used
+// after it was handed over and that no loan is misused, then strips the words
+// out, and the interpreter runs the plain JavaScript that is left.
+//
+// Change one line to see kava refuse the program:
+// - line 43, `console.log(&quot;receipt:&quot;, receipt);`, to
+//   `console.log(&quot;receipt:&quot;, receipt, cart.length);`: `checkout` took the
+//   cart at line 42, so it is spent here and no longer ours to read;
+// - line 37, `add(inout cart, &quot;apples&quot;);`, to `add(lent cart, &quot;apples&quot;);`:
+//   `add` changes the cart, so a loan to read isn&#39;t enough;
+// - line 42, `checkout(own cart)`, to `checkout(cart)`: a handover is said
+//   at the call, so the reader sees the cart go.
+
+// Puts an item in the cart, which it borrows to change.
+function add(inout cart: string[], item: string): void {
+  cart.push(item);
+}
+
+// How many times the item is in the cart, which it borrows to read.
+function count(lent cart: string[], item: string): i64 {
+  let n: i64 = 0;
+  for (const c of cart) if (c === item) n++;
+  return n;
+}
+
+// The cart, which it takes for good, as one line.
+function checkout(own cart: string[]): string {
+  own let receipt = &quot;&quot;;
+  for (const c of cart) receipt += c + &quot; &quot;;
+  return receipt;
+}
+
+own let cart: string[] = [];
+add(inout cart, &quot;apples&quot;);
+add(inout cart, &quot;bread&quot;);
+add(inout cart, &quot;apples&quot;);
+console.log(&quot;apples:&quot;, count(lent cart, &quot;apples&quot;));
+console.log(&quot;the cart holds&quot;, cart.length, &quot;items&quot;);
+const receipt: string = checkout(own cart);
+console.log(&quot;receipt:&quot;, receipt);
 </code></pre></figure><h2 id="all-features">all features <a class="section-link" href="#all-features" aria-label="Link to this section">§</a></h2>
 <figure class="listing"><figcaption>js/tests/54-big-daddy.js, the whole file</figcaption><pre><code class="language-javascript"><span class="syn-comment">// all features: a day in a little simulated city, in stages. Each stage</span>
 <span class="syn-comment">// prints a checksum, so any engine that runs it can be held to node&#39;s answer.</span>

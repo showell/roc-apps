@@ -1,4 +1,4 @@
-published 2026-11-30T15:40:30Z
+published 2026-11-30T15:48:32Z
 roc 0.1.0_RC1
-roc-js-interpreter e43c22a0 https://github.com/showell/roc-js-interpreter/commit/e43c22a09f9332ad6083737e549184fb22415340 (its js/build.shale)
+roc-js-interpreter 87c1bcd2 https://github.com/showell/roc-js-interpreter/commit/87c1bcd22f894fa493aac7d5fe956f85d468900a (its js/build.shale)
 sha256 1766e4fd33192768  6395660 bytes  js.1766e4fd33192768.wasm

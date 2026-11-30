@@ -15,20 +15,21 @@
 
 import { loadRunner, unescaped } from "./js_runner.3cb6ca5e735cb7cd.js";
 import { makePainter, SIZE } from "./js_painter.199dc8d08b3a2d42.js";
-import { CANVAS_SAMPLES, CONSOLE_SAMPLES, FEATURED_SAMPLES } from "./js_samples.9a9646668c995e68.js";
+import { CANVAS_SAMPLES, CONSOLE_SAMPLES, FEATURED_SAMPLES } from "./js_samples.ee11aba1b5770b39.js";
 import { memoryView, MEMORY_CSS, STRATEGY } from "./js_memory.406513a041cdcd2e.js";
 
 const FRAMES_PER_SECOND = 30;
 const OUTPUT_KEPT = 20000;
 
 // A console sample draws nothing, so the page hides the canvas for it and its
-// output sits at the top of the column. The page opens with the KavaScript
-// sample (js/web/kavascript.kava): its first line, `// KavaScript`, has the
-// wasm check it with kava and strip it before it runs (JsApp.roc's
-// `start!`). "all features", "garbage collection" and "classes"
-// (js/tests/54-big-daddy.js, 55-garbage.js and 61-classes-tour.js) come
-// second to fourth, and the canvas samples after them, the bouncing ball
-// fifth; js/build.shale writes the featured ones into js_samples.js.
+// output sits at the top of the column. The page opens with the two KavaScript
+// samples (js/web/kavascript.kava, then js/web/ownership.kava): a first line
+// `// KavaScript` has the wasm check the program with kava and strip it
+// before it runs (JsApp.roc's `start!`). "all features", "garbage
+// collection" and "classes" (js/tests/54-big-daddy.js, 55-garbage.js and
+// 61-classes-tour.js) come third to fifth, and the canvas samples after
+// them, the bouncing ball sixth; js/build.shale writes the featured ones into
+// js_samples.js.
 const asConsole = (s) => ({ ...s, console: true });
 export const SAMPLES = [
   ...FEATURED_SAMPLES.map(asConsole),
