@@ -15,7 +15,7 @@
 
 import { loadRunner, unescaped } from "./js_runner.3cb6ca5e735cb7cd.js";
 import { makePainter, SIZE } from "./js_painter.199dc8d08b3a2d42.js";
-import { CANVAS_SAMPLES, CONSOLE_SAMPLES, FEATURED_SAMPLES } from "./js_samples.27821f382f201571.js";
+import { CANVAS_SAMPLES, CONSOLE_SAMPLES, FEATURED_SAMPLES } from "./js_samples.854e4a4f6fabefbf.js";
 import { memoryView, MEMORY_CSS, STRATEGY } from "./js_memory.406513a041cdcd2e.js";
 
 const FRAMES_PER_SECOND = 30;
@@ -25,7 +25,10 @@ const OUTPUT_KEPT = 20000;
 // output sits at the top of the column. "all features", "garbage
 // collection" and "classes" (js/tests/54-big-daddy.js, 55-garbage.js and
 // 61-classes-tour.js, written into js_samples.js by js/build.shale) come
-// second to fourth, after the first canvas sample, which the page opens with.
+// second to fourth, after the first canvas sample, which the page opens with,
+// and the KavaScript sample (js/web/kavascript.kava) fifth: its first line,
+// `// KavaScript`, has the wasm check it with kava and strip it before it
+// runs (JsApp.roc's `kava_marker`).
 const asConsole = (s) => ({ ...s, console: true });
 export const SAMPLES = [
   CANVAS_SAMPLES[0],
@@ -306,6 +309,8 @@ export function buildPage(runner, env = window) {
       return;
     }
     if (result.ending === "thrown") log(`${result.why}\n`);
+    // kava's refusal of a KavaScript program is its own line, `kava: ...`.
+    else if (result.ending === "refused" && result.why.startsWith("kava: ")) log(`${result.why}\n`);
     else if (result.ending !== "done") log(`js: ${result.why}\n`);
     say(SAID[result.ending] ?? result.ending, result.ending !== "done");
     run.over = true;
@@ -382,6 +387,6 @@ export function buildPage(runner, env = window) {
 }
 
 if (typeof window !== "undefined" && !window.JS_PAGE_CHECK) {
-  const bytes = await (await fetch("js.031d746e405f356a.wasm")).arrayBuffer();
+  const bytes = await (await fetch("js.fdec56e3462b7926.wasm")).arrayBuffer();
   buildPage(await loadRunner(bytes));
 }

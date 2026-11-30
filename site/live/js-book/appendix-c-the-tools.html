@@ -15,30 +15,27 @@
 <li><a href="introduction.html"><span class="number">1</span>Introduction</a></li>
 <li class="part">Part I: The compiler</li><li><a href="the-front-end.html"><span class="number">2</span>The front end</a></li>
 <li><a href="the-compiler-to-x86-64.html"><span class="number">3</span>The compiler to x86-64</a></li>
-<li><a href="the-compiler-is-one-function.html"><span class="number">4</span>The compiler is one function</a></li>
-<li><a href="the-compiler-against-node.html"><span class="number">5</span>The compiler against node</a></li>
-<li><a href="the-fib-race.html"><span class="number">6</span>The fib race</a></li>
-<li><a href="what-the-compiler-leaves-to-an-optimizer.html"><span class="number">7</span>What the compiler leaves to an optimizer</a></li>
-<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">8</span>Roc&#39;s copy rule</a></li>
-<li><a href="the-interpreter.html"><span class="number">9</span>The interpreter</a></li>
-<li><a href="memory-strategy.html"><span class="number">10</span>Memory strategy</a></li>
-<li><a href="javascripts-rules-for-values.html"><span class="number">11</span>JavaScript&#39;s rules for values</a></li>
-<li><a href="the-garbage-collector.html"><span class="number">12</span>The garbage collector</a></li>
-<li><a href="handing-the-machine-on.html"><span class="number">13</span>Handing the machine on</a></li>
-<li><a href="a-canvas-in-the-browser.html"><span class="number">14</span>A canvas in the browser</a></li>
-<li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">15</span>Roc&#39;s two builds</a></li>
-<li><a href="how-it-is-tested.html"><span class="number">16</span>How it is tested</a></li>
-<li><a href="limitations.html"><span class="number">17</span>Limitations</a></li>
+<li><a href="what-the-compiler-optimizes.html"><span class="number">4</span>What the compiler optimizes</a></li>
+<li><a href="the-races.html"><span class="number">5</span>The races</a></li>
+<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">6</span>Roc&#39;s copy rule</a></li>
+<li><a href="the-interpreter.html"><span class="number">7</span>The interpreter</a></li>
+<li><a href="memory-strategy.html"><span class="number">8</span>Memory strategy</a></li>
+<li><a href="javascripts-rules-for-values.html"><span class="number">9</span>JavaScript&#39;s rules for values</a></li>
+<li><a href="the-garbage-collector.html"><span class="number">10</span>The garbage collector</a></li>
+<li><a href="handing-the-machine-on.html"><span class="number">11</span>Handing the machine on</a></li>
+<li><a href="a-canvas-in-the-browser.html"><span class="number">12</span>A canvas in the browser</a></li>
+<li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">13</span>Roc&#39;s two builds</a></li>
+<li><a href="how-it-is-tested.html"><span class="number">14</span>How it is tested</a></li>
+<li><a href="limitations.html"><span class="number">15</span>Limitations</a></li>
 <li><a href="appendix-a-the-playgrounds-samples.html">Appendix A: The playground&#39;s samples</a></li>
 <li><a href="appendix-b-the-tested-programs.html">Appendix B: The tested programs</a></li>
-<li class="here"><a href="appendix-c-the-tools.html">Appendix C: The tools</a><ol class="sections"><li><a href="appendix-c-the-tools.html#llvm-mca-and-the-cost-tier">llvm-mca and the cost tier</a></li></ol></li>
+<li class="here"><a href="appendix-c-the-tools.html">Appendix C: The tools</a></li>
 </ol>
 </nav>
 <main>
 <p class="book-bar"><a href="index.html">Compiling JavaScript in Roc</a> <a href="#chapters">Chapters</a></p>
 <article>
 <h1 id="appendix-c-the-tools">Appendix C: The tools</h1>
-<p>The project leans on these outside tools for its builds, its checks, its measurements and this book. Each row names a tool, what the project uses it for, and the files that run it, as of 2026-11-27.</p>
 <table>
 <thead>
 <tr>
@@ -50,18 +47,18 @@
 <tbody>
 <tr>
 <td>Roc, pinned at 0.1.0_RC1</td>
-<td>builds both programs, <code>js-vm</code> and <code>js-x86</code>, the playground&#39;s wasm and the book&#39;s app</td>
-<td><code>roc-version</code>; <code>.shale/prelude.shale</code>&#39;s <code>pinned_roc</code></td>
+<td>builds <code>js-vm</code>, <code>js-x86</code>, the playground&#39;s wasm and the book&#39;s app</td>
+<td><code>roc-version</code></td>
 </tr>
 <tr>
 <td>node 22</td>
-<td>the oracle: what node prints for a program is what both programs must print; the opponent in the races; it also runs the page check and the Chromium tools</td>
-<td><code>js/oracle.shale</code>, <code>x86/programs.shale</code>, <code>x86/race.shale</code>, <code>js/page_check.mjs</code></td>
+<td>the oracle, the opponent in the races, and the runner of the page check</td>
+<td><code>js/oracle.shale</code>, <code>x86/programs.shale</code>, <code>js/page_check.mjs</code></td>
 </tr>
 <tr>
 <td>headless Chromium</td>
-<td>drives the staged book pages and the playground for their checks and pictures, over its DevTools protocol</td>
-<td><code>tools/chromium.mjs</code>; roc-apps&#39; <code>book_builder/tools/book_check.mjs</code>; <code>js/page_shots.mjs</code>; <code>js-book/canvas_shots.mjs</code></td>
+<td>drives the staged book pages and the playground for their checks and pictures</td>
+<td><code>tools/chromium.mjs</code>; <code>js-book/canvas_shots.mjs</code></td>
 </tr>
 <tr>
 <td>clang</td>
@@ -69,41 +66,32 @@
 <td><code>js/build.shale</code></td>
 </tr>
 <tr>
-<td>objdump (binutils)</td>
-<td>disassembles js-x86&#39;s executables at the addresses the code runs at; it also checked the encoder&#39;s expected bytes</td>
-<td><code>x86/profile.shale</code>, <code>x86/cost.shale</code>, <code>x86/README.md</code></td>
-</tr>
-<tr>
-<td>llvm-mca 18</td>
-<td>models what a compiled block costs on the box&#39;s CPU, Cascade Lake: micro-ops, port pressure, throughput and one pass&#39;s latency</td>
+<td>objdump and llvm-mca</td>
+<td>disassemble js-x86&#39;s executables and model what a compiled block costs</td>
 <td><code>x86/cost.shale</code>, <code>x86/COST.md</code></td>
 </tr>
 <tr>
 <td>Graphviz</td>
 <td>draws the book&#39;s diagrams when the book is built</td>
-<td>roc-apps&#39; <code>book_builder/tools/draw_diagrams.shale</code>, run by <code>js-book/book.shale</code></td>
+<td><code>js-book/book.shale</code></td>
 </tr>
 <tr>
 <td>the book builder</td>
-<td>turns <code>js-book/book.md</code> into the book&#39;s pages, with roc-markdown for the text and roc-syntax-color for the code, and runs the negatives lint</td>
+<td>turns <code>js-book/book.md</code> into the book&#39;s pages</td>
 <td>roc-apps&#39; <code>book_builder/</code>; <code>js-book/app/main.roc</code></td>
 </tr>
 <tr>
 <td>roc-alloc-trace</td>
-<td>counts a Roc program&#39;s allocations for the controls of <a class="chapter-link" href="rocs-two-builds.html">“Roc&#39;s two builds”</a></td>
+<td>counts a Roc program&#39;s allocations for the controls</td>
 <td><code>tools/alloc_trace.shale</code>, <code>js/controls.shale</code></td>
 </tr>
 <tr>
 <td>Shale</td>
-<td>runs every script here: the checks, the builds, the races and this book&#39;s build</td>
+<td>runs every script here</td>
 <td><code>check.shale</code> and every other <code>.shale</code> file</td>
 </tr>
 </tbody>
 </table>
-<h2 id="llvm-mca-and-the-cost-tier">llvm-mca and the cost tier <a class="section-link" href="#llvm-mca-and-the-cost-tier" aria-label="Link to this section">§</a></h2>
-<p>The races run on a shared two-core virtual machine, and their timings move with its load. <code>x86/cost.shale</code> measures what the bytes alone decide: it compiles each race, disassembles the executable with objdump, and hands llvm-mca the fast path of a range of bytecode instructions. Run twice, it prints the same tables byte for byte (<code>x86/COST.md</code>, &quot;How to run it&quot;). LLVM stays outside the compiler: llvm-mca reads only the disassembly of the bytes js-x86 writes (<code>07e599b</code>).</p>
-<p>Its first table explained a result the timings left open. A branch of milestone 6&#39;s work cut the SAT race&#39;s watch loop, the loop of its search that visits each clause watching a literal just made false, from 348 instructions to 222 on its fast path, and the race ran at about the same speed. Over that fast path the stores grew from 42 to 63, 61 of them to the frame, and llvm-mca put both builds&#39; block throughput at 63.0 cycles a pass: about half of the instructions cut were tag tests and their branches, cheap and off the loop&#39;s bound (<code>x86/COST.md</code>). The next branch took the loop&#39;s frame stores from 61 to 21, and its throughput to 31.8 cycles (<code>044070b</code>).</p>
-<p>The counter of <a class="chapter-link" href="what-the-compiler-leaves-to-an-optimizer.html">“What the compiler leaves to an optimizer”</a> is the tier&#39;s other half, and it is js-x86&#39;s own code. With <code>counted=1</code>, <code>x86/cost.shale</code> also hands llvm-mca every block that ran, and each block&#39;s count times its throughput, summed, is the run&#39;s predicted cycles, a model for comparing two builds of one race (<code>x86/COST.md</code>, &quot;The counter&quot;). A counted executable is a separate file from the race&#39;s, and runs 3 to 10 times as long.</p>
 
 </article>
 <nav class="turn-page" aria-label="Previous and next chapter">

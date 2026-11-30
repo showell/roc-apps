@@ -15,20 +15,18 @@
 <li><a href="introduction.html"><span class="number">1</span>Introduction</a></li>
 <li class="part">Part I: The compiler</li><li><a href="the-front-end.html"><span class="number">2</span>The front end</a></li>
 <li><a href="the-compiler-to-x86-64.html"><span class="number">3</span>The compiler to x86-64</a></li>
-<li><a href="the-compiler-is-one-function.html"><span class="number">4</span>The compiler is one function</a></li>
-<li><a href="the-compiler-against-node.html"><span class="number">5</span>The compiler against node</a></li>
-<li><a href="the-fib-race.html"><span class="number">6</span>The fib race</a></li>
-<li><a href="what-the-compiler-leaves-to-an-optimizer.html"><span class="number">7</span>What the compiler leaves to an optimizer</a></li>
-<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">8</span>Roc&#39;s copy rule</a></li>
-<li><a href="the-interpreter.html"><span class="number">9</span>The interpreter</a></li>
-<li><a href="memory-strategy.html"><span class="number">10</span>Memory strategy</a></li>
-<li><a href="javascripts-rules-for-values.html"><span class="number">11</span>JavaScript&#39;s rules for values</a></li>
-<li><a href="the-garbage-collector.html"><span class="number">12</span>The garbage collector</a></li>
-<li><a href="handing-the-machine-on.html"><span class="number">13</span>Handing the machine on</a></li>
-<li><a href="a-canvas-in-the-browser.html"><span class="number">14</span>A canvas in the browser</a></li>
-<li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">15</span>Roc&#39;s two builds</a></li>
-<li><a href="how-it-is-tested.html"><span class="number">16</span>How it is tested</a></li>
-<li><a href="limitations.html"><span class="number">17</span>Limitations</a></li>
+<li><a href="what-the-compiler-optimizes.html"><span class="number">4</span>What the compiler optimizes</a></li>
+<li><a href="the-races.html"><span class="number">5</span>The races</a></li>
+<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">6</span>Roc&#39;s copy rule</a></li>
+<li><a href="the-interpreter.html"><span class="number">7</span>The interpreter</a></li>
+<li><a href="memory-strategy.html"><span class="number">8</span>Memory strategy</a></li>
+<li><a href="javascripts-rules-for-values.html"><span class="number">9</span>JavaScript&#39;s rules for values</a></li>
+<li><a href="the-garbage-collector.html"><span class="number">10</span>The garbage collector</a></li>
+<li><a href="handing-the-machine-on.html"><span class="number">11</span>Handing the machine on</a></li>
+<li><a href="a-canvas-in-the-browser.html"><span class="number">12</span>A canvas in the browser</a></li>
+<li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">13</span>Roc&#39;s two builds</a></li>
+<li><a href="how-it-is-tested.html"><span class="number">14</span>How it is tested</a></li>
+<li><a href="limitations.html"><span class="number">15</span>Limitations</a></li>
 <li><a href="appendix-a-the-playgrounds-samples.html">Appendix A: The playground&#39;s samples</a></li>
 <li class="here"><a href="appendix-b-the-tested-programs.html">Appendix B: The tested programs</a><ol class="sections"><li><a href="appendix-b-the-tested-programs.html#the-corpus">The corpus</a></li><li><a href="appendix-b-the-tested-programs.html#the-refused-programs">The refused programs</a></li></ol></li>
 <li><a href="appendix-c-the-tools.html">Appendix C: The tools</a></li>
@@ -39,7 +37,7 @@
 <article>
 <h1 id="appendix-b-the-tested-programs">Appendix B: The tested programs</h1>
 <h2 id="the-corpus">The corpus <a class="section-link" href="#the-corpus" aria-label="Link to this section">§</a></h2>
-<p>Each program prints what node prints, and <code>js/oracle.shale</code> holds the VM to it. Each name links to the program; the three the playground features are in full in Appendix A.</p>
+<p>The interpreter prints what node prints for each program, which <code>js/oracle.shale</code> checks, and the compiler&#39;s executables do for those that <code>x86/corpus.txt</code> lists. Each name links to the program. The compiler also has the programs of <code>x86/tests/</code> and <code>x86/tests/refused/</code> (<a class="chapter-link" href="how-it-is-tested.html">“How it is tested”</a>).</p>
 <table>
 <thead>
 <tr>
@@ -300,10 +298,14 @@
 <td><a href="https://github.com/showell/roc-js-interpreter/blob/master/js/tests/63-bitwise-kernel.js">63-bitwise-kernel.js</a></td>
 <td>92</td>
 </tr>
+<tr>
+<td><a href="https://github.com/showell/roc-js-interpreter/blob/master/js/tests/64-fround.js">64-fround.js</a></td>
+<td>38</td>
+</tr>
 </tbody>
 </table>
 <h2 id="the-refused-programs">The refused programs <a class="section-link" href="#the-refused-programs" aria-label="Link to this section">§</a></h2>
-<p>The VM refuses each program with the message under its name, which the program&#39;s first line gives.</p>
+<p>The interpreter refuses each program with the message under its name, which the program&#39;s first line gives.</p>
 <figure class="listing"><figcaption>The refused programs, each with its message</figcaption><pre><code class="language-text">bitwise-not.js
     unsupported: `~` on a boolean (a coercion)
 bitwise-precedence.js

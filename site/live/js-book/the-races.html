@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The races · Compiling JavaScript in Roc</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="book.css">
+<script src="copy.js" defer></script>
+</head>
+<body class="chapter">
+<nav class="book-nav" id="chapters" aria-label="Chapters">
+<a class="book-name" href="index.html">Compiling JavaScript in Roc</a>
+<ol>
+<li><a href="introduction.html"><span class="number">1</span>Introduction</a></li>
+<li class="part">Part I: The compiler</li><li><a href="the-front-end.html"><span class="number">2</span>The front end</a></li>
+<li><a href="the-compiler-to-x86-64.html"><span class="number">3</span>The compiler to x86-64</a></li>
+<li><a href="what-the-compiler-optimizes.html"><span class="number">4</span>What the compiler optimizes</a></li>
+<li class="here"><a href="the-races.html"><span class="number">5</span>The races</a></li>
+<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">6</span>Roc&#39;s copy rule</a></li>
+<li><a href="the-interpreter.html"><span class="number">7</span>The interpreter</a></li>
+<li><a href="memory-strategy.html"><span class="number">8</span>Memory strategy</a></li>
+<li><a href="javascripts-rules-for-values.html"><span class="number">9</span>JavaScript&#39;s rules for values</a></li>
+<li><a href="the-garbage-collector.html"><span class="number">10</span>The garbage collector</a></li>
+<li><a href="handing-the-machine-on.html"><span class="number">11</span>Handing the machine on</a></li>
+<li><a href="a-canvas-in-the-browser.html"><span class="number">12</span>A canvas in the browser</a></li>
+<li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">13</span>Roc&#39;s two builds</a></li>
+<li><a href="how-it-is-tested.html"><span class="number">14</span>How it is tested</a></li>
+<li><a href="limitations.html"><span class="number">15</span>Limitations</a></li>
+<li><a href="appendix-a-the-playgrounds-samples.html">Appendix A: The playground&#39;s samples</a></li>
+<li><a href="appendix-b-the-tested-programs.html">Appendix B: The tested programs</a></li>
+<li><a href="appendix-c-the-tools.html">Appendix C: The tools</a></li>
+</ol>
+</nav>
+<main>
+<p class="book-bar"><a href="index.html">Compiling JavaScript in Roc</a> <a href="#chapters">Chapters</a></p>
+<article>
+<p class="chapter-number">Chapter 5</p>
+<h1 id="the-races">The races</h1>
+<p>The races are ordinary JavaScript programs, each run long enough to time well against node and against a line-for-line port to Roc built by LLVM. A change to the compiler counts only if it would help other programs too. Each race&#39;s README says what it runs: <code>x86/race/README.md</code> for fib, which computes F(740000) on arrays of base-10^7 limbs, and <code>x86/bank/</code>, <code>x86/fourteen/</code>, <code>x86/bigdaddy/</code>, <code>x86/rocco/</code> and <code>x86/textrace/</code> for the others. <code>x86/buildrace/README.md</code> times js-x86&#39;s own compiles against <code>roc build</code>.</p>
+<p><code>x86/RACES.md</code> keeps the latest verdicts, each with its commit, the box&#39;s load and the method: the median of three runs on a quiet box, each timed from outside, start to exit. On fib, whose hot loop the compiler knows the kind of every value in, the executable runs in less than half of node&#39;s time and less than Roc&#39;s. On the races heavy in objects, calls and allocation, node leads, and Roc&#39;s build leads further. <code>x86/LADDER.md</code> says how a change climbs from counts to timings.</p>
+
+</article>
+<nav class="turn-page" aria-label="Previous and next chapter">
+<a rel="prev" href="what-the-compiler-optimizes.html"><small>Previous</small>What the compiler optimizes</a>
+<a rel="next" href="rocs-copy-rule.html"><small>Next</small>Roc&#39;s copy rule</a>
+</nav>
+</main>
+</body>
+</html>

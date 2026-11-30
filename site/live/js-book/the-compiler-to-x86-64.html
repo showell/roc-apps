@@ -14,21 +14,19 @@
 <ol>
 <li><a href="introduction.html"><span class="number">1</span>Introduction</a></li>
 <li class="part">Part I: The compiler</li><li><a href="the-front-end.html"><span class="number">2</span>The front end</a></li>
-<li class="here"><a href="the-compiler-to-x86-64.html"><span class="number">3</span>The compiler to x86-64</a><ol class="sections"><li><a href="the-compiler-to-x86-64.html#the-milestones">The milestones</a></li><li><a href="the-compiler-to-x86-64.html#the-pipeline">The pipeline</a></li><li><a href="the-compiler-to-x86-64.html#a-value-in-8-bytes">A value in 8 bytes</a></li><li><a href="the-compiler-to-x86-64.html#the-runtime">The runtime</a></li><li><a href="the-compiler-to-x86-64.html#the-compiled-programs-collector">The compiled programs&#39; collector</a></li><li><a href="the-compiler-to-x86-64.html#what-it-compiles-as-of-2026-11-27">What it compiles, as of 2026-11-27</a></li></ol></li>
-<li><a href="the-compiler-is-one-function.html"><span class="number">4</span>The compiler is one function</a></li>
-<li><a href="the-compiler-against-node.html"><span class="number">5</span>The compiler against node</a></li>
-<li><a href="the-fib-race.html"><span class="number">6</span>The fib race</a></li>
-<li><a href="what-the-compiler-leaves-to-an-optimizer.html"><span class="number">7</span>What the compiler leaves to an optimizer</a></li>
-<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">8</span>Roc&#39;s copy rule</a></li>
-<li><a href="the-interpreter.html"><span class="number">9</span>The interpreter</a></li>
-<li><a href="memory-strategy.html"><span class="number">10</span>Memory strategy</a></li>
-<li><a href="javascripts-rules-for-values.html"><span class="number">11</span>JavaScript&#39;s rules for values</a></li>
-<li><a href="the-garbage-collector.html"><span class="number">12</span>The garbage collector</a></li>
-<li><a href="handing-the-machine-on.html"><span class="number">13</span>Handing the machine on</a></li>
-<li><a href="a-canvas-in-the-browser.html"><span class="number">14</span>A canvas in the browser</a></li>
-<li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">15</span>Roc&#39;s two builds</a></li>
-<li><a href="how-it-is-tested.html"><span class="number">16</span>How it is tested</a></li>
-<li><a href="limitations.html"><span class="number">17</span>Limitations</a></li>
+<li class="here"><a href="the-compiler-to-x86-64.html"><span class="number">3</span>The compiler to x86-64</a><ol class="sections"><li><a href="the-compiler-to-x86-64.html#the-pipeline">The pipeline</a></li><li><a href="the-compiler-to-x86-64.html#one-pure-function">One pure function</a></li><li><a href="the-compiler-to-x86-64.html#a-value-in-8-bytes">A value in 8 bytes</a></li><li><a href="the-compiler-to-x86-64.html#the-runtime">The runtime</a></li><li><a href="the-compiler-to-x86-64.html#a-roc-aside-the-code-list-written-in-place">A Roc aside: the code list written in place</a></li></ol></li>
+<li><a href="what-the-compiler-optimizes.html"><span class="number">4</span>What the compiler optimizes</a></li>
+<li><a href="the-races.html"><span class="number">5</span>The races</a></li>
+<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">6</span>Roc&#39;s copy rule</a></li>
+<li><a href="the-interpreter.html"><span class="number">7</span>The interpreter</a></li>
+<li><a href="memory-strategy.html"><span class="number">8</span>Memory strategy</a></li>
+<li><a href="javascripts-rules-for-values.html"><span class="number">9</span>JavaScript&#39;s rules for values</a></li>
+<li><a href="the-garbage-collector.html"><span class="number">10</span>The garbage collector</a></li>
+<li><a href="handing-the-machine-on.html"><span class="number">11</span>Handing the machine on</a></li>
+<li><a href="a-canvas-in-the-browser.html"><span class="number">12</span>A canvas in the browser</a></li>
+<li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">13</span>Roc&#39;s two builds</a></li>
+<li><a href="how-it-is-tested.html"><span class="number">14</span>How it is tested</a></li>
+<li><a href="limitations.html"><span class="number">15</span>Limitations</a></li>
 <li><a href="appendix-a-the-playgrounds-samples.html">Appendix A: The playground&#39;s samples</a></li>
 <li><a href="appendix-b-the-tested-programs.html">Appendix B: The tested programs</a></li>
 <li><a href="appendix-c-the-tools.html">Appendix C: The tools</a></li>
@@ -40,49 +38,6 @@
 <p class="chapter-number">Chapter 3</p>
 <h1 id="the-compiler-to-x86-64">The compiler to x86-64</h1>
 <p><code>js-x86</code>, in <code>x86/</code>, turns a program into a static Linux x86-64 executable, and Roc writes every byte of that file. The instruction encoder (<code>X86.roc</code>), the assembler (<code>Assembly.roc</code>) and the ELF writer (<code>Elf.roc</code>) are Roc modules, and the executable talks to the kernel directly, by the <code>syscall</code> instruction. The product holds no assembler, linker, LLVM or libc, and the executable needs none of them to run (<code>x86/README.md</code>).</p>
-<h2 id="the-milestones">The milestones <a class="section-link" href="#the-milestones" aria-label="Link to this section">§</a></h2>
-<p><code>x86/README.md</code> plans the compiler as six milestones, and later chapters name them by number:</p>
-<table>
-<thead>
-<tr>
-<th>milestone</th>
-<th>what it adds</th>
-<th>state on 2026-11-28</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>hello, world: the instruction encoder, the ELF writer, and the <code>write</code> and exit system calls</td>
-<td>done</td>
-</tr>
-<tr>
-<td>2</td>
-<td>numbers and functions: doubles, calls, <code>if</code> and loops</td>
-<td>done</td>
-</tr>
-<tr>
-<td>3</td>
-<td>heap values with a bump allocator: objects, arrays, strings, closures, Maps and Sets, the timers, classes</td>
-<td>done</td>
-</tr>
-<tr>
-<td>4</td>
-<td>the runtime in the subset: <code>console.log</code>&#39;s formatting, Map and Set, and number printing, written in JavaScript and compiled by this compiler</td>
-<td>next</td>
-</tr>
-<tr>
-<td>5</td>
-<td>the collector, and the whole corpus held to node</td>
-<td>the collector done</td>
-</tr>
-<tr>
-<td>6</td>
-<td>type specialization for long numeric loops</td>
-<td>begun</td>
-</tr>
-</tbody>
-</table>
 <h2 id="the-pipeline">The pipeline <a class="section-link" href="#the-pipeline" aria-label="Link to this section">§</a></h2>
 <figure class="diagram"><svg class="diagram" role="img" aria-label="From the text to the executable" width="134pt" height="380pt"
  viewBox="0.00 0.00 134.00 380.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -140,15 +95,15 @@
 <tbody>
 <tr>
 <td>the front end, shared</td>
-<td><code>JsToX86.roc</code> imports <code>Parser</code> and <code>Compile</code> from <code>js/roc/</code> as a package, so the compiler starts from the same <code>Bytecode</code> the interpreter runs (<a class="chapter-link" href="the-front-end.html">“The front end”</a>)</td>
+<td><code>JsToX86.roc</code> imports <code>Parser</code> and <code>Compile</code> from <code>js/roc/</code> as a package, so the compiler starts from the same <code>Bytecode</code> the interpreter runs</td>
 </tr>
 <tr>
 <td><code>Lowering.roc</code></td>
-<td>turns each function&#39;s bytecode into <code>Assembly</code> statements, one instruction&#39;s machine code after another; <code>OperatorLowering</code>, <code>BuiltinLowering</code>, <code>CallLowering</code> and <code>IndexLowering</code> each take a family of instructions, and <code>Inlining</code> and five later passes are in <a class="chapter-link" href="what-the-compiler-leaves-to-an-optimizer.html">“What the compiler leaves to an optimizer”</a></td>
+<td>turns each function&#39;s bytecode into <code>Assembly</code> statements; <code>OperatorLowering</code>, <code>BuiltinLowering</code>, <code>CallLowering</code> and <code>IndexLowering</code> each take a family of instructions, and the passes around it are in <a class="chapter-link" href="what-the-compiler-optimizes.html">“What the compiler optimizes”</a></td>
 </tr>
 <tr>
 <td><code>Assembly.roc</code></td>
-<td>lays the statements out as bytes; a jump or a call that names a label gets a placeholder, patched once every label&#39;s place is known: backpatching, as in a one-pass assembler</td>
+<td>lays the statements out as bytes; a jump or a call that names a label gets a placeholder, patched once every label&#39;s place is known, as in a one-pass assembler</td>
 </tr>
 <tr>
 <td><code>Elf.roc</code></td>
@@ -160,8 +115,17 @@
 </tr>
 </tbody>
 </table>
+<h2 id="one-pure-function">One pure function <a class="section-link" href="#one-pure-function" aria-label="Link to this section">§</a></h2>
+<p>Roc marks effects in a function&#39;s type: a pure function has a thin arrow, <code>-&gt;</code>, and a function with effects has a fat arrow, <code>=&gt;</code>, and a name that ends in <code>!</code>. <code>Try(ok, err)</code> is Roc&#39;s result type, and a <code>?</code> after a call hands an error straight back to the caller. The compiler&#39;s whole work is <code>executable_of</code>, from the program&#39;s text to the executable&#39;s bytes, or the reason it refuses:</p>
+<figure class="listing"><figcaption>x86/roc/JsToX86.roc, the function executable_of</figcaption><pre><code class="language-roc"><span class="syn-comment">## The executable a program compiles to, or why it doesn&#39;t.</span>
+<span class="syn-name">executable_of</span> : <span class="syn-type">Source</span> -&gt; <span class="syn-type">Try</span>(<span class="syn-type">List</span>(<span class="syn-type">U8</span>), <span class="syn-type">Str</span>)
+<span class="syn-name">executable_of</span> = |src| {
+	lowered = lowering_of(src, { flip: <span class="syn-type">False</span> })?
+	<span class="syn-type">Ok</span>(<span class="syn-type">Elf</span>.executable(code_of(lowered.statements)?))
+}
+</code></pre></figure><p>Its type, <code>Str -&gt; Try(List(U8), Str)</code>, is pure, and so is each stage it calls. The program&#39;s effects still happen, later, and the processor does them: <code>console.log</code> ends in the runtime&#39;s <code>runtime_write</code>, which fills an output buffer that goes out by a <code>syscall</code> for <code>write</code>, and the timers become <code>runtime_run_timers</code>, a loop over a virtual clock. A pure function is also plain to test: each of the encoder&#39;s <code>expect</code>s checks one instruction&#39;s bytes, with a value in and a value out.</p>
 <h2 id="a-value-in-8-bytes">A value in 8 bytes <a class="section-link" href="#a-value-in-8-bytes" aria-label="Link to this section">§</a></h2>
-<p>A slot of the frame that <code>Compile</code> lays out has to hold any JavaScript value. The compiler fits every value into the 8 bytes of a double by NaN-boxing, the representation LuaJIT and SpiderMonkey use. A double has about 2^53 bit patterns that all mean NaN, and x86-64&#39;s arithmetic makes only two of them. So a number is its own double, and every other value is one of the spare NaNs: its top 16 bits are a tag, and its low 48 bits are an address or a constant (<code>x86/roc/Boxing.roc</code>):</p>
+<p>The compiler fits every JavaScript value into the 8 bytes of a double by NaN-boxing, the representation LuaJIT and SpiderMonkey use. A double has about 2^53 bit patterns that all mean NaN, and x86-64&#39;s arithmetic makes only two of them. So a number is its own double, and every other value is one of the spare NaNs: its top 16 bits are a tag, and its low 48 bits are an address or a constant (<code>x86/roc/Boxing.roc</code>):</p>
 <table>
 <thead>
 <tr>
@@ -209,10 +173,10 @@
 </tbody>
 </table>
 <p>The two NaNs the processor makes lie below every tag, so a value is a number exactly when its bits are below the first tag shifted into place: one unsigned compare.</p>
-<p>A value whose kind the compiler knows skips the test of its tag. The lowering walks each function&#39;s instructions keeping the kind of each slot and each place on the bytecode&#39;s stack: a number, an <code>Integer</code>, a boolean, a string, an array and so on, or <code>Value</code>, a value whose kind only the run decides. Where two known numbers meet <code>+</code>, the code is one <code>addsd</code>. A <code>Value</code>&#39;s tag is tested in line for <code>+</code> and the comparisons, and the runtime does the rest (<code>runtime_add</code>, <code>runtime_compare</code> and their kin). Since a value&#39;s bits are the same whatever the compiler knows of it, a place that widens to <code>Value</code> where two ways meet costs zero instructions. A function&#39;s parameters and its result take their kinds from the whole program: the lowering runs pass after pass until every call&#39;s argument kinds and every return&#39;s kind settle (<code>Lowering</code>&#39;s <code>items_with_numbers</code>).</p>
+<p>At compile time, the lowering walks each function&#39;s instructions keeping the kind of each slot and each place on the bytecode&#39;s stack: a number, an <code>Integer</code>, a string, an array and so on, or <code>Value</code>, whose kind only the run decides. Where <code>+</code> meets two known numbers, the code is one <code>addsd</code>. For a <code>Value</code>, the executable tests the tag at run time, in line for <code>+</code> and the comparisons, and the runtime does the rest (<code>runtime_add</code>, <code>runtime_compare</code> and their kin). Where two paths of control join, a place that holds a number on one and a string on the other becomes a <code>Value</code>; the widening changes what the compiler knows, and the value&#39;s bits stay as they are.</p>
 <h2 id="the-runtime">The runtime <a class="section-link" href="#the-runtime" aria-label="Link to this section">§</a></h2>
-<p>Every executable carries the runtime, about 28 KB of machine code and its tables: the start, the allocator, buffered output, <code>console.log</code>&#39;s writing of values as node writes them, the array methods, the Maps and Sets, and the timers. It is written in Roc too, as lists of <code>Assembly</code> statements, one instruction a line through the short builders of <code>Emit.roc</code>.</p>
-<p>At its start the runtime maps 3 GiB of memory: a heap of 2 GiB, then the collector&#39;s mark stack. The heap is cut into pages of 64 KiB, each holding blocks of one size, its size class, and every block starts with a header word that names its kind and size (<code>x86/COLLECTOR.md</code>). To allocate, the runtime takes a block from its class&#39;s free list, a chain of dead blocks, or else the next block of the class&#39;s current page; past a threshold it collects first. Here is that allocator, from <code>Heap.roc</code>:</p>
+<p>Every executable carries the runtime, tens of kilobytes of machine code: the start, the allocator, buffered output, <code>console.log</code>&#39;s writing of values as node writes them, the array methods, the Maps and Sets, and the timers. It is written in Roc too, as lists of <code>Assembly</code> statements, through the short builders of <code>Emit.roc</code>. Four registers belong to it for the whole run: <code>r12</code> holds the stack&#39;s limit, <code>r13</code> the runtime&#39;s state, <code>r14</code> the heap&#39;s end and <code>r15</code> the heap&#39;s state.</p>
+<p>At its start the runtime maps 3 GiB: a heap of 2 GiB, then the collector&#39;s mark stack. The heap is cut into pages of 64 KiB. Each page has blocks of one size class, and every block starts with a header word that names its kind and size (<code>x86/COLLECTOR.md</code>). To allocate, the runtime takes a block from its class&#39;s free list, or else the next block of the class&#39;s current page:</p>
 <figure class="listing"><figcaption>x86/roc/Heap.roc, the function allocate_items</figcaption><pre><code class="language-roc"><span class="syn-comment">## The allocator: `rdi` rounded up to 8, the header that and the kind in</span>
 <span class="syn-comment">## `rax` make, and the class whose block holds them both (the highest bit</span>
 <span class="syn-comment">## of `rdi + 7`, at least 3). The block&#39;s bytes are counted as taken, and</span>
@@ -397,117 +361,33 @@
 	<span class="syn-type">Emit</span>.restore(<span class="syn-type">Rcx</span>),
 	<span class="syn-type">Emit</span>.ret,
 ]
-</code></pre></figure><p>Two cheaper paths sit beside it (<code>276d088</code>; <code>x86/COLLECTOR.md</code>, &quot;Cheaper allocation&quot;). A block whose size the runtime knows when it is built, such as a new object or a small array, is allocated by code in line, where every other block takes a call. And the 256 strings of one byte are made once, in the read-only segment, so taking one character of a string hands out one of those.</p>
-<p>Four registers belong to the runtime for the whole run:</p>
-<table>
-<thead>
-<tr>
-<th>register</th>
-<th>holds</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>r12</code></td>
-<td>the stack&#39;s limit</td>
-</tr>
-<tr>
-<td><code>r13</code></td>
-<td>the runtime&#39;s state</td>
-</tr>
-<tr>
-<td><code>r14</code></td>
-<td>the heap&#39;s end</td>
-</tr>
-<tr>
-<td><code>r15</code></td>
-<td>the heap&#39;s state</td>
-</tr>
-</tbody>
-</table>
-<p>The runtime dominates a small program&#39;s size:</p>
-<table>
-<thead>
-<tr>
-<th>executable</th>
-<th>size</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>let x = 1;</code></td>
-<td>28,441 bytes (<code>x86/README.md</code>)</td>
-</tr>
-<tr>
-<td><code>x86/fib.js</code></td>
-<td>28,779 bytes, measured for this chapter with js-x86&#39;s dev build at <code>a47987a</code></td>
-</tr>
-<tr>
-<td>fib(22) at milestone 2, before the runtime</td>
-<td>1,010 bytes (<code>0c5ea7e</code>)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="the-compiled-programs-collector">The compiled programs&#39; collector <a class="section-link" href="#the-compiled-programs-collector" aria-label="Link to this section">§</a></h2>
-<p>Every executable carries a garbage collector in its runtime, a mark and sweep designed in <code>x86/COLLECTOR.md</code>. It works on raw memory, the pages and block headers above, and a reference to a block is its address:</p>
-<table>
-<thead>
-<tr>
-<th>part</th>
-<th>what it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>the roots</td>
-<td>every word of the machine stack and the registers that looks like a heap address, found conservatively, as Boehm and Weiser&#39;s collector for C finds them (1988)</td>
-</tr>
-<tr>
-<td>the mark</td>
-<td>follows each root into the heap, and traces each block by the kind its header names, setting a bit of the header</td>
-</tr>
-<tr>
-<td>the sweep</td>
-<td>clears each marked block&#39;s bit, links each unmarked one onto its size&#39;s free list, and frees each page whose blocks all died</td>
-</tr>
-<tr>
-<td>the trigger</td>
-<td>the heap past twice the bytes the last collection kept, and at least 8 MiB</td>
-</tr>
-</tbody>
-</table>
-<p>A root may be a number that only looks like an address, so the collector leaves every block where it was allocated, and such a root costs at most some garbage kept alive. The headers and pages came first (<code>a328636</code>), then the mark, the sweep and a torture tier, a run of the tests that collects at every allocation (<code>460b606</code>).</p>
-<p>Its test of endurance is big daddy, the broadest race of <a class="chapter-link" href="the-fib-race.html">“The fib race”</a>: a fork of program 54 that lives one day of its small city a round. A floor of 8 MiB on the trigger held big daddy at 8.8 MB, about a twelfth of node&#39;s peak on the same run; floors from 2 to 64 MiB kept its CPU time within 8% (<code>x86/COLLECTOR.md</code>, its section on the trigger). At big daddy&#39;s full size, 15,000 rounds, the run made 735,302,387 allocations and 7,499 collections, and the heap stayed within 135 pages, 8.8 MB (<code>x86/bigdaddy/README.md</code>, &quot;At full size&quot;).</p>
-<h2 id="what-it-compiles-as-of-2026-11-27">What it compiles, as of 2026-11-27 <a class="section-link" href="#what-it-compiles-as-of-2026-11-27" aria-label="Link to this section">§</a></h2>
-<p><code>x86/programs.shale</code> compiles each of the 63 corpus programs in <code>js/tests/</code> and holds those whose executables print exactly what node prints to <code>x86/corpus.txt</code>: 51 of 63 (<code>x86/README.md</code>, &quot;The corpus&quot;). It also holds the 80 programs of <code>x86/tests/</code> to node and the 50 of <code>x86/tests/refused/</code> to their refusals (counted on 2026-11-28). The 12 left stop at these, by the first reason each meets:</p>
-<table>
-<thead>
-<tr>
-<th>programs</th>
-<th>the first reason</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>3</td>
-<td>an error the program leaves uncaught, where node exits 1</td>
-</tr>
-<tr>
-<td>4</td>
-<td>a number <code>console.log</code> can write only once milestone 4&#39;s number printing is written: three fractions, and an integer past 2^53</td>
-</tr>
-<tr>
-<td>5</td>
-<td>one each: <code>Math.sin</code>, an array of more than 100 items printed, a string beyond ASCII, a call of a number, and an array&#39;s <code>at</code></td>
-</tr>
-</tbody>
-</table>
-<p><a class="chapter-link" href="limitations.html">“Limitations”</a> says how the compiler refuses the rest.</p>
+</code></pre></figure><p>The collector is a mark and sweep. Its roots are every word of the machine stack and the registers that looks like a heap address, found conservatively, as Boehm and Weiser&#39;s collector for C finds them. The mark traces each block by the kind its header names, and the sweep puts dead blocks on their class&#39;s free list and empty pages into runs of free pages. A collection comes when the bytes taken since the last one pass twice the bytes it kept, and at least 8 MiB. A root may be a number that only looks like an address, so the collector leaves every block where it was allocated, and such a root costs at most some garbage kept alive.</p>
+<h2 id="a-roc-aside-the-code-list-written-in-place">A Roc aside: the code list written in place <a class="section-link" href="#a-roc-aside-the-code-list-written-in-place" aria-label="Link to this section">§</a></h2>
+<p>Roc writes a list in place while it has one owner (<a class="chapter-link" href="rocs-copy-rule.html">“Roc&#39;s copy rule”</a>). The compiler meets that rule once, mildly: the one large value that grows is the code itself. <code>Assembly.roc</code> builds the bytes by appending to one list, then patches each jump&#39;s placeholder with <code>set</code>:</p>
+<figure class="listing"><figcaption>x86/roc/Assembly.roc, the function patched_rel32</figcaption><pre><code class="language-roc"><span class="syn-comment">## `bytes` with the rel32 that ends at `end` set to `distance`. A program</span>
+<span class="syn-comment">## is far below the 2 GiB a rel32 reaches, so a distance past it is a bug.</span>
+<span class="syn-name">patched_rel32</span> : <span class="syn-type">List</span>(<span class="syn-type">U8</span>), { end : <span class="syn-type">U64</span>, distance : <span class="syn-type">I64</span> } -&gt; <span class="syn-type">List</span>(<span class="syn-type">U8</span>)
+<span class="syn-name">patched_rel32</span> = |bytes, { end, distance }| {
+	<span class="syn-keyword">if</span> distance &lt; <span class="syn-number">-2147483648</span> <span class="syn-keyword">or</span> distance &gt; <span class="syn-number">2147483647</span> {
+		<span class="syn-keyword">crash</span> <span class="syn-string">&quot;Assembly.patched_rel32: a jump past the reach of a rel32&quot;</span>
+	}
+	field = <span class="syn-type">X86</span>.append_little_endian([], { value: distance, size: <span class="syn-number">4</span> })
+	<span class="syn-keyword">var</span> $out = bytes
+	<span class="syn-keyword">for</span> i <span class="syn-keyword">in</span> <span class="syn-number">0</span>..&lt;<span class="syn-number">4</span> {
+		byte = field.get(i) ?? <span class="syn-keyword">crash</span> <span class="syn-string">&quot;Assembly.patched_rel32: a rel32 has four bytes&quot;</span>
+		$out = $out.set(
+			end - <span class="syn-number">4</span> + i,
+			byte,
+		) ?? <span class="syn-keyword">crash</span> <span class="syn-string">&quot;Assembly.patched_rel32: the rel32 lies inside the code&quot;</span>
+	}
+	$out
+}
+</code></pre></figure><p><code>$out</code> is the list&#39;s one owner, so each <code>set</code> writes in place. In the interpreter the same rule governs the whole heap at nearly every instruction.</p>
 
 </article>
 <nav class="turn-page" aria-label="Previous and next chapter">
 <a rel="prev" href="the-front-end.html"><small>Previous</small>The front end</a>
-<a rel="next" href="the-compiler-is-one-function.html"><small>Next</small>The compiler is one function</a>
+<a rel="next" href="what-the-compiler-optimizes.html"><small>Next</small>What the compiler optimizes</a>
 </nav>
 </main>
 </body>

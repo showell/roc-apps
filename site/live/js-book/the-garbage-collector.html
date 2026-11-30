@@ -15,20 +15,18 @@
 <li><a href="introduction.html"><span class="number">1</span>Introduction</a></li>
 <li class="part">Part I: The compiler</li><li><a href="the-front-end.html"><span class="number">2</span>The front end</a></li>
 <li><a href="the-compiler-to-x86-64.html"><span class="number">3</span>The compiler to x86-64</a></li>
-<li><a href="the-compiler-is-one-function.html"><span class="number">4</span>The compiler is one function</a></li>
-<li><a href="the-compiler-against-node.html"><span class="number">5</span>The compiler against node</a></li>
-<li><a href="the-fib-race.html"><span class="number">6</span>The fib race</a></li>
-<li><a href="what-the-compiler-leaves-to-an-optimizer.html"><span class="number">7</span>What the compiler leaves to an optimizer</a></li>
-<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">8</span>Roc&#39;s copy rule</a></li>
-<li><a href="the-interpreter.html"><span class="number">9</span>The interpreter</a></li>
-<li><a href="memory-strategy.html"><span class="number">10</span>Memory strategy</a></li>
-<li><a href="javascripts-rules-for-values.html"><span class="number">11</span>JavaScript&#39;s rules for values</a></li>
-<li class="here"><a href="the-garbage-collector.html"><span class="number">12</span>The garbage collector</a><ol class="sections"><li><a href="the-garbage-collector.html#what-it-does">What it does</a></li><li><a href="the-garbage-collector.html#shaped-around-the-copy-cliff">Shaped around the copy cliff</a></li><li><a href="the-garbage-collector.html#its-roots-and-when-it-runs">Its roots, and when it runs</a></li><li><a href="the-garbage-collector.html#the-collector-on-the-page">The collector on the page</a></li></ol></li>
-<li><a href="handing-the-machine-on.html"><span class="number">13</span>Handing the machine on</a></li>
-<li><a href="a-canvas-in-the-browser.html"><span class="number">14</span>A canvas in the browser</a></li>
-<li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">15</span>Roc&#39;s two builds</a></li>
-<li><a href="how-it-is-tested.html"><span class="number">16</span>How it is tested</a></li>
-<li><a href="limitations.html"><span class="number">17</span>Limitations</a></li>
+<li><a href="what-the-compiler-optimizes.html"><span class="number">4</span>What the compiler optimizes</a></li>
+<li><a href="the-races.html"><span class="number">5</span>The races</a></li>
+<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">6</span>Roc&#39;s copy rule</a></li>
+<li><a href="the-interpreter.html"><span class="number">7</span>The interpreter</a></li>
+<li><a href="memory-strategy.html"><span class="number">8</span>Memory strategy</a></li>
+<li><a href="javascripts-rules-for-values.html"><span class="number">9</span>JavaScript&#39;s rules for values</a></li>
+<li class="here"><a href="the-garbage-collector.html"><span class="number">10</span>The garbage collector</a><ol class="sections"><li><a href="the-garbage-collector.html#what-it-does">What it does</a></li><li><a href="the-garbage-collector.html#shaped-around-the-copy-cliff">Shaped around the copy cliff</a></li><li><a href="the-garbage-collector.html#its-roots-and-when-it-runs">Its roots, and when it runs</a></li><li><a href="the-garbage-collector.html#the-collector-on-the-page">The collector on the page</a></li></ol></li>
+<li><a href="handing-the-machine-on.html"><span class="number">11</span>Handing the machine on</a></li>
+<li><a href="a-canvas-in-the-browser.html"><span class="number">12</span>A canvas in the browser</a></li>
+<li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">13</span>Roc&#39;s two builds</a></li>
+<li><a href="how-it-is-tested.html"><span class="number">14</span>How it is tested</a></li>
+<li><a href="limitations.html"><span class="number">15</span>Limitations</a></li>
 <li><a href="appendix-a-the-playgrounds-samples.html">Appendix A: The playground&#39;s samples</a></li>
 <li><a href="appendix-b-the-tested-programs.html">Appendix B: The tested programs</a></li>
 <li><a href="appendix-c-the-tools.html">Appendix C: The tools</a></li>
@@ -37,11 +35,11 @@
 <main>
 <p class="book-bar"><a href="index.html">Compiling JavaScript in Roc</a> <a href="#chapters">Chapters</a></p>
 <article>
-<p class="chapter-number">Chapter 12</p>
+<p class="chapter-number">Chapter 10</p>
 <h1 id="the-garbage-collector">The garbage collector</h1>
-<p>The interpreter&#39;s collector visits every cell of the heap in one pass, so it is where a second owner of the cells would cost the most, and its design follows from that. The compiled programs carry a collector of their own, over raw memory (<a class="chapter-link" href="the-compiler-to-x86-64.html">“The compiler to x86-64”</a>).</p>
+<p>The interpreter&#39;s collector visits every cell of the heap in one pass, where a second owner of the cells would cost the most, and its design follows from that.</p>
 <h2 id="what-it-does">What it does <a class="section-link" href="#what-it-does" aria-label="Link to this section">§</a></h2>
-<p><code>Collector.roc</code> is the VM&#39;s garbage collector, a precise mark and sweep, the technique of McCarthy&#39;s Lisp (1960). The VM names its roots, <code>marked</code> follows every reference from them through the cells, and <code>swept</code> turns each unmarked cell into a <code>Freed</code> cell on the free list. A live cell keeps its index, so every reference stays valid across a collection.</p>
+<p><code>Collector.roc</code> is a precise mark and sweep, the technique of McCarthy&#39;s Lisp (1960). The VM names its roots, <code>marked</code> follows every reference from them through the cells, and <code>swept</code> turns each unmarked cell into a <code>Freed</code> cell on the free list. A live cell keeps its index, so every reference stays valid across a collection.</p>
 <figure class="diagram"><svg class="diagram diagram-wide" role="img" aria-label="One collection" width="671pt" height="44pt"
  viewBox="0.00 0.00 671.00 44.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 40)">
@@ -118,8 +116,7 @@
 <text text-anchor="middle" x="83" y="-50.2" font-family="Times,serif" font-size="11.00">Freed</text>
 </g>
 </g>
-</svg><figcaption>One collection</figcaption></figure><p>The sweep is where memory comes back:</p>
-<figure class="listing"><figcaption>js/roc/Collector.roc, an excerpt</figcaption><pre><code class="language-roc">	<span class="syn-name">swept</span> : <span class="syn-type">List</span>(<span class="syn-type">Heap.Cell</span>), <span class="syn-type">List</span>(<span class="syn-type">Collector.Mark</span>) -&gt; <span class="syn-type">Collector.Swept</span>
+</svg><figcaption>One collection</figcaption></figure><figure class="listing"><figcaption>js/roc/Collector.roc, an excerpt</figcaption><pre><code class="language-roc">	<span class="syn-name">swept</span> : <span class="syn-type">List</span>(<span class="syn-type">Heap.Cell</span>), <span class="syn-type">List</span>(<span class="syn-type">Collector.Mark</span>) -&gt; <span class="syn-type">Collector.Swept</span>
 	<span class="syn-name">swept</span> = |cells, marks| {
 		count = cells.len()
 		<span class="syn-keyword">var</span> $cells = cells
@@ -140,12 +137,12 @@
 			}
 		}
 		{ cells: $cells, free: $free, live: $live }
-</code></pre></figure><p>Writing <code>Freed</code> over a garbage cell drops the cell that was there, and Roc&#39;s reference counting returns what it held (an object&#39;s properties, an array&#39;s items, a closure&#39;s boxes) to the allocator at that write. The heap&#39;s list keeps its length, and <a class="chapter-link" href="memory-strategy.html">“Memory strategy”</a> shows an allocation taking a freed place. That is how the programs in <code>js/heaps/</code> went from peaks of 40 to 164 MB to about 4 MB each (<code>62110109</code>).</p>
+</code></pre></figure><p>Writing <code>Freed</code> over a garbage cell drops the cell that was there, and Roc&#39;s reference counting returns what the cell referred to (an object&#39;s properties, an array&#39;s items, a closure&#39;s boxes) to the allocator at that write.</p>
 <h2 id="shaped-around-the-copy-cliff">Shaped around the copy cliff <a class="section-link" href="#shaped-around-the-copy-cliff" aria-label="Link to this section">§</a></h2>
-<p>The collector is shaped around Roc&#39;s copy cliff, where a write to a list that something else still refers to copies the whole list first (<a class="chapter-link" href="rocs-copy-rule.html">“Roc&#39;s copy rule”</a> lists the shapes):</p>
+<p>Three rules keep every write in place:</p>
 <ul>
-<li>The marks are a list of their own. <code>marked</code> reads the cells and writes only its marks and its stack of cells waiting to be visited, each in place, so every list it writes is its own. A mark bit inside each cell would make the first mark copy the heap.</li>
-<li>The sweep owns the cells. <code>collected</code> takes the cells out of the machine with <code>lent</code> before it calls <code>swept</code>, so each <code>set</code> in the sweep is the list&#39;s only reference and writes in place:</li>
+<li>The marks are a list of their own. <code>marked</code> reads the cells and writes only its marks and its stack of cells waiting to be visited, so every list it writes is its own. A mark bit inside each cell would make the first mark copy the heap.</li>
+<li>The sweep owns the cells. <code>collected</code> takes the cells out of the machine with <code>lent</code> before it calls <code>swept</code>, so each <code>set</code> in the sweep writes in place:</li>
 </ul>
 <figure class="listing"><figcaption>js/roc/Machine.roc, the function collected</figcaption><pre><code class="language-roc"><span class="syn-comment"># The machine after a collection, every cell its roots don&#39;t reach freed and</span>
 <span class="syn-comment"># the next collection scheduled, and how many cells the roots reached.</span>
@@ -166,9 +163,8 @@
 	}
 }
 </code></pre></figure><ul>
-<li>The waiting stack reuses its places. A visited cell&#39;s place is written over by the next one pushed, so the stack grows only to the mark&#39;s deepest point.</li>
+<li>The waiting stack reuses its places, so it grows only to the mark&#39;s deepest point.</li>
 </ul>
-<p>The controls see these three shapes poorly. A collection comes about once in a thousand passes of 08-garbage-in-a-call (<code>js/controls/expected-dev.txt</code>), so a copy of the heap at each would add about a thousandth of an allocation a pass, inside the 0.05 a pass either way that <code>tools/alloc_ladder.shale</code> allows a count. The nearest measure of the three is the heap programs&#39; peaks of about 4 MB (<code>62110109</code>).</p>
 <h2 id="its-roots-and-when-it-runs">Its roots, and when it runs <a class="section-link" href="#its-roots-and-when-it-runs" aria-label="Link to this section">§</a></h2>
 <p>The roots are the machine&#39;s data:</p>
 <figure class="listing"><figcaption>js/roc/Machine.roc, the function roots</figcaption><pre><code class="language-roc"><span class="syn-comment"># Every cell the machine names: the live stack&#39;s (each frame&#39;s slots, its</span>
@@ -216,17 +212,17 @@
 	}
 	$ids
 }
-</code></pre></figure><p>A collection is due when the free list is empty and the heap has reached its threshold. After each one, the threshold is twice what the collection kept, and at least 1,024 cells, so a collection&#39;s cost, O(heap), comes to amortized O(1) a cell allocated (unchecked by a timing):</p>
+</code></pre></figure><p>A collection is due when the free list is empty and the heap has reached its threshold. After each one, the threshold is twice what the collection kept, and at least 1,024 cells (<code>Collector.least_threshold</code>), so a collection&#39;s cost, O(heap), comes to amortized O(1) per cell allocated:</p>
 <figure class="listing"><figcaption>js/roc/Machine.roc, the function is_collection_due</figcaption><pre><code class="language-roc"><span class="syn-name">is_collection_due</span> : <span class="syn-type">Machine.Machine</span> -&gt; <span class="syn-type">Bool</span>
 <span class="syn-name">is_collection_due</span> = |machine|
 	<span class="syn-keyword">match</span> <span class="syn-type">Box</span>.unbox(machine.collecting).schedule {
 		<span class="syn-type">Doubling</span>(at) =&gt; machine.free == <span class="syn-type">NoneFree</span> <span class="syn-keyword">and</span> machine.cells.len() &gt;= at
 		<span class="syn-type">EveryAllocation</span>(left) =&gt; machine.cells.len() != left.length <span class="syn-keyword">or</span> machine.free != left.free
 	}
-</code></pre></figure><p>Between two instructions every value the program holds is in the machine. The one exception is a builtin that runs a callback, such as <code>filter</code> or <code>sort</code>: what it keeps across the callback waits on the stack, where the collections inside the callback see it. A live value that names a freed cell stops the run, since it means a root was missed.</p>
+</code></pre></figure><p>Between two instructions every value the program holds is in the machine. The one exception is a builtin that runs a callback, such as <code>filter</code> or <code>sort</code>: what it keeps across the callback waits on the stack, where the collections inside the callback see it.</p>
 <h2 id="the-collector-on-the-page">The collector on the page <a class="section-link" href="#the-collector-on-the-page" aria-label="Link to this section">§</a></h2>
-<p>Two samples show the collector at work. <code>js/tests/55-garbage.js</code> makes 1,800 short-lived pieces, an object, an array and a closure each, in 12 rounds, so the memory view&#39;s sawtooth shows its teeth; node holds it like every corpus program, and the page lists it third (<code>a57db770</code>). Here is the memory view&#39;s top chart after one run on the page: the cells in use climb as the program allocates and drop at each collection, a dashed line, and the dots are what each collection kept.</p>
-<figure class="shot"><img src="shots/garbage-memory.png" alt="The memory view&#39;s chart of the cells in use over one run of the garbage sample (js-book/canvas_shots.mjs, 2026-11-27)." style="display: block; max-width: 100%; height: auto; margin: 0 auto;"><figcaption>The memory view&#39;s chart of the cells in use over one run of the garbage sample (js-book/canvas_shots.mjs, 2026-11-27).</figcaption></figure><p><code>onCollect(fn)</code> is a playground extra, like <code>onClick</code> and outside JavaScript: its handler hears each collection after the sweep, as an event that runs between instructions, as a timer does. Node keeps its own collector hidden from a program, so the canvas log <code>9-garbage-heard</code> holds that sample, in <code>js-canvas</code> and on the page (<code>aa391df8</code>). The handler sits in the boxed event queue, so a program that ignores <code>onCollect</code> pays one match inside each collection and runs every instruction as before.</p>
+<p><code>js/tests/55-garbage.js</code> makes rounds of short-lived objects, arrays and closures, so the memory view&#39;s chart shows a sawtooth: the cells in use climb as the program allocates and drop at each collection, a dashed line, and the dots are what each collection kept.</p>
+<figure class="shot"><img src="shots/garbage-memory.png" alt="The memory view&#39;s chart of the cells in use over one run of the garbage sample (js-book/canvas_shots.mjs)." style="display: block; max-width: 100%; height: auto; margin: 0 auto;"><figcaption>The memory view&#39;s chart of the cells in use over one run of the garbage sample (js-book/canvas_shots.mjs).</figcaption></figure><p><code>onCollect(fn)</code> is a playground extra, like <code>onClick</code>: its handler hears each collection after the sweep, as an event that runs between instructions, as a timer does.</p>
 
 </article>
 <nav class="turn-page" aria-label="Previous and next chapter">

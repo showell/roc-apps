@@ -12,23 +12,21 @@
 <nav class="book-nav" id="chapters" aria-label="Chapters">
 <a class="book-name" href="index.html">Compiling JavaScript in Roc</a>
 <ol>
-<li class="here"><a href="introduction.html"><span class="number">1</span>Introduction</a><ol class="sections"><li><a href="introduction.html#why-build-it">Why build it</a></li><li><a href="introduction.html#what-it-runs">What it runs</a></li><li><a href="introduction.html#node-as-the-oracle">Node as the oracle</a></li><li><a href="introduction.html#the-playground">The playground</a></li><li><a href="introduction.html#where-the-numbers-come-from">Where the numbers come from</a></li><li><a href="introduction.html#the-order-of-the-book">The order of the book</a></li></ol></li>
+<li class="here"><a href="introduction.html"><span class="number">1</span>Introduction</a><ol class="sections"><li><a href="introduction.html#what-it-runs">What it runs</a></li><li><a href="introduction.html#node-as-the-oracle">Node as the oracle</a></li><li><a href="introduction.html#the-playground">The playground</a></li></ol></li>
 <li class="part">Part I: The compiler</li><li><a href="the-front-end.html"><span class="number">2</span>The front end</a></li>
 <li><a href="the-compiler-to-x86-64.html"><span class="number">3</span>The compiler to x86-64</a></li>
-<li><a href="the-compiler-is-one-function.html"><span class="number">4</span>The compiler is one function</a></li>
-<li><a href="the-compiler-against-node.html"><span class="number">5</span>The compiler against node</a></li>
-<li><a href="the-fib-race.html"><span class="number">6</span>The fib race</a></li>
-<li><a href="what-the-compiler-leaves-to-an-optimizer.html"><span class="number">7</span>What the compiler leaves to an optimizer</a></li>
-<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">8</span>Roc&#39;s copy rule</a></li>
-<li><a href="the-interpreter.html"><span class="number">9</span>The interpreter</a></li>
-<li><a href="memory-strategy.html"><span class="number">10</span>Memory strategy</a></li>
-<li><a href="javascripts-rules-for-values.html"><span class="number">11</span>JavaScript&#39;s rules for values</a></li>
-<li><a href="the-garbage-collector.html"><span class="number">12</span>The garbage collector</a></li>
-<li><a href="handing-the-machine-on.html"><span class="number">13</span>Handing the machine on</a></li>
-<li><a href="a-canvas-in-the-browser.html"><span class="number">14</span>A canvas in the browser</a></li>
-<li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">15</span>Roc&#39;s two builds</a></li>
-<li><a href="how-it-is-tested.html"><span class="number">16</span>How it is tested</a></li>
-<li><a href="limitations.html"><span class="number">17</span>Limitations</a></li>
+<li><a href="what-the-compiler-optimizes.html"><span class="number">4</span>What the compiler optimizes</a></li>
+<li><a href="the-races.html"><span class="number">5</span>The races</a></li>
+<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">6</span>Roc&#39;s copy rule</a></li>
+<li><a href="the-interpreter.html"><span class="number">7</span>The interpreter</a></li>
+<li><a href="memory-strategy.html"><span class="number">8</span>Memory strategy</a></li>
+<li><a href="javascripts-rules-for-values.html"><span class="number">9</span>JavaScript&#39;s rules for values</a></li>
+<li><a href="the-garbage-collector.html"><span class="number">10</span>The garbage collector</a></li>
+<li><a href="handing-the-machine-on.html"><span class="number">11</span>Handing the machine on</a></li>
+<li><a href="a-canvas-in-the-browser.html"><span class="number">12</span>A canvas in the browser</a></li>
+<li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">13</span>Roc&#39;s two builds</a></li>
+<li><a href="how-it-is-tested.html"><span class="number">14</span>How it is tested</a></li>
+<li><a href="limitations.html"><span class="number">15</span>Limitations</a></li>
 <li><a href="appendix-a-the-playgrounds-samples.html">Appendix A: The playground&#39;s samples</a></li>
 <li><a href="appendix-b-the-tested-programs.html">Appendix B: The tested programs</a></li>
 <li><a href="appendix-c-the-tools.html">Appendix C: The tools</a></li>
@@ -39,44 +37,13 @@
 <article>
 <p class="chapter-number">Chapter 1</p>
 <h1 id="introduction">Introduction</h1>
-<p>roc-js-interpreter holds two programs that run one subset of JavaScript, and <a href="https://www.roc-lang.org/">Roc</a> is the language of both. This book starts with the compiler, <code>js-x86</code> in <code>x86/</code>, because it is the easier of the two for Roc. A compiler reads a text and gives back bytes: one pure function, <code>executable_of</code>, from a program&#39;s text to the bytes of a static Linux x86-64 executable.</p>
-<p>The interpreter, <code>js-vm</code> in <code>js/</code>, turns the program into bytecode and runs it on a virtual machine inside the Roc call, effects and all. It keeps the program&#39;s JavaScript heap in one Roc list, and guards that list against copies. Roc writes a list in place while one owner holds it, and makes a copy of the whole list whenever a second owner holds it, so most of the interpreter&#39;s chapters are about keeping the heap&#39;s owner single.</p>
-<p>The project has two garbage collectors, one for the interpreter&#39;s heap and one built into every compiled program. The two programs share a front end (the lexer, the parser, the resolver and the bytecode compiler), so they read a program&#39;s text the same way.</p>
-<p>AI coding agents (Claude) wrote the code, with human supervision. This book is the record of that work and a reference for whoever guides it next. It is written for the Roc community first, and for any programmer curious about writing a language&#39;s tools in a language of values.</p>
-<h2 id="why-build-it">Why build it <a class="section-link" href="#why-build-it" aria-label="Link to this section">§</a></h2>
-<p>The main reason is to push Roc on performance. The compiler pushes from one side: Roc writes every byte of its executables, which race node and Roc&#39;s own LLVM build (<a class="chapter-link" href="the-fib-race.html">“The fib race”</a>). The interpreter pushes from the other, since an interpreter is a hard workload for a language of values: its heap must keep a single owner to be written in place, its whole state is one record handed from instruction to instruction, and it allocates all the time.</p>
-<p>It stress-tests Roc&#39;s toolchain too. The project builds with RC1, a release candidate of Roc, which builds a program two ways. The dev build compiles in seconds and makes slow code; the release build hands the code to LLVM, takes 91 s for the interpreter, and makes its fib(22) about nine times faster (<code>js/README.md</code>; <a class="chapter-link" href="rocs-two-builds.html">“Roc&#39;s two builds”</a>). The work turned up list-copy bugs that went upstream, and compile-time evaluation can run a program during <code>roc check</code>. It also teaches what copies: <a class="chapter-link" href="rocs-copy-rule.html">“Roc&#39;s copy rule”</a> and the habits of <a class="chapter-link" href="handing-the-machine-on.html">“Handing the machine on”</a> apply to any Roc user&#39;s code.</p>
-<p>A pure functional language hosting a mutable, effectful one is a consequence of the project, not its goal. It is not a production JavaScript engine, and it is not for running untrusted code.</p>
+<p>roc-js-interpreter has two programs that run one subset of JavaScript, and <a href="https://www.roc-lang.org/">Roc</a> is the language of both. The compiler, <code>js-x86</code> in <code>x86/</code>, is one pure function, <code>executable_of</code>, from a program&#39;s text to the bytes of a static Linux x86-64 executable. The interpreter, <code>js-vm</code> in <code>js/</code>, turns the program into bytecode and runs it on a virtual machine inside the Roc call, effects and all. It keeps the program&#39;s JavaScript heap in one Roc list, and most of the interpreter&#39;s chapters are about keeping that list&#39;s owner single, since Roc copies a list whole whenever it has a second owner.</p>
+<p>The two programs share a front end (the lexer, the parser, the resolver and the bytecode compiler), so they read a program&#39;s text the same way. Each has its own garbage collector.</p>
+<p>The repository holds more than this book covers: a WebAssembly target (<code>wasm/README.md</code>) and KavaScript, the subset with optional additions (<code>kava/README.md</code>, <code>kava/LANGUAGE.md</code>).</p>
+<p>AI coding agents (Claude) wrote the code, with human supervision. This book is written for the Roc community first, and for any programmer curious about writing a language&#39;s tools in a language of values. A pure functional language hosting a mutable, effectful one is a consequence of the project, not its goal. It is not a production JavaScript engine, and it is not for running untrusted code.</p>
 <h2 id="what-it-runs">What it runs <a class="section-link" href="#what-it-runs" aria-label="Link to this section">§</a></h2>
-<p>The subset is real JavaScript: numbers, strings, arrays, objects, closures, <code>let</code> and <code>const</code>, <code>try</code> and <code>finally</code>, <code>switch</code>, destructuring, optional chains, spread, Maps and Sets, and the timers. Classes run too, as plain functions (<a class="chapter-link" href="the-front-end.html">“The front end”</a>). <code>this</code> outside a class&#39;s code, <code>new</code> on a program&#39;s own function and prototypes stay outside it, and <code>js/README.md</code> says why: each would make every call carry a receiver or every property read walk a prototype chain.</p>
-<p>Where the two programs stood on 2026-11-27, on the 63 programs of the corpus in <code>js/tests/</code>:</p>
-<table>
-<thead>
-<tr>
-<th>program</th>
-<th>folder</th>
-<th>corpus programs it runs as node does</th>
-<th>held there by</th>
-<th>source</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>js-x86</code>, the compiler</td>
-<td><code>x86/</code></td>
-<td>51 of 63</td>
-<td><code>x86/programs.shale</code></td>
-<td><code>x86/README.md</code>, &quot;The corpus&quot;</td>
-</tr>
-<tr>
-<td><code>js-vm</code>, the interpreter</td>
-<td><code>js/</code></td>
-<td>63 of 63</td>
-<td><code>js/oracle.shale</code></td>
-<td><code>js/README.md</code></td>
-</tr>
-</tbody>
-</table>
+<p>The subset is real JavaScript: numbers, strings, arrays, objects, closures, <code>let</code> and <code>const</code>, <code>try</code> and <code>finally</code>, <code>switch</code>, destructuring, optional chains, spread, Maps and Sets, the timers, and classes, which the parser writes as plain functions (<a class="chapter-link" href="the-front-end.html">“The front end”</a>). <code>this</code> outside a class&#39;s code, <code>new</code> on a program&#39;s own function and prototypes stay outside it, and <code>js/README.md</code> says why: each would make every call carry a receiver or every property read walk a prototype chain.</p>
+<p>The corpus is the programs of <code>js/tests/</code>. The interpreter prints what node prints for every one of them (<code>js/oracle.shale</code>), and the compiler&#39;s executables do for those that <code>x86/corpus.txt</code> lists (<code>x86/programs.shale</code>).</p>
 <h2 id="node-as-the-oracle">Node as the oracle <a class="section-link" href="#node-as-the-oracle" aria-label="Link to this section">§</a></h2>
 <p>Every program in the subset is real JavaScript, so node is a free oracle, and it judges both programs.</p>
 <figure class="diagram"><svg class="diagram diagram-wide" role="img" aria-label="Node judges both programs" width="406pt" height="152pt"
@@ -181,8 +148,7 @@
 <polygon fill="black" stroke="black" points="125.73,-39.31 115.66,-36 121.47,-44.87 125.73,-39.31"/>
 </g>
 </g>
-</svg><figcaption>Node judges both programs</figcaption></figure><p>Every script of the project, a <code>.shale</code> file, is written in <a href="https://github.com/showell/shale">Shale</a>, a small scripting language. <code>x86/programs.shale</code> compiles each program and holds its executable&#39;s output and exit code to node&#39;s. <code>js/oracle.shale</code> runs each program in <code>js/tests/</code> through node 22 and through <code>js-vm</code>, and the two transcripts, exit codes included, must match byte for byte. A program outside the subset gets an error that names what it used: each program in <code>js/tests/refused/</code> names, on its first line, the message <code>js-vm</code> must end with. On 2026-11-27 the corpus held 63 programs and the refused folder 79 (<code>js/README.md</code>, its status line).</p>
-<p>Program 54, <code>54-big-daddy.js</code>, is a day in a small city that uses every feature of the subset, and the playground&#39;s &quot;all features&quot; sample (<code>7d6a472f</code>, <code>cc904c2a</code>).</p>
+</svg><figcaption>Node judges both programs</figcaption></figure><p>Every script of the project, a <code>.shale</code> file, is written in <a href="https://github.com/showell/shale">Shale</a>, a small scripting language. <code>js/oracle.shale</code> runs each program in <code>js/tests/</code> through node 22 and through <code>js-vm</code>, and the two transcripts, exit codes included, must match byte for byte. A program outside the subset gets an error that names what it used: each program in <code>js/tests/refused/</code> names, on its first line, the message <code>js-vm</code> must end with. Program 54, <code>54-big-daddy.js</code>, is a day in a small city that uses every feature of the subset.</p>
 <h2 id="the-playground">The playground <a class="section-link" href="#the-playground" aria-label="Link to this section">§</a></h2>
 <p>The interpreter also runs in a browser playground at <a href="https://roc.lynrummy.com/js/">roc.lynrummy.com/js/</a>, where a program draws on a canvas as it runs and a memory view shows its heap over time. Here is one of the playground&#39;s samples, a turtle drawing a spiral:</p>
 <figure class="listing"><figcaption>js/canvas/2-turtle-spiral.js, the whole file</figcaption><pre><code class="language-javascript"><span class="syn-comment">// A turtle spiral</span>
@@ -199,37 +165,7 @@ background(<span class="syn-string">&quot;white&quot;</span>);
   turn(TURN);
 }
 console.log(<span class="syn-string">&quot;the turtle ends at heading&quot;</span>, (STEPS * TURN) % <span class="syn-number">360</span>);
-</code></pre></figure><figure class="shot"><img src="shots/turtle-spiral.png" alt="The turtle spiral on the playground&#39;s canvas, once it has drawn (js-book/canvas_shots.mjs, 2026-11-27)." style="display: block; max-width: 100%; height: auto; margin: 0 auto;"><figcaption>The turtle spiral on the playground&#39;s canvas, once it has drawn (js-book/canvas_shots.mjs, 2026-11-27).</figcaption></figure><h2 id="where-the-numbers-come-from">Where the numbers come from <a class="section-link" href="#where-the-numbers-come-from" aria-label="Link to this section">§</a></h2>
-<p>The project began as a folder of <a href="https://github.com/showell/roc-apps">roc-apps</a> and moved to its own repository with its history on 2026-11-24, so a commit from before then may name a file that only roc-apps holds. Each number in this book names its source where it is used: a commit message, by its short hash (one of roc-apps&#39; is linked there), or a file of the repository. Code is quoted from the repository as it stands when the book is built.</p>
-<h2 id="the-order-of-the-book">The order of the book <a class="section-link" href="#the-order-of-the-book" aria-label="Link to this section">§</a></h2>
-<p>Three parts follow this chapter:</p>
-<table>
-<thead>
-<tr>
-<th>part</th>
-<th>starts at</th>
-<th>what it covers</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>I: The compiler</td>
-<td><a class="chapter-link" href="the-front-end.html">“The front end”</a></td>
-<td>the front end both programs share, then the compiler: one pure function from a program&#39;s text to an executable&#39;s bytes, its executables against node, and what it leaves to an optimizer</td>
-</tr>
-<tr>
-<td>II: The interpreter</td>
-<td><a class="chapter-link" href="rocs-copy-rule.html">“Roc&#39;s copy rule”</a></td>
-<td>the copy rule, then the interpreter built around it: its machine, its heap, its rules for values, its collector and its page</td>
-</tr>
-<tr>
-<td>III: What Roc taught</td>
-<td><a class="chapter-link" href="rocs-two-builds.html">“Roc&#39;s two builds”</a></td>
-<td>Roc&#39;s two builds, how both programs are tested, and their limits</td>
-</tr>
-</tbody>
-</table>
-<p>A reader who came for Roc&#39;s copies can read five chapters in order: <a class="chapter-link" href="rocs-copy-rule.html">“Roc&#39;s copy rule”</a>, <a class="chapter-link" href="memory-strategy.html">“Memory strategy”</a>, <a class="chapter-link" href="javascripts-rules-for-values.html">“JavaScript&#39;s rules for values”</a>, <a class="chapter-link" href="the-garbage-collector.html">“The garbage collector”</a> and <a class="chapter-link" href="handing-the-machine-on.html">“Handing the machine on”</a>.</p>
+</code></pre></figure><figure class="shot"><img src="shots/turtle-spiral.png" alt="The turtle spiral on the playground&#39;s canvas, once it has drawn (js-book/canvas_shots.mjs)." style="display: block; max-width: 100%; height: auto; margin: 0 auto;"><figcaption>The turtle spiral on the playground&#39;s canvas, once it has drawn (js-book/canvas_shots.mjs).</figcaption></figure><p>Code is quoted from the repository as it stands when the book is built. Part I is the compiler, Part II the interpreter, and Part III what Roc teaches: its two builds, the tests and the limits.</p>
 
 </article>
 <nav class="turn-page" aria-label="Previous and next chapter">

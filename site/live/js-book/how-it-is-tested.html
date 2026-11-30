@@ -15,20 +15,18 @@
 <li><a href="introduction.html"><span class="number">1</span>Introduction</a></li>
 <li class="part">Part I: The compiler</li><li><a href="the-front-end.html"><span class="number">2</span>The front end</a></li>
 <li><a href="the-compiler-to-x86-64.html"><span class="number">3</span>The compiler to x86-64</a></li>
-<li><a href="the-compiler-is-one-function.html"><span class="number">4</span>The compiler is one function</a></li>
-<li><a href="the-compiler-against-node.html"><span class="number">5</span>The compiler against node</a></li>
-<li><a href="the-fib-race.html"><span class="number">6</span>The fib race</a></li>
-<li><a href="what-the-compiler-leaves-to-an-optimizer.html"><span class="number">7</span>What the compiler leaves to an optimizer</a></li>
-<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">8</span>Roc&#39;s copy rule</a></li>
-<li><a href="the-interpreter.html"><span class="number">9</span>The interpreter</a></li>
-<li><a href="memory-strategy.html"><span class="number">10</span>Memory strategy</a></li>
-<li><a href="javascripts-rules-for-values.html"><span class="number">11</span>JavaScript&#39;s rules for values</a></li>
-<li><a href="the-garbage-collector.html"><span class="number">12</span>The garbage collector</a></li>
-<li><a href="handing-the-machine-on.html"><span class="number">13</span>Handing the machine on</a></li>
-<li><a href="a-canvas-in-the-browser.html"><span class="number">14</span>A canvas in the browser</a></li>
-<li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">15</span>Roc&#39;s two builds</a></li>
-<li class="here"><a href="how-it-is-tested.html"><span class="number">16</span>How it is tested</a><ol class="sections"><li><a href="how-it-is-tested.html#the-compilers-checks">The compiler&#39;s checks</a></li><li><a href="how-it-is-tested.html#the-interpreter-against-node">The interpreter against node</a></li><li><a href="how-it-is-tested.html#golden-logs-for-the-canvas">Golden logs for the canvas</a></li><li><a href="how-it-is-tested.html#the-page-check">The page check</a></li><li><a href="how-it-is-tested.html#planted-faults">Planted faults</a></li></ol></li>
-<li><a href="limitations.html"><span class="number">17</span>Limitations</a></li>
+<li><a href="what-the-compiler-optimizes.html"><span class="number">4</span>What the compiler optimizes</a></li>
+<li><a href="the-races.html"><span class="number">5</span>The races</a></li>
+<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">6</span>Roc&#39;s copy rule</a></li>
+<li><a href="the-interpreter.html"><span class="number">7</span>The interpreter</a></li>
+<li><a href="memory-strategy.html"><span class="number">8</span>Memory strategy</a></li>
+<li><a href="javascripts-rules-for-values.html"><span class="number">9</span>JavaScript&#39;s rules for values</a></li>
+<li><a href="the-garbage-collector.html"><span class="number">10</span>The garbage collector</a></li>
+<li><a href="handing-the-machine-on.html"><span class="number">11</span>Handing the machine on</a></li>
+<li><a href="a-canvas-in-the-browser.html"><span class="number">12</span>A canvas in the browser</a></li>
+<li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">13</span>Roc&#39;s two builds</a></li>
+<li class="here"><a href="how-it-is-tested.html"><span class="number">14</span>How it is tested</a><ol class="sections"><li><a href="how-it-is-tested.html#the-compilers-checks">The compiler&#39;s checks</a></li><li><a href="how-it-is-tested.html#the-interpreters-checks">The interpreter&#39;s checks</a></li></ol></li>
+<li><a href="limitations.html"><span class="number">15</span>Limitations</a></li>
 <li><a href="appendix-a-the-playgrounds-samples.html">Appendix A: The playground&#39;s samples</a></li>
 <li><a href="appendix-b-the-tested-programs.html">Appendix B: The tested programs</a></li>
 <li><a href="appendix-c-the-tools.html">Appendix C: The tools</a></li>
@@ -37,85 +35,40 @@
 <main>
 <p class="book-bar"><a href="index.html">Compiling JavaScript in Roc</a> <a href="#chapters">Chapters</a></p>
 <article>
-<p class="chapter-number">Chapter 16</p>
+<p class="chapter-number">Chapter 14</p>
 <h1 id="how-it-is-tested">How it is tested</h1>
-<p>A check is trusted once it has been seen to fail. Each check below holds the code to a fixed answer, and each count is exact.</p>
+<p>A check is trusted once it has been seen to fail: each check here was planted with a deliberate fault once, in its commit, and the fault taken out. Each check compares the code with a fixed answer, and each count is exact.</p>
 <h2 id="the-compilers-checks">The compiler&#39;s checks <a class="section-link" href="#the-compilers-checks" aria-label="Link to this section">§</a></h2>
-<p><code>x86/programs.shale</code>, a tier of the default <code>check.shale</code>, compiles each program in <code>x86/tests/</code> and holds what its executable prints, and its exit code, to node&#39;s; each program in <code>x86/tests/refused/</code> names the refusal <code>js-x86</code> must print or the line its executable must stop with. Then it holds the corpus to <code>x86/corpus.txt</code>, the list of programs whose executables match node, so a program that starts or stops matching fails the gate until the list moves. It holds the count of calls the inliner puts in line across <code>x86/tests/</code> exactly (its <code>INLINED</code>), and runs every executable with <code>heapwalk</code>, which checks every block&#39;s header at the exit (<code>x86/COLLECTOR.md</code>). <code>x86/hello.shale</code> runs the backend&#39;s 137 expects, the encoder&#39;s 122 among them, each holding one instruction&#39;s bytes, and <code>x86/fib.shale</code> the compiler&#39;s 249 (each script&#39;s <code>EXPECTS</code>, held exactly, as of 2026-11-28). <code>x86/cost.shale proof=1</code>, another tier, holds the instruction counter to a loop of 10, 20 and 30 trips, whose head must run one time more than its trips and whose body once a trip (<code>b4bb941</code>).</p>
-<h2 id="the-interpreter-against-node">The interpreter against node <a class="section-link" href="#the-interpreter-against-node" aria-label="Link to this section">§</a></h2>
-<p><code>js/oracle.shale</code>, also a tier of <code>check.shale</code>, holds <code>js-vm</code>&#39;s transcript and exit code on every corpus program to node&#39;s, 63 of them, and every refusal to its message. Every program runs, and the run fails if any one fails. It also runs with <code>collect=every</code>, which collects after every instruction that allocates, and programs 51 to 53 hold values through each kind of root while collections run.</p>
-<p><code>check.shale js=1</code>, the allocation tier, runs the nine allocation controls of <a class="chapter-link" href="rocs-two-builds.html">“Roc&#39;s two builds”</a>, in both builds. A missing expected file fails the run (<code>80b5e681</code>).</p>
-<h2 id="golden-logs-for-the-canvas">Golden logs for the canvas <a class="section-link" href="#golden-logs-for-the-canvas" aria-label="Link to this section">§</a></h2>
-<p><code>js/canvas.shale</code> holds each of the 9 canvas samples to its log of effects for scripted frames, keys and clicks, and a log moves only by an explicit freeze.</p>
-<h2 id="the-page-check">The page check <a class="section-link" href="#the-page-check" aria-label="Link to this section">§</a></h2>
-<p><code>js/page_check.mjs</code> drives the page&#39;s own JavaScript under node. It holds the wasm to node on every corpus program and refusal, holds the samples to their golden logs, and checks the memory view. The page is replaced only after it passes.</p>
-<h2 id="planted-faults">Planted faults <a class="section-link" href="#planted-faults" aria-label="Link to this section">§</a></h2>
-<p>A planted fault is a deliberate bug, committed to show that a check catches it, then reverted. The compiler&#39;s commits list four:</p>
+<p><code>x86/programs.shale</code>, a tier of <code>check.shale</code>, compiles each program in <code>x86/tests/</code> and checks what its executable prints, and its exit code, against node&#39;s. Each program in <code>x86/tests/refused/</code> names the refusal <code>js-x86</code> must print, or the line its executable must stop with. Then the script compiles the corpus and checks that its matches are exactly those of <code>x86/corpus.txt</code>, so a program that starts or stops matching fails the gate until the list moves. It also holds the totals of inlined calls and versioned loops across <code>x86/tests/</code> (its <code>INLINED</code> and <code>VERSIONED</code>). Every executable runs under the torture tiers too:</p>
 <table>
 <thead>
 <tr>
-<th>the fault planted</th>
-<th>commit</th>
+<th>tier</th>
+<th>what it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>a wrong expected byte of <code>lea</code>&#39;s encoding, and a wrong hello-world text</td>
-<td><code>c3ff721</code></td>
+<td><code>heapwalk</code></td>
+<td>checks every block&#39;s header at the exit (<code>x86/COLLECTOR.md</code>)</td>
 </tr>
 <tr>
-<td><code>&lt;</code> lowered with the wrong condition</td>
-<td><code>0c5ea7e</code></td>
+<td><code>gcalways</code></td>
+<td>collects at every allocation, and walks the heap after each collection</td>
 </tr>
 <tr>
-<td>each rule of the inliner&#39;s budget</td>
-<td><code>22361e1</code></td>
+<td><code>gcsample</code></td>
+<td>collects each time 64 KiB more are taken, for a program too big for <code>gcalways</code></td>
 </tr>
 <tr>
-<td>three faults in the heap&#39;s headers and pages</td>
-<td><code>a328636</code></td>
+<td><code>guardsflip</code></td>
+<td>takes a versioned loop&#39;s side exits often, so the general copies run too</td>
 </tr>
 </tbody>
 </table>
-<p><code>x86/COST.md</code> records two more, for the counter&#39;s proof: a block after a conditional jump left uncounted, and the counters&#39; addresses halved.</p>
-<p>The interpreter&#39;s record lists five, each reverted too:</p>
-<table>
-<thead>
-<tr>
-<th>the fault planted</th>
-<th>what turned red</th>
-<th>commit</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>console.log</code>&#39;s line width at 72 instead of 80</td>
-<td>one program</td>
-<td><code>278631d8</code></td>
-</tr>
-<tr>
-<td>the event queue left out of the roots</td>
-<td>program 52</td>
-<td><code>b623437d</code></td>
-</tr>
-<tr>
-<td><code>filter</code>&#39;s item left off the stack</td>
-<td>program 53</td>
-<td><code>b623437d</code></td>
-</tr>
-<tr>
-<td>a wrong expected count</td>
-<td>00-loop, by name</td>
-<td><code>80b5e681</code></td>
-</tr>
-<tr>
-<td>a memory view with its collection marks taken out</td>
-<td>page_check</td>
-<td><code>668c52ca</code></td>
-</tr>
-</tbody>
-</table>
-<p><code>tools/machine_size.shale</code>&#39;s header records one more: the machine&#39;s size held at 247 went red naming 248.</p>
+<p><code>x86/hello.shale</code> runs the backend&#39;s expects and <code>x86/fib.shale</code> the compiler&#39;s, each count held by its script&#39;s <code>EXPECTS</code>. <code>x86/remarks.shale</code> checks the optimization remarks against goldens.</p>
+<h2 id="the-interpreters-checks">The interpreter&#39;s checks <a class="section-link" href="#the-interpreters-checks" aria-label="Link to this section">§</a></h2>
+<p><code>js/oracle.shale</code> checks <code>js-vm</code>&#39;s transcript and exit code on every corpus program against node&#39;s, and every refusal against its message, also collecting at every allocation. <code>js/controls.shale</code> runs the allocation controls of <a class="chapter-link" href="rocs-two-builds.html">“Roc&#39;s two builds”</a> in both builds. <code>js/canvas.shale</code> checks each canvas sample against its golden log of effects for scripted frames, keys and clicks, and a log moves only by an explicit freeze. <code>js/page_check.mjs</code> drives the page&#39;s own JavaScript under node: it checks the wasm against node on every corpus program and refusal, checks the samples against their golden logs, and checks the memory view. The build replaces the page only after it passes.</p>
 
 </article>
 <nav class="turn-page" aria-label="Previous and next chapter">

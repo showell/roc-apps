@@ -15,20 +15,18 @@
 <li><a href="introduction.html"><span class="number">1</span>Introduction</a></li>
 <li class="part">Part I: The compiler</li><li><a href="the-front-end.html"><span class="number">2</span>The front end</a></li>
 <li><a href="the-compiler-to-x86-64.html"><span class="number">3</span>The compiler to x86-64</a></li>
-<li><a href="the-compiler-is-one-function.html"><span class="number">4</span>The compiler is one function</a></li>
-<li><a href="the-compiler-against-node.html"><span class="number">5</span>The compiler against node</a></li>
-<li><a href="the-fib-race.html"><span class="number">6</span>The fib race</a></li>
-<li><a href="what-the-compiler-leaves-to-an-optimizer.html"><span class="number">7</span>What the compiler leaves to an optimizer</a></li>
-<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">8</span>Roc&#39;s copy rule</a></li>
-<li><a href="the-interpreter.html"><span class="number">9</span>The interpreter</a></li>
-<li><a href="memory-strategy.html"><span class="number">10</span>Memory strategy</a></li>
-<li><a href="javascripts-rules-for-values.html"><span class="number">11</span>JavaScript&#39;s rules for values</a></li>
-<li><a href="the-garbage-collector.html"><span class="number">12</span>The garbage collector</a></li>
-<li><a href="handing-the-machine-on.html"><span class="number">13</span>Handing the machine on</a></li>
-<li><a href="a-canvas-in-the-browser.html"><span class="number">14</span>A canvas in the browser</a></li>
-<li class="part">Part III: What Roc taught</li><li class="here"><a href="rocs-two-builds.html"><span class="number">15</span>Roc&#39;s two builds</a><ol class="sections"><li><a href="rocs-two-builds.html#a-dev-timing-says-little">A dev timing says little</a></li><li><a href="rocs-two-builds.html#some-copies-happen-only-in-dev">Some copies happen only in dev</a></li><li><a href="rocs-two-builds.html#count-on-dev-time-on-release">Count on dev, time on release</a></li><li><a href="rocs-two-builds.html#the-interpreters-release-build">The interpreter&#39;s release build</a></li><li><a href="rocs-two-builds.html#js-x86-building-a-program-as-of-2026-11-27">js-x86 building a program, as of 2026-11-27</a></li></ol></li>
-<li><a href="how-it-is-tested.html"><span class="number">16</span>How it is tested</a></li>
-<li><a href="limitations.html"><span class="number">17</span>Limitations</a></li>
+<li><a href="what-the-compiler-optimizes.html"><span class="number">4</span>What the compiler optimizes</a></li>
+<li><a href="the-races.html"><span class="number">5</span>The races</a></li>
+<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">6</span>Roc&#39;s copy rule</a></li>
+<li><a href="the-interpreter.html"><span class="number">7</span>The interpreter</a></li>
+<li><a href="memory-strategy.html"><span class="number">8</span>Memory strategy</a></li>
+<li><a href="javascripts-rules-for-values.html"><span class="number">9</span>JavaScript&#39;s rules for values</a></li>
+<li><a href="the-garbage-collector.html"><span class="number">10</span>The garbage collector</a></li>
+<li><a href="handing-the-machine-on.html"><span class="number">11</span>Handing the machine on</a></li>
+<li><a href="a-canvas-in-the-browser.html"><span class="number">12</span>A canvas in the browser</a></li>
+<li class="part">Part III: What Roc taught</li><li class="here"><a href="rocs-two-builds.html"><span class="number">13</span>Roc&#39;s two builds</a><ol class="sections"><li><a href="rocs-two-builds.html#some-copies-happen-only-in-dev">Some copies happen only in dev</a></li><li><a href="rocs-two-builds.html#count-on-dev-time-on-release">Count on dev, time on release</a></li></ol></li>
+<li><a href="how-it-is-tested.html"><span class="number">14</span>How it is tested</a></li>
+<li><a href="limitations.html"><span class="number">15</span>Limitations</a></li>
 <li><a href="appendix-a-the-playgrounds-samples.html">Appendix A: The playground&#39;s samples</a></li>
 <li><a href="appendix-b-the-tested-programs.html">Appendix B: The tested programs</a></li>
 <li><a href="appendix-c-the-tools.html">Appendix C: The tools</a></li>
@@ -37,19 +35,17 @@
 <main>
 <p class="book-bar"><a href="index.html">Compiling JavaScript in Roc</a> <a href="#chapters">Chapters</a></p>
 <article>
-<p class="chapter-number">Chapter 15</p>
+<p class="chapter-number">Chapter 13</p>
 <h1 id="rocs-two-builds">Roc&#39;s two builds</h1>
-<p>Roc has two backends. The dev backend (<code>--opt=dev</code>) compiles in about a second and emits code that is mostly stack moves. The release build (<code>--opt=speed</code>) goes through LLVM, compiles slowly, and runs the VM&#39;s fib(22) about nine times faster: 99 ms of CPU against about 860 (<code>js/README.md</code>, 2026-11-24). Three findings about the pair have lasted, and each tells a reader which build answers which question.</p>
-<h2 id="a-dev-timing-says-little">A dev timing says little <a class="section-link" href="#a-dev-timing-says-little" aria-label="Link to this section">§</a></h2>
-<p>Dev timings fail to predict release timings, even in direction. On 2026-11-23 a branch of the walker, <code>js-run</code>, the project&#39;s first interpreter, which walked the program&#39;s tree and has since been deleted, ran fib(22) in 642 ms on the dev build against master&#39;s 676, and in 169 ms on the release build against master&#39;s 121: faster than master on dev, and 40% slower in release (<code>3b4f9bd1</code>).</p>
+<p>Roc has two backends. The dev backend (<code>--opt=dev</code>) compiles in seconds and emits code that is mostly stack moves. The release build (<code>--opt=speed</code>) goes through LLVM and takes about 90 s for the interpreter, and the VM it makes runs fib(22) in about 0.10 s of CPU, against about 0.86 s on the dev build (<code>js/README.md</code>, &quot;Pitfalls&quot;). The pair answer different questions.</p>
 <h2 id="some-copies-happen-only-in-dev">Some copies happen only in dev <a class="section-link" href="#some-copies-happen-only-in-dev" aria-label="Link to this section">§</a></h2>
-<p>The dev build makes some copies the release build skips, at a helper&#39;s boundary (<a class="chapter-link" href="rocs-copy-rule.html">“Roc&#39;s copy rule”</a> lists three such shapes). The project met one in its own code. When <code>ValueRules</code> was split out, its first version took the engine&#39;s whole machine as an open record, and the dev build copied the cells on every write through it: 05-array-push&#39;s dev count rose from 3 to 12.73 allocations a pass (<code>d8d6b7fe</code>). The rules now take a small machine of the cells, which the VM lends them (<a class="chapter-link" href="javascripts-rules-for-values.html">“JavaScript&#39;s rules for values”</a>). Such a shape tends to copy in release too once the code around it changes, so the dev counts are held as exactly as the release counts.</p>
+<p>The dev build makes some copies the release build skips, at a helper&#39;s boundary (<a class="chapter-link" href="rocs-copy-rule.html">“Roc&#39;s copy rule”</a>). A rule that took the VM&#39;s whole machine as an open record would make the dev build copy the cells on every write through it, so the VM lends the rules a small machine instead (<a class="chapter-link" href="javascripts-rules-for-values.html">“JavaScript&#39;s rules for values”</a>). Such a shape tends to copy in release too once the code around it changes, so the project checks the dev counts as exactly as the release counts.</p>
 <h2 id="count-on-dev-time-on-release">Count on dev, time on release <a class="section-link" href="#count-on-dev-time-on-release" aria-label="Link to this section">§</a></h2>
-<p><code>js/controls/</code> holds nine small programs, each a loop that does one kind of write. <code>js/controls.shale</code> runs each at 1,000 and 10,000 passes and holds what one more pass allocates, exactly, in both builds: <code>expected.txt</code> for release and <code>expected-dev.txt</code> for dev, where each line explains its allocation. Counts are deterministic, so a change that moves one shows in the dev build&#39;s counts within seconds, and most trials end there. Times are taken on the release build, once a change&#39;s counts hold, from one shared build (<code>tools/roc_build.shale</code> keys each build by its inputs), as roc-apps&#39; <code>CLAUDE.md</code> (section 9) and <code>js/README.md</code> say.</p>
-<figure class="diagram"><svg class="diagram diagram-wide" role="img" aria-label="One round of a change" width="641pt" height="44pt"
- viewBox="0.00 0.00 641.00 44.31" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<p><code>js/controls/</code> has small programs, each a loop that does one kind of write. <code>js/controls.shale</code> runs each at two sizes and checks what one more pass allocates, exactly, in both builds: <code>expected.txt</code> for release and <code>expected-dev.txt</code> for dev, where each line explains its allocation. Counts are deterministic, so a change that moves one shows in the dev build&#39;s counts within seconds, and most trials end there. Times are taken on the release build once a change&#39;s counts stay put, from one shared build (<code>tools/roc_build.shale</code> keys each build by its inputs).</p>
+<figure class="diagram"><svg class="diagram diagram-wide" role="img" aria-label="One round of a change" width="677pt" height="44pt"
+ viewBox="0.00 0.00 677.00 44.31" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 40.31)">
-<polygon fill="white" stroke="transparent" points="-4,4 -4,-40.31 637,-40.31 637,4 -4,4"/>
+<polygon fill="white" stroke="transparent" points="-4,4 -4,-40.31 673,-40.31 673,4 -4,4"/>
 <g id="node1" class="node">
 <path fill="none" stroke="black" d="M61,-36.31C61,-36.31 12,-36.31 12,-36.31 6,-36.31 0,-30.31 0,-24.31 0,-24.31 0,-12.31 0,-12.31 0,-6.31 6,-0.31 12,-0.31 12,-0.31 61,-0.31 61,-0.31 67,-0.31 73,-6.31 73,-12.31 73,-12.31 73,-24.31 73,-24.31 73,-30.31 67,-36.31 61,-36.31"/>
 <text text-anchor="middle" x="36.5" y="-15.21" font-family="Times,serif" font-size="12.00">a change</text>
@@ -69,28 +65,28 @@
 <text text-anchor="middle" x="132" y="-6.51" font-family="Times,serif" font-size="11.00">a count moved</text>
 </g>
 <g id="node3" class="node">
-<path fill="none" stroke="black" d="M505,-36.31C505,-36.31 433,-36.31 433,-36.31 427,-36.31 421,-30.31 421,-24.31 421,-24.31 421,-12.31 421,-12.31 421,-6.31 427,-0.31 433,-0.31 433,-0.31 505,-0.31 505,-0.31 511,-0.31 517,-6.31 517,-12.31 517,-12.31 517,-24.31 517,-24.31 517,-30.31 511,-36.31 505,-36.31"/>
-<text text-anchor="middle" x="469" y="-21.71" font-family="Times,serif" font-size="12.00">one shared</text>
-<text text-anchor="middle" x="469" y="-8.71" font-family="Times,serif" font-size="12.00">release build</text>
+<path fill="none" stroke="black" d="M541,-36.31C541,-36.31 469,-36.31 469,-36.31 463,-36.31 457,-30.31 457,-24.31 457,-24.31 457,-12.31 457,-12.31 457,-6.31 463,-0.31 469,-0.31 469,-0.31 541,-0.31 541,-0.31 547,-0.31 553,-6.31 553,-12.31 553,-12.31 553,-24.31 553,-24.31 553,-30.31 547,-36.31 541,-36.31"/>
+<text text-anchor="middle" x="505" y="-21.71" font-family="Times,serif" font-size="12.00">one shared</text>
+<text text-anchor="middle" x="505" y="-8.71" font-family="Times,serif" font-size="12.00">release build</text>
 </g>
 <g id="edge3" class="edge">
-<path fill="none" stroke="black" d="M320.24,-18.31C349.06,-18.31 382.84,-18.31 410.83,-18.31"/>
-<polygon fill="black" stroke="black" points="410.86,-21.81 420.86,-18.31 410.85,-14.81 410.86,-21.81"/>
-<text text-anchor="middle" x="370.5" y="-21.51" font-family="Times,serif" font-size="11.00">counts held</text>
+<path fill="none" stroke="black" d="M320.24,-18.31C359.25,-18.31 408.77,-18.31 446.56,-18.31"/>
+<polygon fill="black" stroke="black" points="446.9,-21.81 456.9,-18.31 446.9,-14.81 446.9,-21.81"/>
+<text text-anchor="middle" x="388.5" y="-21.51" font-family="Times,serif" font-size="11.00">counts unchanged</text>
 </g>
 <g id="node4" class="node">
-<path fill="none" stroke="black" d="M621,-36.31C621,-36.31 566,-36.31 566,-36.31 560,-36.31 554,-30.31 554,-24.31 554,-24.31 554,-12.31 554,-12.31 554,-6.31 560,-0.31 566,-0.31 566,-0.31 621,-0.31 621,-0.31 627,-0.31 633,-6.31 633,-12.31 633,-12.31 633,-24.31 633,-24.31 633,-30.31 627,-36.31 621,-36.31"/>
-<text text-anchor="middle" x="593.5" y="-15.21" font-family="Times,serif" font-size="12.00">the timing</text>
+<path fill="none" stroke="black" d="M657,-36.31C657,-36.31 602,-36.31 602,-36.31 596,-36.31 590,-30.31 590,-24.31 590,-24.31 590,-12.31 590,-12.31 590,-6.31 596,-0.31 602,-0.31 602,-0.31 657,-0.31 657,-0.31 663,-0.31 669,-6.31 669,-12.31 669,-12.31 669,-24.31 669,-24.31 669,-30.31 663,-36.31 657,-36.31"/>
+<text text-anchor="middle" x="629.5" y="-15.21" font-family="Times,serif" font-size="12.00">the timing</text>
 </g>
 <g id="edge4" class="edge">
-<path fill="none" stroke="black" d="M517.01,-18.31C525.74,-18.31 534.88,-18.31 543.66,-18.31"/>
-<polygon fill="black" stroke="black" points="543.76,-21.81 553.76,-18.31 543.76,-14.81 543.76,-21.81"/>
+<path fill="none" stroke="black" d="M553.01,-18.31C561.74,-18.31 570.88,-18.31 579.66,-18.31"/>
+<polygon fill="black" stroke="black" points="579.76,-21.81 589.76,-18.31 579.76,-14.81 579.76,-21.81"/>
 </g>
 </g>
-</svg><svg class="diagram diagram-phone" role="img" aria-label="One round of a change" width="138pt" height="252pt"
- viewBox="0.00 0.00 137.50 252.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+</svg><svg class="diagram diagram-phone" role="img" aria-label="One round of a change" width="157pt" height="252pt"
+ viewBox="0.00 0.00 156.50 252.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 248)">
-<polygon fill="white" stroke="transparent" points="-4,4 -4,-248 133.5,-248 133.5,4 -4,4"/>
+<polygon fill="white" stroke="transparent" points="-4,4 -4,-248 152.5,-248 152.5,4 -4,4"/>
 <g id="node1" class="node">
 <path fill="none" stroke="black" d="M67,-244C67,-244 28,-244 28,-244 22,-244 16,-238 16,-232 16,-232 16,-220 16,-220 16,-214 22,-208 28,-208 28,-208 67,-208 67,-208 73,-208 79,-214 79,-220 79,-220 79,-232 79,-232 79,-238 73,-244 67,-244"/>
 <text text-anchor="middle" x="47.5" y="-222.9" font-family="Times,serif" font-size="12.00">a change</text>
@@ -118,7 +114,7 @@
 <g id="edge3" class="edge">
 <path fill="none" stroke="black" d="M47.5,-128.75C47.5,-121.41 47.5,-113.12 47.5,-105.4"/>
 <polygon fill="black" stroke="black" points="51,-105.37 47.5,-95.37 44,-105.37 51,-105.37"/>
-<text text-anchor="middle" x="80" y="-109.2" font-family="Times,serif" font-size="11.00">counts held</text>
+<text text-anchor="middle" x="98" y="-109.2" font-family="Times,serif" font-size="11.00">counts unchanged</text>
 </g>
 <g id="node4" class="node">
 <path fill="none" stroke="black" d="M70,-36C70,-36 25,-36 25,-36 19,-36 13,-30 13,-24 13,-24 13,-12 13,-12 13,-6 19,0 25,0 25,0 70,0 70,0 76,0 82,-6 82,-12 82,-12 82,-24 82,-24 82,-30 76,-36 70,-36"/>
@@ -129,66 +125,7 @@
 <polygon fill="black" stroke="black" points="51,-46.09 47.5,-36.09 44,-46.09 51,-46.09"/>
 </g>
 </g>
-</svg><figcaption>One round of a change</figcaption></figure><h2 id="the-interpreters-release-build">The interpreter&#39;s release build <a class="section-link" href="#the-interpreters-release-build" aria-label="Link to this section">§</a></h2>
-<p>A build&#39;s time sets the pace of every change, and RC1&#39;s release builds were the slowest step in the project&#39;s loop. <code>js-vm</code>&#39;s release build takes 91 s today (<code>js/README.md</code>&#39;s status line). Its first release build took 670 s (<code>29cb46ec</code>), while the VM still imported the walker&#39;s module for the value rules. Once those rules moved into a module of their own and the import went (<code>d8d6b7fe</code>), the build fell to 84 s (<code>15686d94</code>). The commits leave the cause of the drop unstated.</p>
-<p>The interpreter works RC1&#39;s release pipeline harder than most Roc projects do. Jack Scully profiled the compiler on this code at roc-apps&#39; <a href="https://github.com/showell/roc-apps/commit/762c7d3a"><code>762c7d3a</code></a>, where most of a build&#39;s time went to SpecConstr, a pass of RC1&#39;s release pipeline, and he opened three pull requests against that pass. Each is measured alone, on his machine, against the walker&#39;s 271 s release build before them (the pull requests&#39; descriptions):</p>
-<table>
-<thead>
-<tr>
-<th>pull request</th>
-<th>what it changes</th>
-<th><code>js-run</code>&#39;s release build</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/roc-lang/roc/pull/13408">#13408</a></td>
-<td>puts cheap checks ahead of the pass&#39;s inlining queries</td>
-<td>166 s</td>
-</tr>
-<tr>
-<td><a href="https://github.com/roc-lang/roc/pull/13409">#13409</a></td>
-<td>restructures the walk those queries run</td>
-<td>63 s</td>
-</tr>
-<tr>
-<td><a href="https://github.com/roc-lang/roc/pull/13410">#13410</a></td>
-<td>stops a recursive function from unrolling into its own body; <code>fib.js</code> runs 12% faster and <code>loops.js</code> 14%</td>
-<td>83 s</td>
-</tr>
-</tbody>
-</table>
-<p>He put the three together at about 12 times faster for this repository&#39;s code specifically (Zulip, #off topic &gt; LLVM). They are expected to merge after Roc 0.10, so every build time above is RC1&#39;s own.</p>
-<h2 id="js-x86-building-a-program-as-of-2026-11-27">js-x86 building a program, as of 2026-11-27 <a class="section-link" href="#js-x86-building-a-program-as-of-2026-11-27" aria-label="Link to this section">§</a></h2>
-<p>The compiler turns the question around: how long from a program&#39;s source to an executable on the disk? <code>x86/buildrace.shale</code> times js-x86 against <code>roc build</code> of the same race written in Roc, at <code>--opt=dev</code> and at <code>--opt=speed</code>, the build whose executables the races run (<code>x86/buildrace/README.md</code>). The latest verdict, warm builds on a quiet box on 2026-11-27, the medians of three (<code>x86/RACES.md</code>; for the executables, <code>x86/RC2.md</code>, a trial of Roc&#39;s next release candidate beside the pinned RC1):</p>
-<table>
-<thead>
-<tr>
-<th>from a race&#39;s source to an executable</th>
-<th>build time</th>
-<th>the executable it makes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>js-x86</td>
-<td>30 to 600 ms, big daddy the longest</td>
-<td>30 to 45 KB stripped for fib, bank and fourteen (<code>x86/RACES.md</code>); across the races, 0.63 to 1.95 times node&#39;s time (<a class="chapter-link" href="the-fib-race.html">“The fib race”</a>)</td>
-</tr>
-<tr>
-<td><code>roc build --opt=dev</code>, warm</td>
-<td>0.02 to 0.03 s</td>
-<td>about 2.3 MB, 10 to 25 times slower than <code>--opt=speed</code>&#39;s</td>
-</tr>
-<tr>
-<td><code>roc build --opt=speed</code>, warm</td>
-<td>1.05 to 3.50 s</td>
-<td>32 to 180 KB, the races&#39; Roc contestants</td>
-</tr>
-</tbody>
-</table>
-<p>Only js-x86 builds big daddy. On the three races ported to Roc, js-x86 builds 15 to 50 times faster than <code>--opt=speed</code> (<code>x86/buildrace/PROFILE.md</code>, &quot;The build race, before and after&quot;). Roc&#39;s dev build is faster still, and its executables run 10 to 25 times slower than <code>--opt=speed</code>&#39;s.</p>
-
+</svg><figcaption>One round of a change</figcaption></figure>
 </article>
 <nav class="turn-page" aria-label="Previous and next chapter">
 <a rel="prev" href="a-canvas-in-the-browser.html"><small>Previous</small>A canvas in the browser</a>

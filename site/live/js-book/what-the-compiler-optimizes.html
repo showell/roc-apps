@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the compiler optimizes · Compiling JavaScript in Roc</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="book.css">
+<script src="copy.js" defer></script>
+</head>
+<body class="chapter">
+<nav class="book-nav" id="chapters" aria-label="Chapters">
+<a class="book-name" href="index.html">Compiling JavaScript in Roc</a>
+<ol>
+<li><a href="introduction.html"><span class="number">1</span>Introduction</a></li>
+<li class="part">Part I: The compiler</li><li><a href="the-front-end.html"><span class="number">2</span>The front end</a></li>
+<li><a href="the-compiler-to-x86-64.html"><span class="number">3</span>The compiler to x86-64</a></li>
+<li class="here"><a href="what-the-compiler-optimizes.html"><span class="number">4</span>What the compiler optimizes</a><ol class="sections"><li><a href="what-the-compiler-optimizes.html#remarks">Remarks</a></li><li><a href="what-the-compiler-optimizes.html#counting-in-place-of-timing">Counting in place of timing</a></li></ol></li>
+<li><a href="the-races.html"><span class="number">5</span>The races</a></li>
+<li class="part">Part II: The interpreter</li><li><a href="rocs-copy-rule.html"><span class="number">6</span>Roc&#39;s copy rule</a></li>
+<li><a href="the-interpreter.html"><span class="number">7</span>The interpreter</a></li>
+<li><a href="memory-strategy.html"><span class="number">8</span>Memory strategy</a></li>
+<li><a href="javascripts-rules-for-values.html"><span class="number">9</span>JavaScript&#39;s rules for values</a></li>
+<li><a href="the-garbage-collector.html"><span class="number">10</span>The garbage collector</a></li>
+<li><a href="handing-the-machine-on.html"><span class="number">11</span>Handing the machine on</a></li>
+<li><a href="a-canvas-in-the-browser.html"><span class="number">12</span>A canvas in the browser</a></li>
+<li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">13</span>Roc&#39;s two builds</a></li>
+<li><a href="how-it-is-tested.html"><span class="number">14</span>How it is tested</a></li>
+<li><a href="limitations.html"><span class="number">15</span>Limitations</a></li>
+<li><a href="appendix-a-the-playgrounds-samples.html">Appendix A: The playground&#39;s samples</a></li>
+<li><a href="appendix-b-the-tested-programs.html">Appendix B: The tested programs</a></li>
+<li><a href="appendix-c-the-tools.html">Appendix C: The tools</a></li>
+</ol>
+</nav>
+<main>
+<p class="book-bar"><a href="index.html">Compiling JavaScript in Roc</a> <a href="#chapters">Chapters</a></p>
+<article>
+<p class="chapter-number">Chapter 4</p>
+<h1 id="what-the-compiler-optimizes">What the compiler optimizes</h1>
+<p>The compiler makes a set of standard optimizations, each a general rule with its own tests, and writes the rest of its code the plainest way. Each is a textbook technique (<code>x86/roc/Lowering.roc</code>&#39;s header, <code>x86/README.md</code>):</p>
+<table>
+<thead>
+<tr>
+<th>what the compiler does</th>
+<th>where</th>
+<th>the technique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a known kind lets the executable skip the tag&#39;s test; a whole number proved in range is an <code>Integer</code>, so a loop&#39;s counter steps with <code>add</code> and indexes an array as it is</td>
+<td><code>Lowering.roc</code>; <code>x86/README.md</code>, &quot;An integer kind&quot;</td>
+<td>kinds found by iterating to a fixed point, as in dataflow analysis (Kildall, 1973)</td>
+</tr>
+<tr>
+<td>at a loop&#39;s head, a growing <code>Integer</code> widens first to the bounds that the function&#39;s own <code>%</code> and <code>&amp;</code> supply, so <code>(a + b) % M</code> stays an <code>Integer</code></td>
+<td><code>Lowering.roc</code>&#39;s <code>integer_thresholds</code></td>
+<td>widening with thresholds (Cousot and Cousot, 1977)</td>
+</tr>
+<tr>
+<td>a function known by its code is called directly, and becomes a closure record only where it is used as a value</td>
+<td><code>Lowering.roc</code></td>
+<td>a direct call; a closure made only where it escapes</td>
+</tr>
+<tr>
+<td>a class&#39;s field is read at the place its constructor gives it, and a method from its class&#39;s table, each behind a guard the executable runs in line</td>
+<td><code>FieldSlots.roc</code>, <code>MethodTables.roc</code></td>
+<td>Self&#39;s maps (Chambers, Ungar and Lee, 1989), which V8 calls hidden classes</td>
+</tr>
+<tr>
+<td>for what is unknown, the executable tests the commonest case in line and calls the runtime only when the test fails</td>
+<td><code>OperatorLowering.roc</code>, <code>IndexLowering.roc</code>, <code>BuiltinLowering.roc</code></td>
+<td>an inline cache (Deutsch and Schiffman, 1984)</td>
+</tr>
+<tr>
+<td>a small leaf function called inside a loop is put in line in the bytecode, within a budget</td>
+<td><code>Inlining.roc</code></td>
+<td>inlining</td>
+</tr>
+<tr>
+<td>a loop that reads values of unknown kind as numbers is placed twice, a fast copy behind a test at its head and a general copy</td>
+<td><code>Versioning.roc</code>; <code>x86/SPECIALIZATION.md</code></td>
+<td>loop versioning</td>
+</tr>
+<tr>
+<td>an array&#39;s length and items&#39; address, and an object&#39;s field guard, are loaded once, before the loop</td>
+<td><code>LoopInvariants.roc</code>; <code>x86/README.md</code>, &quot;Loop invariants&quot;</td>
+<td>loop-invariant code motion</td>
+</tr>
+<tr>
+<td>an item read or write whose index the loop&#39;s condition proves in range drops its range test</td>
+<td><code>IndexLowering.roc</code>&#39;s <code>fall_through_checks</code></td>
+<td>bounds-check elimination</td>
+</tr>
+<tr>
+<td>a looping function&#39;s four busiest frame places live in registers</td>
+<td><code>Registers.roc</code></td>
+<td>register allocation by usage counts (Freiburghouse, 1974)</td>
+</tr>
+<tr>
+<td>a load of what a register already holds becomes a move, and a dead store is dropped</td>
+<td><code>FrameValues.roc</code></td>
+<td>value numbering and dead-store elimination</td>
+</tr>
+<tr>
+<td>loads of what a register holds, dead moves and jumps to jumps are taken out</td>
+<td><code>Forwarding.roc</code>, <code>Moves.roc</code>, <code>Jumps.roc</code></td>
+<td>peephole optimization (McKeeman, 1965) and jump threading</td>
+</tr>
+</tbody>
+</table>
+<p>Everything else is plain. Each function&#39;s frame is fixed: every slot and every place on the bytecode&#39;s stack has its own address below <code>rbp</code>. Each bytecode instruction becomes its own machine code, in order, and a call stays a call, apart from the inlined leaves. Between operations a double lives in a general register or in the frame.</p>
+<h2 id="remarks">Remarks <a class="section-link" href="#remarks" aria-label="Link to this section">§</a></h2>
+<p>The compiler also says what it did. For each item read or write, <code>js-x86 &quot;&lt;program&gt;&quot; remarks</code> prints one remark for each of the three tests the access may need, the array&#39;s tag, a whole-number index and the range, saying whether the compiler dropped it and, for each one kept, why (<code>Remarks.roc</code>). Inlining makes a remark at each direct call. These are optimization remarks, as LLVM&#39;s <code>-Rpass</code> prints them, and <code>shale x86/remarks.shale</code> checks the kernels&#39; remarks against goldens (<code>x86/README.md</code>, &quot;Optimization remarks&quot;).</p>
+<h2 id="counting-in-place-of-timing">Counting in place of timing <a class="section-link" href="#counting-in-place-of-timing" aria-label="Link to this section">§</a></h2>
+<p>The races run on a shared two-core virtual machine, where every timing moves with the load and the hypervisor hides the processor&#39;s counters from <code>perf</code> (<code>x86/COST.md</code>, &quot;What the box has&quot;). So the executable counts for itself. js-x86&#39;s <code>counted</code> mode (<code>x86/roc/Counter.roc</code>) writes a second executable with one <code>inc</code> of a counter at the start of every block of code, the runtime&#39;s included, and <code>shale x86/cost.shale counted=1</code> multiplies each block&#39;s count by its instructions. The answer is the exact number of instructions the run executed, by place and by function, and it reads the same on a busy box as on a quiet one. <code>x86/cost.shale</code> also hands llvm-mca the executable&#39;s hot blocks, to predict their cycles (<code>x86/COST.md</code>). A count is blind to cache misses, so it compares two builds of one program, and the stopwatch gives the verdict.</p>
+
+</article>
+<nav class="turn-page" aria-label="Previous and next chapter">
+<a rel="prev" href="the-compiler-to-x86-64.html"><small>Previous</small>The compiler to x86-64</a>
+<a rel="next" href="the-races.html"><small>Next</small>The races</a>
+</nav>
+</main>
+</body>
+</html>
