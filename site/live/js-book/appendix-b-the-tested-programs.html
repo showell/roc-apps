@@ -307,163 +307,163 @@
 <h2 id="the-refused-programs">The refused programs <a class="section-link" href="#the-refused-programs" aria-label="Link to this section">§</a></h2>
 <p>The interpreter refuses each program with the message under its name, which the program&#39;s first line gives.</p>
 <figure class="listing"><figcaption>The refused programs, each with its message</figcaption><pre><code class="language-text">bitwise-not.js
-    unsupported: `~` on a boolean (a coercion)
+    unsupported: `~` on a boolean (a coercion) (line 3)
 bitwise-precedence.js
-    unsupported: an operator on a number and a boolean (a coercion)
+    unsupported: an operator on a number and a boolean (a coercion) (line 3)
 bitwise-undefined.js
-    unsupported: an operator on a undefined and a number (a coercion)
+    unsupported: an operator on a undefined and a number (a coercion) (line 3)
 bitwise.js
-    unsupported: an operator on a string and a number (a coercion)
+    unsupported: an operator on a string and a number (a coercion) (line 3)
 bool-plus.js
-    unsupported: `+` on a boolean and a number (a coercion)
+    unsupported: `+` on a boolean and a number (a coercion) (line 2)
 break-outside.js
-    SyntaxError: Illegal break statement
+    SyntaxError: Illegal break statement (line 3, column 3)
 circular.js
-    unsupported: printing a circular structure
+    unsupported: printing a circular structure (line 4)
 class-computed-method.js
-    unsupported: computed method names
+    unsupported: computed method names (line 4, column 3)
 class-entries.js
-    unsupported: printing or listing a class instance
+    unsupported: printing or listing a class instance (line 3)
 class-expression.js
-    unsupported: class expressions
+    unsupported: class expressions (line 2, column 11)
 class-extends-later.js
-    unsupported: `extends` of anything but a class declared above
+    unsupported: `extends` of anything but a class declared above (line 5, column 17)
 class-field.js
-    unsupported: class fields (set them on `this` in the constructor)
+    unsupported: class fields (set them on `this` in the constructor) (line 3, column 3)
 class-for-in.js
-    unsupported: `for ... in`
+    unsupported: `for ... in` (use `for ... of` over Object.keys) (line 3, column 6)
 class-getter.js
-    unsupported: getters, setters and async methods
+    unsupported: getters, setters and async methods (line 3, column 3)
 class-keys.js
-    unsupported: printing or listing a class instance
+    unsupported: printing or listing a class instance (line 7)
 class-lone-body.js
-    SyntaxError: Lexical declaration cannot appear in a single-statement context
+    SyntaxError: Lexical declaration cannot appear in a single-statement context (line 2, column 11)
 class-name-assigned.js
-    unsupported: assigning to `A`, a class&#39;s name
+    unsupported: assigning to `A`, a class&#39;s name (line 3, column 1)
 class-name-declared-again.js
-    unsupported: `A` declared again, a class&#39;s name
+    unsupported: `A` declared again, a class&#39;s name (line 3, column 12)
 class-nested-super.js
-    unsupported: `super(...)` inside a block or an expression
+    unsupported: `super(...)` inside a block or an expression (line 4, column 3)
 class-no-super.js
-    unsupported: a derived class&#39;s constructor without `super(...)`
+    unsupported: a derived class&#39;s constructor without `super(...)` (line 4, column 3)
 class-object-rest.js
-    unsupported: printing or listing a class instance
+    unsupported: printing or listing a class instance (line 7)
 class-print-class.js
-    unsupported: printing a class
+    unsupported: printing a class (line 3)
 class-print-instance.js
-    unsupported: printing or listing a class instance
+    unsupported: printing or listing a class instance (line 8)
 class-print-nested.js
-    unsupported: printing or listing a class instance
+    unsupported: printing or listing a class instance (line 3)
 class-private-method.js
-    unsupported: private fields and methods (`#`)
+    unsupported: private fields and methods (`#`) (line 3, column 3)
 class-private.js
-    unsupported: private fields and methods (`#`)
+    unsupported: private fields and methods (`#`) (line 3, column 3)
 class-returns-value.js
-    unsupported: a constructor that returns a value
+    unsupported: a constructor that returns a value (line 3, column 3)
 class-setter.js
-    unsupported: getters, setters and async methods
+    unsupported: getters, setters and async methods (line 3, column 3)
 class-spread.js
-    unsupported: printing or listing a class instance
+    unsupported: printing or listing a class instance (line 3)
 class-static-block.js
-    unsupported: static blocks
+    unsupported: static blocks (line 3, column 10)
 class-static-property.js
-    unsupported: a function&#39;s properties (`name`)
+    unsupported: a function&#39;s properties (`name`) (line 3)
 class-super-outside.js
-    SyntaxError: &#39;super&#39; keyword unexpected here
+    SyntaxError: &#39;super&#39; keyword unexpected here (line 4, column 12)
 class-super-twice.js
-    unsupported: `super(...)` called twice
+    unsupported: `super(...)` called twice (line 6, column 5)
 class-super-unknown.js
-    unsupported: `super.fly`, which no parent class has
+    unsupported: `super.fly`, which no parent class has (line 5, column 12)
 class-this-before-super.js
-    unsupported: `this` before `super(...)`
+    unsupported: `this` before `super(...)` (line 6, column 5)
 class-this-in-function.js
-    unsupported: `this` outside a class&#39;s constructor and methods
+    unsupported: `this` outside a class&#39;s constructor and methods (line 5, column 14)
 class-this-in-static.js
-    unsupported: `this` in a static method
+    unsupported: `this` in a static method (line 4, column 12)
 class-two-constructors.js
-    SyntaxError: A class may only have one constructor
+    SyntaxError: A class may only have one constructor (line 4, column 3)
 class-two-of-a-name.js
-    unsupported: two classes named `A`
+    unsupported: two classes named `A` (line 5, column 7)
 class-values.js
-    unsupported: printing or listing a class instance
+    unsupported: printing or listing a class instance (line 3)
 coercion.js
-    unsupported: an operator on a string and a number (a coercion)
+    unsupported: an operator on a string and a number (a coercion) (line 2)
 continue-block-label.js
-    SyntaxError: Illegal continue statement: &#39;block&#39; does not denote an iteration statement
+    SyntaxError: Illegal continue statement: &#39;block&#39; does not denote an iteration statement (line 4, column 5)
 destructuring-computed.js
-    unsupported: computed property names
+    unsupported: computed property names (line 3, column 9)
 destructuring-no-initializer.js
-    SyntaxError: Missing initializer in destructuring declaration
+    SyntaxError: Missing initializer in destructuring declaration (line 2, column 11)
 duplicate-parameters.js
-    unsupported: two parameters named `a`
+    unsupported: two parameters named `a` (line 2, column 15)
 error-stack.js
-    unsupported: an error&#39;s `stack`
+    unsupported: an error&#39;s `stack` (line 3)
 error-without-new.js
-    unsupported: calling `Error` without `new`
+    unsupported: calling `Error` without `new` (line 2)
 format-directive.js
-    unsupported: console.log format directives
+    unsupported: console.log format directives (`%`) (line 2)
 holes.js
-    unsupported: an array with holes
+    unsupported: an array with holes (a write past its end) (line 3)
 instanceof.js
-    unsupported: `instanceof` of anything but a class&#39;s name
+    unsupported: `instanceof` of anything but a class&#39;s name (line 4, column 17)
 iterator-next.js
-    unsupported: an iterator&#39;s properties and methods (`next`)
+    unsupported: an iterator&#39;s properties and methods (`next`) (line 3)
 iterator-print.js
-    unsupported: printing an iterator
+    unsupported: printing an iterator (line 2)
 json.js
-    unsupported: the builtin `JSON`
+    unsupported: the builtin `JSON` (line 2)
 lone-declaration.js
-    SyntaxError: Lexical declaration cannot appear in a single-statement context
+    SyntaxError: Lexical declaration cannot appear in a single-statement context (line 2, column 11)
 lone-function.js
-    unsupported: a function declared as the lone body
+    unsupported: a function declared as the lone body of `if`, `while` or `for` (put it in a block) (line 2, column 15)
 loose-equality.js
-    unsupported: loose equality
+    unsupported: loose equality, use `===` or `!==` (`==`) (line 2, column 15)
 map-method-value.js
-    unsupported: the Map method `get` outside a call
+    unsupported: the Map method `get` outside a call (line 3)
 new.js
-    unsupported: `new` on a function of the program
+    unsupported: `new` on a function of the program (constructors and prototypes) (line 3)
 non-ascii-length.js
-    unsupported: the length of a string with non-ASCII text
+    unsupported: the length of a string with non-ASCII text (line 2)
 object-rest-of-array.js
-    unsupported: `...rest` of anything but a plain object
+    unsupported: `...rest` of anything but a plain object (line 2)
 optional-assignment.js
-    SyntaxError: Invalid left-hand side in assignment
+    SyntaxError: Invalid left-hand side in assignment (line 3, column 1)
 printing-error.js
-    unsupported: printing an error (node prints its stack)
+    unsupported: printing an error (node prints its stack) (line 2)
 printing-math.js
-    unsupported: printing the builtin object Math
+    unsupported: printing the builtin object Math (line 2)
 prototype.js
-    unsupported: Object.prototype&#39;s `hasOwnProperty`
+    unsupported: Object.prototype&#39;s `hasOwnProperty` (line 3)
 redeclared-parameter.js
-    SyntaxError: Identifier &#39;n&#39; has already been declared
+    SyntaxError: Identifier &#39;n&#39; has already been declared (line 3, column 7)
 redeclared.js
-    SyntaxError: Identifier &#39;x&#39; has already been declared
+    SyntaxError: Identifier &#39;x&#39; has already been declared (line 4, column 7)
 regex.js
-    unsupported: regular expressions
+    unsupported: regular expressions (line 2, column 11)
 replace-pattern.js
-    unsupported: `replace` but of a string by a string without `$`
+    unsupported: `replace` but of a string by a string without `$`, or `replaceAll` of the empty string (line 2)
 rest-not-last.js
-    SyntaxError: Rest parameter must be last formal parameter
+    SyntaxError: Rest parameter must be last formal parameter (line 2, column 16)
 runaway-interval.js
     the program ran past its budget of 100000 timer callbacks
 spread-non-ascii.js
-    unsupported: spreading a string with non-ASCII text into an object
+    unsupported: spreading a string with non-ASCII text into an object (line 2)
 string-position.js
-    unsupported: `startsWith` of anything but a string, or from a position
+    unsupported: `startsWith` of anything but a string, or from a position (line 2)
 switch-two-defaults.js
-    SyntaxError: More than one default clause in switch statement
+    SyntaxError: More than one default clause in switch statement (line 5, column 3)
 this.js
-    unsupported: `this` outside a class&#39;s constructor and methods
+    unsupported: `this` outside a class&#39;s constructor and methods (line 2, column 26)
 timer-arguments.js
-    unsupported: setTimeout&#39;s arguments after the delay
+    unsupported: setTimeout&#39;s arguments after the delay (line 2)
 timer-print.js
-    unsupported: printing a timer
+    unsupported: printing a timer, what setTimeout and setInterval answer (line 3)
 try-alone.js
-    SyntaxError: Missing catch or finally after try
+    SyntaxError: Missing catch or finally after try (line 4, column 1)
 undefined-label.js
-    SyntaxError: Undefined label &#39;nowhere&#39;
+    SyntaxError: Undefined label &#39;nowhere&#39; (line 3, column 3)
 var.js
-    unsupported: `var`
+    unsupported: `var` (use `let` or `const`) (line 2, column 1)
 </code></pre></figure>
 </article>
 <nav class="turn-page" aria-label="Previous and next chapter">
