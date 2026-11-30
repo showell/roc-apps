@@ -15,7 +15,7 @@
 
 import { loadRunner, unescaped } from "./js_runner.3cb6ca5e735cb7cd.js";
 import { makePainter, SIZE } from "./js_painter.199dc8d08b3a2d42.js";
-import { CANVAS_SAMPLES, CONSOLE_SAMPLES, FEATURED_SAMPLES } from "./js_samples.854e4a4f6fabefbf.js";
+import { CANVAS_SAMPLES, CONSOLE_SAMPLES, FEATURED_SAMPLES } from "./js_samples.d57627db2daf2994.js";
 import { memoryView, MEMORY_CSS, STRATEGY } from "./js_memory.406513a041cdcd2e.js";
 
 const FRAMES_PER_SECOND = 30;
@@ -387,6 +387,6 @@ export function buildPage(runner, env = window) {
 }
 
 if (typeof window !== "undefined" && !window.JS_PAGE_CHECK) {
-  const bytes = await (await fetch("js.fdec56e3462b7926.wasm")).arrayBuffer();
+  const bytes = await (await fetch("js.1766e4fd33192768.wasm")).arrayBuffer();
   buildPage(await loadRunner(bytes));
 }
