@@ -1,7 +1,7 @@
 published 2026-11-30
-roc-js-interpreter soccer-polish 392d0f9 canvas/corner/kava.html (module built in that lane; kava_page_check passed)
+roc-js-interpreter stinger-slices 77b0762 canvas/corner/kava.html (module built in that lane; kava_page_check passed, slow-driver run included)
 sha256 a5e8c34fa7155271  2309 bytes  index.html
 sha256 ce1201e93a58b9d8  4730 bytes  wasm_convention.js
-sha256 fd8b28bd9bc8918b  531742 bytes  kava_module.js
+sha256 b5e9cee349d45dc4  540649 bytes  kava_module.js
 sha256 b435ed8dce711461  2740 bytes  kava_driver.js
 sha256 8de79184b0982099  6289 bytes  source_view.js
