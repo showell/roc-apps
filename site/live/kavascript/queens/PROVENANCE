@@ -11,3 +11,4 @@ sha256 0e90649c1d44d803  1691 bytes  wasm_boot.js
 sha256 1b0568ef99ba2b28  6708 bytes  driver.js
 updated 2026-11-30: source_view.js from roc-js-interpreter master (GitHub links), sha256 4e880bbc2b244a56
 updated 2026-11-30: queens_wasm_module.js rebuilt by queens_wasm_check at master 9048edd+cost-gaps (start_at claims logarithmic)
+updated 2026-11-30: queens_wasm_module.js rebuilt by queens_wasm_check at master d3e8edb (is_safe's contract)
