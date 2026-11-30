@@ -27,8 +27,8 @@
 -- Staging on :9200 serves the site/live/ of ~/showell_repos/roc-apps per
 -- request with no-store, so a publish there is live at once (a publish from
 -- another worktree is not on staging until it is merged there). Five other
--- scripts write site/live/: site/publish_campfire.shale writes the
--- KavaScript campfire (kavascript/campfire/), site/publish_screensavers.shale writes
+-- scripts write site/live/: site/publish_kavascript.shale writes the
+-- KavaScript pages (kavascript/soccer/, campfire/ and queens/), site/publish_screensavers.shale writes
 -- roc-screensaver's folders (welcome-to-roc/, bubbles/, tides/),
 -- site/publish_safari_walk.shale writes safari-walk/,
 -- site/publish_markdown.shale writes roc-markdown's playground (markdown/ and
