@@ -27,7 +27,7 @@
 <li class="part">Part III: What Roc taught</li><li><a href="rocs-two-builds.html"><span class="number">13</span>Roc&#39;s two builds</a></li>
 <li><a href="how-it-is-tested.html"><span class="number">14</span>How it is tested</a></li>
 <li><a href="limitations.html"><span class="number">15</span>Limitations</a></li>
-<li class="here"><a href="appendix-a-the-playgrounds-samples.html">Appendix A: The playground&#39;s samples</a><ol class="sections"><li><a href="appendix-a-the-playgrounds-samples.html#a-bouncing-ball">A bouncing ball</a></li><li><a href="appendix-a-the-playgrounds-samples.html#all-features">all features</a></li><li><a href="appendix-a-the-playgrounds-samples.html#garbage-collection">garbage collection</a></li><li><a href="appendix-a-the-playgrounds-samples.html#classes">classes</a></li><li><a href="appendix-a-the-playgrounds-samples.html#kavascript-types-a-contract-and-a-cost-claim">KavaScript: types, a contract and a cost claim</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-turtle-spiral">A turtle spiral</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-clock-that-ticks-once-a-second-on-a-chain-of-timeouts">A clock that ticks once a second, on a chain of timeouts</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-starfield-flown-through">A starfield, flown through</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-fractal-tree-each-branch-two-smaller-ones">A fractal tree, each branch two smaller ones</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-tiny-game-click-the-canvas-then-steer-with-the-arrow-keys">A tiny game: click the canvas, then steer with the arrow keys</a></li><li><a href="appendix-a-the-playgrounds-samples.html#click-to-place-dots">Click to place dots</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-countdown-on-timers">A countdown on timers</a></li><li><a href="appendix-a-the-playgrounds-samples.html#garbage-heard-by-oncollect">garbage, heard by onCollect</a></li><li><a href="appendix-a-the-playgrounds-samples.html#closures">Closures</a></li><li><a href="appendix-a-the-playgrounds-samples.html#fibonacci">Fibonacci</a></li><li><a href="appendix-a-the-playgrounds-samples.html#word-count">Word count</a></li><li><a href="appendix-a-the-playgrounds-samples.html#quicksort">Quicksort</a></li><li><a href="appendix-a-the-playgrounds-samples.html#timers">Timers</a></li><li><a href="appendix-a-the-playgrounds-samples.html#maps-patterns-and-errors">Maps, patterns and errors</a></li><li><a href="appendix-a-the-playgrounds-samples.html#outside-the-subset">Outside the subset</a></li></ol></li>
+<li class="here"><a href="appendix-a-the-playgrounds-samples.html">Appendix A: The playground&#39;s samples</a><ol class="sections"><li><a href="appendix-a-the-playgrounds-samples.html#kavascript-types-a-contract-and-a-cost-claim">KavaScript: types, a contract and a cost claim</a></li><li><a href="appendix-a-the-playgrounds-samples.html#all-features">all features</a></li><li><a href="appendix-a-the-playgrounds-samples.html#garbage-collection">garbage collection</a></li><li><a href="appendix-a-the-playgrounds-samples.html#classes">classes</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-bouncing-ball">A bouncing ball</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-turtle-spiral">A turtle spiral</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-clock-that-ticks-once-a-second-on-a-chain-of-timeouts">A clock that ticks once a second, on a chain of timeouts</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-starfield-flown-through">A starfield, flown through</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-fractal-tree-each-branch-two-smaller-ones">A fractal tree, each branch two smaller ones</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-tiny-game-click-the-canvas-then-steer-with-the-arrow-keys">A tiny game: click the canvas, then steer with the arrow keys</a></li><li><a href="appendix-a-the-playgrounds-samples.html#click-to-place-dots">Click to place dots</a></li><li><a href="appendix-a-the-playgrounds-samples.html#a-countdown-on-timers">A countdown on timers</a></li><li><a href="appendix-a-the-playgrounds-samples.html#garbage-heard-by-oncollect">garbage, heard by onCollect</a></li><li><a href="appendix-a-the-playgrounds-samples.html#closures">Closures</a></li><li><a href="appendix-a-the-playgrounds-samples.html#fibonacci">Fibonacci</a></li><li><a href="appendix-a-the-playgrounds-samples.html#word-count">Word count</a></li><li><a href="appendix-a-the-playgrounds-samples.html#quicksort">Quicksort</a></li><li><a href="appendix-a-the-playgrounds-samples.html#timers">Timers</a></li><li><a href="appendix-a-the-playgrounds-samples.html#maps-patterns-and-errors">Maps, patterns and errors</a></li><li><a href="appendix-a-the-playgrounds-samples.html#outside-the-subset">Outside the subset</a></li></ol></li>
 <li><a href="appendix-b-the-tested-programs.html">Appendix B: The tested programs</a></li>
 <li><a href="appendix-c-the-tools.html">Appendix C: The tools</a></li>
 </ol>
@@ -37,28 +37,54 @@
 <article>
 <h1 id="appendix-a-the-playgrounds-samples">Appendix A: The playground&#39;s samples</h1>
 <p>Each of these runs in <a href="https://roc.lynrummy.com/js/">the playground</a>, where it can be changed and run again. Each console sample is followed by what js-vm prints for it, made when the book is built.</p>
-<h2 id="a-bouncing-ball">A bouncing ball <a class="section-link" href="#a-bouncing-ball" aria-label="Link to this section">§</a></h2>
-<figure class="listing"><figcaption>js/canvas/1-bouncing-ball.js, the whole file</figcaption><pre><code class="language-javascript"><span class="syn-comment">// A bouncing ball</span>
-<span class="syn-comment">// Try changing these, then press Run:</span>
-<span class="syn-keyword">const</span> BALL_RADIUS = <span class="syn-number">20</span>; <span class="syn-comment">// the ball&#39;s size, in pixels: try 8, or 50</span>
-<span class="syn-keyword">const</span> BALL_COLOR = <span class="syn-string">&quot;tomato&quot;</span>; <span class="syn-comment">// any CSS color, like &quot;gold&quot; or &quot;#3a7&quot;</span>
-<span class="syn-keyword">const</span> SPEED_X = <span class="syn-number">4</span>; <span class="syn-comment">// pixels a frame across: try 10, or 0 to bounce straight up and down</span>
-<span class="syn-keyword">const</span> SPEED_Y = <span class="syn-number">3</span>; <span class="syn-comment">// pixels a frame down: try 1, or 0 to roll from side to side</span>
-<span class="syn-keyword">const</span> BACKGROUND = <span class="syn-string">&quot;#f4efe6&quot;</span>; <span class="syn-comment">// the color behind the ball: try &quot;black&quot;</span>
+<h2 id="kavascript-types-a-contract-and-a-cost-claim">KavaScript: types, a contract and a cost claim <a class="section-link" href="#kavascript-types-a-contract-and-a-cost-claim" aria-label="Link to this section">§</a></h2>
+<figure class="listing"><figcaption>js/web/kavascript.kava, the whole file</figcaption><pre><code class="language-text">// KavaScript: types, a contract and a cost claim
+// KavaScript is this JavaScript with types, contracts and cost claims. kava
+// proves each one before the program runs, then strips them out, and the
+// interpreter runs the plain JavaScript that is left.
+//
+// Change one line to see kava refuse the program:
+// - line 30, `if (width &gt;= 1) {`, to `if (width &gt;= 0) {`: `rows` requires
+//   a width of 1 or more (a width of 0 would loop for good), and kava can
+//   no longer prove it at the call;
+// - line 19, `!seen.has(w)`, to `!words.includes(w)`: a search of the list
+//   inside the loop makes `rows` quadratic, not the linear it claims;
+// - line 15, `linear` to `quadratic`: a claim must be exact, not loose.
 
-<span class="syn-keyword">let</span> x = <span class="syn-number">60</span>, y = <span class="syn-number">80</span>;
-<span class="syn-keyword">let</span> dx = SPEED_X, dy = SPEED_Y;
-
-<span class="syn-keyword">function</span> <span class="syn-name">frame</span>(t) {
-  background(BACKGROUND);
-  noStroke();
-  fill(BALL_COLOR);
-  circle(x, y, BALL_RADIUS);
-  x += dx;
-  y += dy;
-  <span class="syn-keyword">if</span> (x &lt; BALL_RADIUS || x &gt; <span class="syn-number">400</span> - BALL_RADIUS) dx = -dx;
-  <span class="syn-keyword">if</span> (y &lt; BALL_RADIUS || y &gt; <span class="syn-number">400</span> - BALL_RADIUS) dy = -dy;
+// How many rows of `width` words the distinct words fill.
+function rows(words: string[], width: i64): i64 requires 1 &lt;= width cost linear(words.length) {
+  const seen = new Set();
+  let distinct: i64 = 0;
+  for (const w of words) {
+    if (!seen.has(w)) {
+      seen.add(w);
+      distinct++;
+    }
+  }
+  let count: i64 = 0;
+  for (let left: i64 = distinct; left &gt; 0; left -= width) count++;
+  return count;
 }
+
+function report(words: string[], width: i64): void {
+  if (width &gt;= 1) {
+    console.log(width, &quot;words to a row:&quot;, rows(words, width), &quot;rows&quot;);
+  } else {
+    console.log(width, &quot;words to a row: no rows&quot;);
+  }
+}
+
+// The words `rows` is measured on, n of them, for the cost check.
+size rows(n) {
+  const words = [];
+  for (let i = 0; i &lt; n; i++) words.push(&quot;w&quot; + i);
+  return [words, 3];
+}
+
+const words: string[] = [&quot;the&quot;, &quot;cat&quot;, &quot;saw&quot;, &quot;the&quot;, &quot;dog&quot;, &quot;and&quot;, &quot;the&quot;, &quot;dog&quot;, &quot;saw&quot;, &quot;the&quot;, &quot;cat&quot;];
+report(words, 2);
+report(words, 4);
+report(words, 0);
 </code></pre></figure><h2 id="all-features">all features <a class="section-link" href="#all-features" aria-label="Link to this section">§</a></h2>
 <figure class="listing"><figcaption>js/tests/54-big-daddy.js, the whole file</figcaption><pre><code class="language-javascript"><span class="syn-comment">// all features: a day in a little simulated city, in stages. Each stage</span>
 <span class="syn-comment">// prints a checksum, so any engine that runs it can be held to node&#39;s answer.</span>
@@ -603,54 +629,28 @@ console.log(<span class="syn-string">&quot;balances:&quot;</span>, ada.balance, 
 <span class="syn-keyword">const</span> town = Array.from({ length: <span class="syn-number">5</span> }, (_, i) =&gt; <span class="syn-keyword">new</span> Savings(<span class="syn-string">`saver</span>${i}<span class="syn-string">`</span>, <span class="syn-number">100</span> * (i + <span class="syn-number">1</span>), <span class="syn-number">0.1</span>));
 town.forEach((s) =&gt; s.addInterest());
 console.log(town.map((s) =&gt; s.balance).join(<span class="syn-string">&quot; &quot;</span>), opened.length);
-</code></pre></figure><h2 id="kavascript-types-a-contract-and-a-cost-claim">KavaScript: types, a contract and a cost claim <a class="section-link" href="#kavascript-types-a-contract-and-a-cost-claim" aria-label="Link to this section">§</a></h2>
-<figure class="listing"><figcaption>js/web/kavascript.kava, the whole file</figcaption><pre><code class="language-text">// KavaScript: types, a contract and a cost claim
-// KavaScript is this JavaScript with types, contracts and cost claims. kava
-// proves each one before the program runs, then strips them out, and the
-// interpreter runs the plain JavaScript that is left.
-//
-// Change one line to see kava refuse the program:
-// - line 30, `if (width &gt;= 1) {`, to `if (width &gt;= 0) {`: `rows` requires
-//   a width of 1 or more (a width of 0 would loop for good), and kava can
-//   no longer prove it at the call;
-// - line 19, `!seen.has(w)`, to `!words.includes(w)`: a search of the list
-//   inside the loop makes `rows` quadratic, not the linear it claims;
-// - line 15, `linear` to `quadratic`: a claim must be exact, not loose.
+</code></pre></figure><h2 id="a-bouncing-ball">A bouncing ball <a class="section-link" href="#a-bouncing-ball" aria-label="Link to this section">§</a></h2>
+<figure class="listing"><figcaption>js/canvas/1-bouncing-ball.js, the whole file</figcaption><pre><code class="language-javascript"><span class="syn-comment">// A bouncing ball</span>
+<span class="syn-comment">// Try changing these, then press Run:</span>
+<span class="syn-keyword">const</span> BALL_RADIUS = <span class="syn-number">20</span>; <span class="syn-comment">// the ball&#39;s size, in pixels: try 8, or 50</span>
+<span class="syn-keyword">const</span> BALL_COLOR = <span class="syn-string">&quot;tomato&quot;</span>; <span class="syn-comment">// any CSS color, like &quot;gold&quot; or &quot;#3a7&quot;</span>
+<span class="syn-keyword">const</span> SPEED_X = <span class="syn-number">4</span>; <span class="syn-comment">// pixels a frame across: try 10, or 0 to bounce straight up and down</span>
+<span class="syn-keyword">const</span> SPEED_Y = <span class="syn-number">3</span>; <span class="syn-comment">// pixels a frame down: try 1, or 0 to roll from side to side</span>
+<span class="syn-keyword">const</span> BACKGROUND = <span class="syn-string">&quot;#f4efe6&quot;</span>; <span class="syn-comment">// the color behind the ball: try &quot;black&quot;</span>
 
-// How many rows of `width` words the distinct words fill.
-function rows(words: string[], width: i64): i64 requires 1 &lt;= width cost linear(words.length) {
-  const seen = new Set();
-  let distinct: i64 = 0;
-  for (const w of words) {
-    if (!seen.has(w)) {
-      seen.add(w);
-      distinct++;
-    }
-  }
-  let count: i64 = 0;
-  for (let left: i64 = distinct; left &gt; 0; left -= width) count++;
-  return count;
+<span class="syn-keyword">let</span> x = <span class="syn-number">60</span>, y = <span class="syn-number">80</span>;
+<span class="syn-keyword">let</span> dx = SPEED_X, dy = SPEED_Y;
+
+<span class="syn-keyword">function</span> <span class="syn-name">frame</span>(t) {
+  background(BACKGROUND);
+  noStroke();
+  fill(BALL_COLOR);
+  circle(x, y, BALL_RADIUS);
+  x += dx;
+  y += dy;
+  <span class="syn-keyword">if</span> (x &lt; BALL_RADIUS || x &gt; <span class="syn-number">400</span> - BALL_RADIUS) dx = -dx;
+  <span class="syn-keyword">if</span> (y &lt; BALL_RADIUS || y &gt; <span class="syn-number">400</span> - BALL_RADIUS) dy = -dy;
 }
-
-function report(words: string[], width: i64): void {
-  if (width &gt;= 1) {
-    console.log(width, &quot;words to a row:&quot;, rows(words, width), &quot;rows&quot;);
-  } else {
-    console.log(width, &quot;words to a row: no rows&quot;);
-  }
-}
-
-// The words `rows` is measured on, n of them, for the cost check.
-size rows(n) {
-  const words = [];
-  for (let i = 0; i &lt; n; i++) words.push(&quot;w&quot; + i);
-  return [words, 3];
-}
-
-const words: string[] = [&quot;the&quot;, &quot;cat&quot;, &quot;saw&quot;, &quot;the&quot;, &quot;dog&quot;, &quot;and&quot;, &quot;the&quot;, &quot;dog&quot;, &quot;saw&quot;, &quot;the&quot;, &quot;cat&quot;];
-report(words, 2);
-report(words, 4);
-report(words, 0);
 </code></pre></figure><h2 id="a-turtle-spiral">A turtle spiral <a class="section-link" href="#a-turtle-spiral" aria-label="Link to this section">§</a></h2>
 <figure class="listing"><figcaption>js/canvas/2-turtle-spiral.js, the whole file</figcaption><pre><code class="language-javascript"><span class="syn-comment">// A turtle spiral</span>
 <span class="syn-keyword">const</span> STEPS = <span class="syn-number">90</span>; <span class="syn-comment">// how many lines the turtle draws</span>
