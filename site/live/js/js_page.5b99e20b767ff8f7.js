@@ -407,6 +407,6 @@ export function buildPage(runner, env = window) {
 }
 
 if (typeof window !== "undefined" && !window.JS_PAGE_CHECK) {
-  const bytes = await (await fetch("js.dc8de601d86db310.wasm")).arrayBuffer();
+  const bytes = await (await fetch("js.9c2771735b1000b8.wasm")).arrayBuffer();
   buildPage(await loadRunner(bytes));
 }
