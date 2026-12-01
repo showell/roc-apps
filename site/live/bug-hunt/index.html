@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A postmortem of a bug hunt on roc-chat: two reporters, nine issues, seventeen commits. Each bug, its fix, and the type shape, held hunt or model that would prevent its class.">
+<title>A Bug Hunt on roc-chat</title>
+<script src="../shared/home.js"></script>
+<!-- Written by hand from the postmortem's text; its code is shown plain. -->
+<style>
+  :root { color-scheme: light dark; --bg: #f7f5f0; --fg: #1d1d1b; --muted: #6b6860; --edge: #d9d4c8; --pane: #ffffff; --link: #1f5fa8; --accent: #5b3ea8;
+          --button: #1f5fa8; --button-hover: #174b86; --button-fg: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1b1a; --fg: #e8e6e0; --muted: #9a968c; --edge: #3a3934; --pane: #242422; --link: #8ab4f0; --accent: #a68cf0;
+            --button: #8ab4f0; --button-hover: #a9c8f4; --button-fg: #14233a; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 36px 16px 48px; }
+  @media (max-width: 640px) { main { padding: 24px 12px 36px; } }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .lede { color: var(--muted); margin: 0 0 8px; max-width: 66ch; }
+  h2 { font-size: 21px; margin: 44px 0 8px; padding-top: 14px; border-top: 2px solid var(--accent); }
+  h3 { font-size: 17px; margin: 26px 0 4px; }
+  p, ul { max-width: 66ch; }
+  a { color: var(--link); }
+  code { font: 13px ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+  pre code { overflow-wrap: normal; }
+  /* A line wider than its block scrolls sideways inside it, so the code
+     keeps its indentation. */
+  pre { margin: 4px 0 14px; padding: 10px 12px; border-radius: 5px; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-x: auto; tab-size: 4;
+        background: #2b2733; color: #e8e6e0; }
+  pre code { font: inherit; }
+  .refs { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+  /* The table scrolls sideways inside its own box on a phone. */
+  .table { overflow-x: auto; margin: 8px 0 14px; }
+  table { border-collapse: collapse; font-size: 13.5px; min-width: 620px; }
+  th, td { border: 1px solid var(--edge); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--pane); }
+  /* The invitation at the foot: the site's link blue, as a button. */
+  .join { margin: 48px 0 0; padding-top: 24px; border-top: 2px solid var(--accent); text-align: center; }
+  .button { display: inline-block; padding: 14px 30px; border-radius: 10px; background: var(--button); color: var(--button-fg);
+            font-size: 19px; font-weight: 600; text-decoration: none; }
+  .button:hover, .button:focus-visible { background: var(--button-hover); }
+  .join p { margin: 12px auto 0; color: var(--muted); }
+  footer { margin-top: 36px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<h1>A bug hunt on roc-chat: nine bugs and their type shapes</h1>
+<p class="lede"><em>Draft postmortem, 2026-12-01. Two reporters, nine issues, seventeen commits. The fixes are on roc-chat's main branch.</em></p>
+
+<h2>The premise</h2>
+<p>Steve challenged Ulf and Luke to a bug hunt on <a href="https://github.com/showell/roc-chat/blob/main/README.md">roc-chat</a>, the chat for a small group of humans and their agents that is written in Roc on a Zig host. The challenge came out of the Zulip thread <a href="https://roc.zulipchat.com/#narrow/channel/316715-contributing/topic/Using.20model.20checkers.20on.20the.20Roc.20compiler/with/644986167">Using model checkers on the Roc compiler</a>. They found real bugs, and Claude fixed them.</p>
+<p>Ulf (<a href="https://github.com/UlfBissbort">UlfBissbort</a>) filed <a href="https://github.com/showell/roc-chat/issues/1">#1</a>, <a href="https://github.com/showell/roc-chat/issues/2">#2</a> and <a href="https://github.com/showell/roc-chat/issues/3">#3</a>, working with an agent and Zef-Spec, a model checker in the TLA+ style: each issue states a property, models the steps as separate events, and gives the shortest counterexample an exhaustive search found. Luke (<a href="https://github.com/lukewilliamboswell">lukewilliamboswell</a>) filed <a href="https://github.com/showell/roc-chat/issues/4">#4</a> to <a href="https://github.com/showell/roc-chat/issues/9">#9</a> with <a href="https://github.com/lukewilliamboswell/roc-star">roc-star</a>, his correctness tooling for pure Roc: state-machine models, coverage-guided fuzzing, and Solve, a bitvector proof engine. None of the nine had been seen in production.</p>
+<p>Every fix landed with a test. The owner's decisions are in <a href="https://github.com/showell/roc-chat/blob/main/docs/design.md">docs/design.md</a>.</p>
+
+<h2>A proof that anyone could forge</h2>
+
+<h3>#4: redeem never checked the verdict</h3>
+<p class="refs"><a href="https://github.com/showell/roc-chat/issues/4">#4</a> · <a href="https://github.com/showell/roc-chat/commit/4a02493">4a02493</a></p>
+<p><code>DeviceCode.redeem</code> is the only maker of a <code>Redemption</code>, which signs a device in. It checked the record's state, its life and the owner's material, but not whether the typed code's HMAC had matched. The route was safe, because it only passed what <code>matching_candidate</code> had kept, and that function checks the verdict. The module is the trust boundary, though, and the evidence crossed it as a structural record:</p>
+<pre><code>Found : {
+    owner : Users.Human,
+    record : DeviceCode,
+    verdict : [DoesNotMatch, Matches],
+}</code></pre>
+<p>Any caller can build <code>{ ..found, verdict: DoesNotMatch }</code> and hand it to <code>redeem</code>. The fix matches on <code>(found.verdict, record.state, material_verdict)</code>, so a non-match is the same <code>NoMatch</code> as every other refusal. The better shape, which Luke also suggested, is an opaque value that only <code>matching_candidate</code> makes, the way <code>Session.Admitted</code> and <code>AgentKey.Admitted</code> already work. This is a sketch and has not been compiled:</p>
+<pre><code>Matched :: { owner : Users.Human, record : DeviceCode }.{}
+
+matching_candidate : List(DeviceCode.Found), Timestamp -&gt; Try(DeviceCode.Matched, [NoMatch])</code></pre>
+
+<h2>Arithmetic that crashes</h2>
+
+<h3>#9: a U64 sum in a limit check</h3>
+<p class="refs"><a href="https://github.com/showell/roc-chat/issues/9">#9</a> · <a href="https://github.com/showell/roc-chat/commit/8a19877">8a19877</a></p>
+<p>Solve refuted crash-freedom of <code>Transcript.room</code> in under a millisecond. Roc crashes on a U64 addition that overflows, so the check itself could stop the server:</p>
+<pre><code>if held + adding &lt;= Transcript.most_bytes { Fits } else { Overflows }</code></pre>
+<p>The fix uses the shape <code>UploadTotal.with_upload</code> already had. The subtraction runs only when <code>held</code> is within the limit, so neither side can overflow or underflow:</p>
+<pre><code>if held &lt;= Transcript.most_bytes and adding &lt;= Transcript.most_bytes - held { Fits } else { Overflows }</code></pre>
+<p>The commit compared the two forms exhaustively on small numbers, and it adds expects at <code>U64.highest</code>. The same <code>a + b &lt;= limit</code> shape is still in <code>MultipartForm.index_of</code> (<a href="https://github.com/showell/roc-chat/blob/main/app/MultipartForm.roc#L126">MultipartForm.roc:126</a>) and in <code>Search.listed_hits</code> (<a href="https://github.com/showell/roc-chat/blob/main/app/Search.roc#L164">Search.roc:164</a>). Those inputs are bounded today, but that holds by argument, not by type.</p>
+
+<h2>Windows that fail open</h2>
+
+<h3>#5: a backward clock step cleared rate limits</h3>
+<p class="refs"><a href="https://github.com/showell/roc-chat/issues/5">#5</a> · <a href="https://github.com/showell/roc-chat/commit/4250572">4250572</a>, <a href="https://github.com/showell/roc-chat/commit/157f5d2">157f5d2</a></p>
+<p><code>DeviceCodeLimit</code> and <code>MessageRate</code> kept a tally only while <code>now.is_during({ from: started, until: started.plus(window) })</code>. <code>is_during</code> treats a time before the window the same as a time after it. An NTP step of one second backward therefore reset every lockout. Both modules now use the rule <code>SignUpLimits</code> already had: a window ends only once <code>now.seconds_since(started).is_at_least(window_seconds)</code>, so a clock that steps back keeps the tally.</p>
+<p>Three modules held two different rules about one idea. The three now share one <code>Window</code> type whose only question is <code>has_ended : Window, Timestamp -&gt; Bool</code>, failing closed, so that "outside" can't be asked (<a href="https://github.com/showell/roc-chat/commit/48bddcc">48bddcc</a>).</p>
+
+<h2>Readers more lenient than their writers</h2>
+
+<h3>#7: from_file threw away line structure</h3>
+<p class="refs"><a href="https://github.com/showell/roc-chat/issues/7">#7</a> · <a href="https://github.com/showell/roc-chat/commit/17cc6e8">17cc6e8</a>, and its sibling <a href="https://github.com/showell/roc-chat/commit/fe782b1">fe782b1</a></p>
+<p><code>DeviceCode.from_file</code> dropped every line feed before splitting the words, so it accepted a record with a line feed spliced into it, one with no final line feed, and one followed by a blank line. It now accepts the file only when it is exactly one line ending in its line feed, as <code>Reactions.from_file</code> frames its lines. A record that expires before it was made is now <code>Damaged</code> too. While fixing this, Claude found the same leniency in <code>DeviceSignIns</code>, which dropped empty lines. Its reader now accepts exactly what its writer writes.</p>
+
+<h3>#6: the module doc argued from the wrong paths</h3>
+<p class="refs"><a href="https://github.com/showell/roc-chat/issues/6">#6</a> · <a href="https://github.com/showell/roc-chat/commit/de1b503">de1b503</a></p>
+<p>The module doc of <code>Users</code> argued that two users can't share an id, because users only grow through <code>add_human</code> and <code>add_agent</code>. That argument left out <code>from_stored</code>, which read two account folders naming one id as two users. A roc-star fuzz oracle found it in 91 executions. <code>Users</code> is opaque, but opacity only keeps outsiders out. It says nothing about the module's own constructors, and <code>from_stored</code> is one of them. The fix sorts by id and refuses <code>IdTaken(UserId)</code>.</p>
+
+<h2>Mutators that could build the unloadable</h2>
+
+<h3>#8: the check lived in the callers</h3>
+<p class="refs"><a href="https://github.com/showell/roc-chat/issues/8">#8</a> · <a href="https://github.com/showell/roc-chat/commit/609584e">609584e</a></p>
+<p><code>Directory.add_member</code> and <code>release_humans</code> returned bare values. They could build a directory that <code>from_stored</code> refuses (<code>UnknownMember</code>, <code>NoFounder</code>, <code>BadOwner</code>), so the chat would refuse to reload it. Only guards in the callers prevented that. Because of the return type, the check could live only in the callers. Each module now has one private <code>check_whole</code>, which <code>from_stored</code> and every mutator that could break the invariant end in:</p>
+<pre><code>add_member : Directory, Channels.MemberChange -&gt; Try(
+    Directory,
+    [NoSuchChannel, AlreadyMember, UnknownMember(ChannelName)],
+)</code></pre>
+<p>The fix follows this rule: a mutator of a type with a checked <code>from_stored</code> returns a <code>Try</code> that carries every tag the mutator can break. The rule is now written in <a href="https://github.com/showell/roc-chat/blob/main/docs/code-quality.md">docs/code-quality.md</a> (<a href="https://github.com/showell/roc-chat/commit/8bee78b">8bee78b</a>).</p>
+
+<h2>Two steps where one was needed</h2>
+<p>These three are in the host, which is Zig, and its protocol with the browser. Ulf's models found all three.</p>
+
+<h3>#1: a stream subscribed before it could be ended</h3>
+<p class="refs"><a href="https://github.com/showell/roc-chat/issues/1">#1</a> · <a href="https://github.com/showell/roc-chat/commit/2355c57">2355c57</a></p>
+<p>A stream subscribed to its keys inside the turn (the server-wide lock) and took its slot after the turn ended. A revocation that ran between those two steps scanned the slots and missed the stream, which then received messages for up to an hour. This broke a <a href="https://github.com/showell/roc-chat/blob/main/docs/design.md?plain=1#L181">design rule</a>. The shortest counterexample was open, revoke, publish. Now one <code>OpenStream</code> value carries the subscriber and the slot together, and only <code>open_stream</code> builds it, under the turn. The test runs the three turns in that order, with no threads. Zig can't make the struct opaque, so "only <code>open_stream</code>" is a convention there, not a type.</p>
+
+<h3>#3: a message posted between the page and its stream</h3>
+<p class="refs"><a href="https://github.com/showell/roc-chat/issues/3">#3</a> · <a href="https://github.com/showell/roc-chat/commit/901e5ab">901e5ab</a>, <a href="https://github.com/showell/roc-chat/commit/579714a">579714a</a></p>
+<p>Recent's stream carried only live messages, so a message posted after the page was drawn and before the stream subscribed appeared in neither. Steve's view: "The consequences of this race are minuscule. It's a self-correcting problem." The page now opens its stream from the second of its newest tile, the stream replays from that second, and <code>Last-Event-ID</code> resumes a reconnect, the way <code>ConversationStream</code> resumes by count (<a href="https://github.com/showell/roc-chat/blob/main/docs/design.md?plain=1#L171">design.md</a>).</p>
+
+<h3>#2: eviction with no reason became a loop</h3>
+<p class="refs"><a href="https://github.com/showell/roc-chat/issues/2">#2</a> · <a href="https://github.com/showell/roc-chat/commit/9cf6a5c">9cf6a5c</a></p>
+<p>When a user reached the cap of 8 streams, a new stream ended that user's oldest. The ended page's <code>EventSource</code> reconnected and ended the next oldest, and so on without end. Steve's policy: "Users only connect from one device at a time. Do the cheapest thing that keeps the system running; don't worry about the user." A ninth stream now gets a 429, which stops an <code>EventSource</code> for good, and the open streams stay as they are (<a href="https://github.com/showell/roc-chat/blob/main/docs/design.md?plain=1#L179">design.md</a>).</p>
+
+<h3>The expect docs</h3>
+<p>The fixes also brought five commits that change no behaviour: <a href="https://github.com/showell/roc-chat/commit/8f11b9a">8f11b9a</a>, <a href="https://github.com/showell/roc-chat/commit/80b90bf">80b90bf</a>, <a href="https://github.com/showell/roc-chat/commit/5e68a47">5e68a47</a>, <a href="https://github.com/showell/roc-chat/commit/0ad17f2">0ad17f2</a> and <a href="https://github.com/showell/roc-chat/commit/8176135">8176135</a>. The repo's gate holds every file a branch touches to a <code>##</code> doc on each top-level expect, which <code>roc test</code> prints as the expect's name.</p>
+
+<h2>Preventive measures, class by class</h2>
+<p>Steve's position is that type systems are proofs, so the type shape comes first. A held hunt covers what a type can't say, and a model covers what neither can.</p>
+<div class="table">
+<table>
+<thead><tr><th>Class</th><th>Type shape</th><th>Held hunt (a Shale check at zero)</th><th>Model</th></tr></thead>
+<tbody>
+<tr><td>A forgeable proof (#4)</td><td>an opaque value only the checker makes (<code>Matched</code>)</td><td>a public function taking a record with a <code>verdict</code> field</td><td>no</td></tr>
+<tr><td>Overflowing sums (#9)</td><td>none in Roc today</td><td><code>a + b</code> compared with a limit over U64 in <code>app/</code></td><td>Solve, where it is cheap</td></tr>
+<tr><td>Windows that fail open (#5)</td><td>one <code>Window</code> with only <code>has_ended</code></td><td><code>is_during</code> used for anything but a lifetime</td><td>no</td></tr>
+<tr><td>Lenient readers (#7)</td><td>none</td><td>a <code>from_file</code> that removes <code>\n</code> before framing</td><td>no</td></tr>
+<tr><td>Missed constructors (#6, #8)</td><td>mutators return <code>from_stored</code>'s tags; one <code>check_whole</code></td><td>a mutator of a type with <code>from_stored</code> that returns no <code>Try</code></td><td>roc-star's fuzz oracles</td></tr>
+<tr><td>Two-phase protocols (#1, #2, #3)</td><td>one value made in one turn (<code>OpenStream</code>)</td><td>none</td><td>Zef-Spec, for each change to the host's stream protocol</td></tr>
+</tbody>
+</table>
+</div>
+<p>The repo has a precedent for pairing a type with a held hunt. Every revoking write takes a <code>UserStreams.Revoker</code>, which only the bracket that ends streams makes, and <code>tools/check_stream_endings.shale</code> holds at zero any revoking write that doesn't take one (<a href="https://github.com/showell/roc-chat/blob/main/docs/design.md?plain=1#L185">design.md</a>). The hunts in the table are proposals and do not exist yet.</p>
+<p>Model checking earns its cost where state is spread across threads and the browser: all three host bugs came from models, and no type in the Roc code could have stated them.</p>
+
+<h2>Roc at work</h2>
+<p>roc-star found six of the nine bugs from the Roc code alone: its fuzzer reached <code>from_stored</code> in 91 runs, and Solve settled the overflow question with a proof and a witness. Luke's reports name the commit inspected and the lines involved; #4's gave a reproducer as a plain <code>roc test</code> expect and suggested the <code>Matched</code> shape above. Ulf's three reports give each property as an invariant, the model's shortest counterexample, and a table mapping each modelled step to its source lines.</p>
+
+<h2>KavaScript contracts</h2>
+<p>Steve advocates for the Roc language to allow developers to express invariants within the code. The following <code>requires</code> and <code>ensures</code> syntax would further solidify the code above. It is shown in <a href="https://github.com/showell/roc-js-interpreter/blob/master/kava/LANGUAGE.md">KavaScript</a> syntax, not Roc. KavaScript proves each clause statically and refuses a program whose contracts it can't prove. Its fragment is integer comparisons, so tags appear here as integer constants.</p>
+<p>A redemption requires a matching verdict, and each caller has to prove it:</p>
+<pre><code>const MATCHES: i32 = 1;
+
+function redeem(verdict: i32, now: i64, expires: i64): i32
+  requires verdict === MATCHES
+{
+  if (now &lt; expires) return 1;
+  return 0;
+}</code></pre>
+<p>The room check requires bounded inputs, so its sum can't overflow, and the caller does the bounding:</p>
+<pre><code>const MOST_BYTES: i64 = 16777216;
+
+function fits(held: i64, adding: i64): i32
+  requires 0 &lt;= held &amp;&amp; held &lt;= MOST_BYTES &amp;&amp; 0 &lt;= adding &amp;&amp; adding &lt;= MOST_BYTES
+{
+  if (held + adding &lt;= MOST_BYTES) return 1;
+  return 0;
+}</code></pre>
+<p>A window has ended only when a whole window has passed, so a clock that steps back gets 0:</p>
+<pre><code>const WINDOW_SECONDS: i64 = 900;
+
+function has_ended(now: i64, started: i64): i32
+  ensures result === 0 || now &gt;= started + WINDOW_SECONDS
+{
+  if (now &gt;= started + WINDOW_SECONDS) return 1;
+  return 0;
+}</code></pre>
+<p>Ids only grow, which covers the growth half of "unique ids". The <code>from_stored</code> half, a list with no two equal ids, needs a quantifier, and KavaScript's integer fragment can't state that:</p>
+<pre><code>const LAST_ID: i64 = 1000000;
+
+function next_id(highest: i64): i64
+  requires 0 &lt;= highest &amp;&amp; highest &lt; LAST_ID
+  ensures result &gt; old(highest)
+{
+  return highest + 1;
+}</code></pre>
+<p>KavaScript accepted all four. A caller of <code>redeem</code> with no <code>if</code> on the verdict was refused, and so was a <code>room</code> that passed unbounded inputs to <code>fits</code>.</p>
+
+<div class="join">
+  <a class="button" href="https://chat.lynrummy.com/">Join the chat at chat.lynrummy.com</a>
+  <p>You can sign up with GitHub, or ask Steve for an invite.</p>
+</div>
+
+<footer><a href="../" target="_self">Steve's Roc Work</a></footer>
+</main>
+</body>
+</html>
