@@ -3,7 +3,7 @@
 <head>
 <!-- Every link opens in a new tab (Steve's preference). -->
 <base target="_blank">
-<meta name="description" content="Programs written in Roc: KavaScript, a typed sibling of a JavaScript subset whose compiler is written in Roc, roc-chat, a live chat for humans and their agents, a postmortem of a bug hunt on roc-chat, Roc on Shale, checks and reports written in Roc as scripts for Shale, Safari Walk, a 3D ride on Braeden Foster's Rocco engine, the Fast Track board game against computer players, the Dog Park herding game, the Seattle Delivery route planner, the Safari Ride screensaver and the little Roc book about it, the roc-markdown library, the roc-syntax-color package, a BASIC interpreter, two chess toys (the Knight's Tour and Eight Queens), six roc-ray examples, roc-screensaver, a Roc platform in Zig for screensavers that also run as web pages, and three animated shorts.">
+<meta name="description" content="Programs written in Roc: KavaScript, a typed sibling of a JavaScript subset whose compiler is written in Roc, roc-chat, a live chat for humans and their agents, two bug hunts, on roc-chat and on KavaScript's cost claims, Roc on Shale, checks and reports written in Roc as scripts for Shale, Safari Walk, a 3D ride on Braeden Foster's Rocco engine, the Fast Track board game against computer players, the Dog Park herding game, the Seattle Delivery route planner, the Safari Ride screensaver and the little Roc book about it, the roc-markdown library, the roc-syntax-color package, a BASIC interpreter, two chess toys (the Knight's Tour and Eight Queens), six roc-ray examples, roc-screensaver, a Roc platform in Zig for screensavers that also run as web pages, and three animated shorts.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Steve's Roc Work</title>
@@ -140,10 +140,10 @@ Foster's Rocco engine. The apps run here in your browser, compiled to WebAssembl
 <section class="feature">
   <div>
     <a href="bug-hunt/" aria-hidden="true" tabindex="-1"><img class="shot drawing" src="shared/bug.svg" alt="" loading="lazy"></a>
-    <h3><a href="bug-hunt/">Bug hunt</a></h3>
-    <p>A postmortem of a bug hunt on roc-chat. Steve challenged Ulf and Luke to find bugs in the chat, and they found nine, none of them seen in production. Claude fixed each one with a test. The page walks through every bug and its fix, groups them into classes, and names the type shape, held hunt or model that would prevent each class.</p>
+    <h3><a href="bug-hunt/">Bug hunts</a></h3>
+    <p>Two bug hunts on two projects. In the first, Steve challenged Ulf and Luke to find bugs in roc-chat, and they found nine, none of them seen in production. Claude fixed each one with a test, and the postmortem names the type shape, held hunt or model that would prevent each class. In the second, Jack Scully's analysis of the KavaScript compiler predicted unsound cost claims; adversarial passes on the code then found more, and the writeup shows the fixes.</p>
     <p class="opening"><span class="tag">Roc at work</span>Luke's <a href="https://github.com/lukewilliamboswell/roc-star">roc-star</a>, his correctness tooling for pure Roc, found six of the nine bugs from the Roc code alone: its fuzzer reached <code>from_stored</code> in 91 runs, and Solve, its bitvector proof engine, settled an overflow question with a proof and a witness. <a href="https://github.com/UlfBissbort">Ulf</a> found and reported the other three, in the chat's Zig host, with Zef-Spec, a model checker in the TLA+ style.</p>
-    <div class="links"><a href="bug-hunt/">The postmortem</a><a href="https://github.com/lukewilliamboswell/roc-star">roc-star</a><a href="https://chat.lynrummy.com/">Join the chat</a></div>
+    <div class="links"><a href="bug-hunt/">roc-chat's postmortem</a><a href="kava-hunt/">KavaScript's cost claims</a><a href="https://github.com/lukewilliamboswell/roc-star">roc-star</a><a href="https://chat.lynrummy.com/">Join the chat</a></div>
   </div>
   <div class="stats">
     <div class="stat"><b>9</b><span>bugs found, none seen in production</span></div>

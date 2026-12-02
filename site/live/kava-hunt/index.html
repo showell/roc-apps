@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A bug hunt on KavaScript's cost claims: Jack Scully's analysis predicted unsound claims across independent sizes, and adversarial passes found more. The holes, the key commits, and what we would do differently.">
+<title>Hardening KavaScript's Cost Claims</title>
+<script src="../shared/home.js"></script>
+<!-- Written by hand from the writeup's text; its code is shown plain. -->
+<style>
+  :root { color-scheme: light dark; --bg: #f7f5f0; --fg: #1d1d1b; --muted: #6b6860; --edge: #d9d4c8; --pane: #ffffff; --link: #1f5fa8; --accent: #5b3ea8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1b1a; --fg: #e8e6e0; --muted: #9a968c; --edge: #3a3934; --pane: #242422; --link: #8ab4f0; --accent: #a68cf0; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 36px 16px 48px; }
+  @media (max-width: 640px) { main { padding: 24px 12px 36px; } }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .lede { color: var(--muted); margin: 0 0 8px; max-width: 66ch; }
+  h2 { font-size: 21px; margin: 44px 0 8px; padding-top: 14px; border-top: 2px solid var(--accent); }
+  p, ul { max-width: 66ch; }
+  a { color: var(--link); }
+  code { font: 13px ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+  pre code { overflow-wrap: normal; }
+  /* A line wider than its block scrolls sideways inside it, so the code
+     keeps its indentation. */
+  pre { margin: 4px 0 14px; padding: 10px 12px; border-radius: 5px; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-x: auto;
+        background: #2b2733; color: #e8e6e0; }
+  pre code { font: inherit; }
+  /* The table scrolls sideways inside its own box on a phone. */
+  .table { overflow-x: auto; margin: 8px 0 14px; }
+  table { border-collapse: collapse; font-size: 13.5px; }
+  th, td { border: 1px solid var(--edge); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--pane); }
+  footer { margin-top: 36px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Hardening KavaScript's cost claims</h1>
+<p class="lede"><em>2026-12-02. A second bug hunt, this time on a compiler. The commits are in <a href="https://github.com/showell/roc-js-interpreter">roc-js-interpreter</a>. The first hunt, on roc-chat, is <a href="../bug-hunt/">here</a>.</em></p>
+
+<h2>The premise</h2>
+<p>Jack Scully read the KavaScript compiler's source with an assistant and posted an analysis in the Zulip thread <a href="https://roc.zulipchat.com/#narrow/channel/316715-contributing/topic/Using.20model.20checkers.20on.20the.20Roc.20compiler/with/644986167">Using model checkers on the Roc compiler</a>. It lists where formal modeling would pay. We keep it in the repo as <a href="https://github.com/showell/roc-js-interpreter/blob/master/VERIFICATION.md">VERIFICATION.md</a>. Thanks to Jack for the writeup. It was specific enough to test the same day.</p>
+<p>Its sharpest line is "verify the facts that authorize optimizations, rather than the optimizations themselves". Its section 5 predicted that KavaScript's cost claims would be unsound when a function walks two independently sized inputs. That was true:</p>
+<pre><code>function work(xs, ys) cost quadratic(xs.length) {
+  for (const x of xs) for (const y of ys) { /* ... */ }
+}</code></pre>
+<p>Kava accepted this, and so did the cost runner, because its size generators built every array at the same n.</p>
+<p>Its section 3, about forgetting facts after a call that mutates, was already handled for scalars. The real hole was next door: a fact about <code>xs.length</code> survived a <code>pop</code> made through an alias.</p>
+
+<h2>What we did</h2>
+<p>We fixed the two predicted holes first (<a href="https://github.com/showell/roc-js-interpreter/commit/1ec4e49">1ec4e49</a>, <a href="https://github.com/showell/roc-js-interpreter/commit/d90b717">d90b717</a>). Then we turned the method on our own code. Before each merge, an agent that hadn't written the rule got one job: write programs that kava accepts but whose cost exceeds their claim. Every lie it found became a refused test, beside an honest near miss that must stay accepted. The 180 programs in the corpus never changed verdict.</p>
+<div class="table"><table>
+<tr><th>Pass</th><th>Accepted lies found</th></tr>
+<tr><td>1</td><td>25</td></tr>
+<tr><td>2</td><td>13</td></tr>
+<tr><td>3</td><td>9</td></tr>
+<tr><td>4</td><td>15</td></tr>
+<tr><td>5 to 8</td><td>10, 10, 6, 5</td></tr>
+</table></div>
+
+<h2>Key commits</h2>
+<ul>
+<li><a href="https://github.com/showell/roc-js-interpreter/commit/c5efcef">c5efcef</a>: the cost check stops scanning tokens and traces sizes on scope-resolved bindings, reusing the interpreter's resolver.</li>
+<li><a href="https://github.com/showell/roc-js-interpreter/commit/1061715">1061715</a>: growth, receivers and self-reference become allow-lists. Inside a judged loop, the walked array may only be read.</li>
+<li><a href="https://github.com/showell/roc-js-interpreter/commit/3d9a85b">3d9a85b</a>: a call kava can't resolve is unpriced, and a walked array may not escape its function.</li>
+<li><a href="https://github.com/showell/roc-js-interpreter/commit/e2e4988">e2e4988</a>: every call resolves through its binding, never by its name's spelling.</li>
+<li><a href="https://github.com/showell/roc-js-interpreter/commit/d892d37">d892d37</a>: the analysis runs once per program, after the valgrind compile-time kernels caught it growing about 6x per doubling.</li>
+<li><a href="https://github.com/showell/roc-js-interpreter/commit/b1490b0">b1490b0</a>: a proven <code>requires</code> bound can authorize a size the claim doesn't name, which is Jack's point in code.</li>
+</ul>
+
+<h2>In hindsight</h2>
+<p>With hindsight, we would have started with an allow-list. The early rules listed shapes to refuse, and JavaScript always had another spelling for the same thing, such as <code>(ys)</code>, <code>ys?.push</code>, <code>++ys.length</code> or <code>o.a.push</code>. The counts stopped bouncing once the rules said "anything not shown safe is refused" and the analysis worked on bindings rather than text.</p>
+
+<h2>Still open</h2>
+<ul>
+<li>nested arrays as a size;</li>
+<li>a fresh array built to n² and then walked, which only the runtime measurement catches;</li>
+<li>untyped parameters trusted to be arrays when pricing a method;</li>
+<li>products of sizes, which are refused rather than given degree 2.</li>
+</ul>
+<p>Each of these is either refused, measured, or written down in <a href="https://github.com/showell/roc-js-interpreter/blob/master/kava/LANGUAGE.md">LANGUAGE.md</a>.</p>
+<p>If people are interested, we can write a more detailed follow-up on the lie classes and the allow-list design.</p>
+
+<footer><a href="../" target="_self">Steve's Roc Work</a></footer>
+</main>
+</body>
+</html>
