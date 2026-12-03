@@ -67,7 +67,7 @@
 <h1>find_functions_and_parameters_that_dont_earn_their_keep</h1>
 <h2 class="code">Roc</h2>
 <p class="file">It also imports <code>Bytes</code>, <code>Finding</code>, <code>Forest</code>, <code>Headers</code>, <code>RocTypes</code>, <code>Text</code>, <code>Tree</code> from <a href="../shared-library/">the shared Roc library</a>.</p>
-<p class="file"><a href="https://github.com/showell/shale/blob/797d9f6941fe913bec1b723f7b3389debbe17651/cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/find_functions_and_parameters_that_dont_earn_their_keep.roc"><code>cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/find_functions_and_parameters_that_dont_earn_their_keep.roc</code></a>, 283 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/f62f344eb272010a224984bf7937f070b332cf67/cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/find_functions_and_parameters_that_dont_earn_their_keep.roc"><code>cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/find_functions_and_parameters_that_dont_earn_their_keep.roc</code></a>, 287 lines</p>
 <pre><code><span class="syn-comment">## find_functions_and_parameters_that_dont_earn_their_keep, in Roc on Shale&#39;s platform (roc_platform/README.md):</span>
 <span class="syn-comment">## whether each function&#39;s boundary earns its keep, and whether each of its</span>
 <span class="syn-comment">## parameters is really a parameter. Its launcher,</span>
@@ -126,7 +126,7 @@
 	read = read_files!(checked_files.concat(client_files))
 	forest = <span class="syn-type">Forest</span>.join(read.parsed)
 	ancestry = <span class="syn-type">Functions</span>.ancestry(forest)
-	limits = { ways: asked.ways, nodes: asked.nodes }
+	limits = { statements: asked.statements, ways: asked.ways, nodes: asked.nodes }
 	defined = <span class="syn-type">Functions</span>.read(forest, ancestry, { checked, lines_of: read.lines_of, limits })
 	tallies = <span class="syn-type">References</span>.tally(forest, ancestry, defined, test_paths)
 	clients_read = <span class="syn-keyword">if</span> client_files.is_empty() {
@@ -180,6 +180,7 @@
 <span class="syn-name">read_asked!</span> : {} =&gt; {
 	<span class="syn-name">self_test</span> : <span class="syn-type">Bool</span>,
 	<span class="syn-name">glob</span> : <span class="syn-type">Str</span>,
+	<span class="syn-name">statements</span> : <span class="syn-type">I64</span>,
 	<span class="syn-name">ways</span> : <span class="syn-type">I64</span>,
 	<span class="syn-name">nodes</span> : <span class="syn-type">I64</span>,
 	<span class="syn-name">use_types</span> : <span class="syn-type">Bool</span>,
@@ -192,8 +193,9 @@
 	self_test = <span class="syn-type">Shale</span>.arg!(<span class="syn-string">&quot;self_test&quot;</span>, <span class="syn-string">&quot;&quot;</span>) == <span class="syn-string">&quot;1&quot;</span>
 	plants = <span class="syn-type">SelfTest</span>.plants
 	glob_asked = <span class="syn-type">Shale</span>.arg!(<span class="syn-string">&quot;glob&quot;</span>, <span class="syn-string">&quot;**/*.roc&quot;</span>)
+	statements = integer_of!(<span class="syn-string">&quot;statements&quot;</span>, <span class="syn-type">Shale</span>.arg!(<span class="syn-string">&quot;statements&quot;</span>, <span class="syn-string">&quot;4&quot;</span>))
 	ways = integer_of!(<span class="syn-string">&quot;ways&quot;</span>, <span class="syn-type">Shale</span>.arg!(<span class="syn-string">&quot;ways&quot;</span>, <span class="syn-string">&quot;2&quot;</span>))
-	nodes = integer_of!(<span class="syn-string">&quot;nodes&quot;</span>, <span class="syn-type">Shale</span>.arg!(<span class="syn-string">&quot;nodes&quot;</span>, <span class="syn-string">&quot;24&quot;</span>))
+	nodes = integer_of!(<span class="syn-string">&quot;nodes&quot;</span>, <span class="syn-type">Shale</span>.arg!(<span class="syn-string">&quot;nodes&quot;</span>, <span class="syn-string">&quot;96&quot;</span>))
 	types_asked = <span class="syn-type">Shale</span>.arg!(<span class="syn-string">&quot;types&quot;</span>, <span class="syn-string">&quot;0&quot;</span>)
 	<span class="syn-keyword">if</span> types_asked != <span class="syn-string">&quot;0&quot;</span> <span class="syn-keyword">and</span> types_asked != <span class="syn-string">&quot;1&quot;</span> {
 		<span class="syn-type">Shale</span>.fail!(<span class="syn-string">&quot;find_functions_and_parameters_that_dont_earn_their_keep: types must be 0 (the default) or 1, not </span>${types_asked}<span class="syn-string">&quot;</span>)
@@ -209,6 +211,7 @@
 		{
 			self_test,
 			glob: <span class="syn-string">&quot;</span>${plants}<span class="syn-string">**/*.roc&quot;</span>,
+			statements,
 			ways,
 			nodes,
 			use_types: <span class="syn-type">Bool.True</span>,
@@ -221,6 +224,7 @@
 		{
 			self_test,
 			glob: glob_asked,
+			statements,
 			ways,
 			nodes,
 			use_types: types_asked == <span class="syn-string">&quot;1&quot;</span>,
@@ -352,7 +356,7 @@
 	}
 }
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/797d9f6941fe913bec1b723f7b3389debbe17651/cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Checks.roc"><code>cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Checks.roc</code></a>, 264 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/f62f344eb272010a224984bf7937f070b332cf67/cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Checks.roc"><code>cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Checks.roc</code></a>, 264 lines</p>
 <pre><code><span class="syn-comment">## The checks of find_functions_and_parameters_that_dont_earn_their_keep, each function judged in the order of its</span>
 <span class="syn-comment">## key, then each `if`: `dead` or `unused_api`, `single`, `fixed` or</span>
 <span class="syn-comment">## `entry`, `constant`, `bool_param` and `same_branches`. The launcher&#39;s</span>
@@ -433,7 +437,7 @@
 		)
 	}
 	<span class="syn-keyword">if</span> is_judged <span class="syn-keyword">and</span> reads_better_inline(judged) {
-		said = <span class="syn-string">&quot;`</span>${name}<span class="syn-string">` (</span>${function.size}<span class="syn-string">) has one caller</span>${read}<span class="syn-string">, </span>${counted.first_prod_caller}<span class="syn-string">, and no expect, test or doc&quot;</span>
+		said = <span class="syn-string">&quot;`</span>${name}<span class="syn-string">` (</span>${function.size}<span class="syn-string">) has one caller</span>${read}<span class="syn-string">, </span>${counted.first_prod_caller}<span class="syn-string">, and no expect or test&quot;</span>
 		$findings = $findings.append(at(<span class="syn-string">&quot;single&quot;</span>, <span class="syn-string">&quot;</span>${said}<span class="syn-string">: read it inline there, or say why it stands alone&quot;</span>))
 	}
 	<span class="syn-keyword">if</span> is_judged <span class="syn-keyword">and</span> counted.prod_calls.len() &gt;= <span class="syn-number">2</span> <span class="syn-keyword">and</span> counted.value_refs == <span class="syn-number">0</span> {
@@ -564,15 +568,15 @@
 	}
 
 <span class="syn-comment">## A function that would read better inline at its one production call: a</span>
-<span class="syn-comment">## small wrapper with no other reference, no doc, no recursion and not a</span>
-<span class="syn-comment">## question.</span>
+<span class="syn-comment">## small wrapper with no other reference, no recursion, not a question, and</span>
+<span class="syn-comment">## no doc that calls it a rule&#39;s one home. Another doc keeps nothing.</span>
 <span class="syn-name">reads_better_inline</span> : <span class="syn-type">Judged</span> -&gt; <span class="syn-type">Bool</span>
 <span class="syn-name">reads_better_inline</span> = |judged| {
 	counted = judged.counted
 	function = judged.function
 	is_question = function.name.starts_with(<span class="syn-string">&quot;is_&quot;</span>) <span class="syn-keyword">or</span> function.name.starts_with(<span class="syn-string">&quot;has_&quot;</span>)
 	is_alone = counted.prod_refs == <span class="syn-number">1</span> <span class="syn-keyword">and</span> counted.value_refs == <span class="syn-number">0</span> <span class="syn-keyword">and</span> counted.expect_refs == <span class="syn-number">0</span> <span class="syn-keyword">and</span> counted.test_refs == <span class="syn-number">0</span>
-	is_alone <span class="syn-keyword">and</span> function.doc_lines == <span class="syn-number">0</span> <span class="syn-keyword">and</span> function.is_wrapper <span class="syn-keyword">and</span> !(counted.is_recursive) <span class="syn-keyword">and</span> !(counted.is_entry) <span class="syn-keyword">and</span> !(is_question)
+	is_alone <span class="syn-keyword">and</span> !(function.is_one_home) <span class="syn-keyword">and</span> function.is_wrapper <span class="syn-keyword">and</span> !(counted.is_recursive) <span class="syn-keyword">and</span> !(counted.is_entry) <span class="syn-keyword">and</span> !(is_question)
 }
 
 <span class="syn-comment">## Whether a function is part of a library&#39;s API: a name its own `module`</span>
@@ -618,7 +622,7 @@
 	}
 }
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/797d9f6941fe913bec1b723f7b3389debbe17651/cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Functions.roc"><code>cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Functions.roc</code></a>, 325 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/f62f344eb272010a224984bf7937f070b332cf67/cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Functions.roc"><code>cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Functions.roc</code></a>, 344 lines</p>
 <pre><code><span class="syn-comment">## The first pass of find_functions_and_parameters_that_dont_earn_their_keep: what each node&#39;s ancestors say, and</span>
 <span class="syn-comment">## each function defined at a file&#39;s top level or as a module type&#39;s member,</span>
 <span class="syn-comment">## with what the checks read of its body, its `##` doc and its parameters.</span>
@@ -642,8 +646,9 @@
 	<span class="syn-comment">## A function: its key is `owner|name`, the owner its module type&#39;s name</span>
 	<span class="syn-comment">## or `@path` for a file&#39;s own; `line` and `end_line` its definition&#39;s;</span>
 	<span class="syn-comment">## whether its body is small enough for `single` to call it a wrapper, and</span>
-	<span class="syn-comment">## its size in words; the `##` lines above it; whether it takes `{}`</span>
-	<span class="syn-comment">## alone; and its parameter patterns&#39; places.</span>
+	<span class="syn-comment">## its size in words; how many `##` lines stand above it, and whether</span>
+	<span class="syn-comment">## they call it a rule&#39;s one home; whether it takes `{}` alone; and its</span>
+	<span class="syn-comment">## parameter patterns&#39; places.</span>
 	<span class="syn-type">Function</span> : {
 		key : <span class="syn-type">Str</span>,
 		path : <span class="syn-type">Str</span>,
@@ -654,6 +659,7 @@
 		is_wrapper : <span class="syn-type">Bool</span>,
 		size : <span class="syn-type">Str</span>,
 		doc_lines : <span class="syn-type">U64</span>,
+		is_one_home : <span class="syn-type">Bool</span>,
 		takes_empty_record_alone : <span class="syn-type">Bool</span>,
 		params : <span class="syn-type">List</span>(<span class="syn-type">U64</span>),
 	}
@@ -667,8 +673,9 @@
 		member_keys : <span class="syn-type">Dict</span>(<span class="syn-type">Str</span>, <span class="syn-type">List</span>(<span class="syn-type">Str</span>)),
 	}
 
-	<span class="syn-comment">## The most ways and nodes in a body `single` still calls a wrapper.</span>
-	<span class="syn-type">Limits</span> : { ways : <span class="syn-type">I64</span>, nodes : <span class="syn-type">I64</span> }
+	<span class="syn-comment">## The most statements, ways and nodes in a body `single` still calls a</span>
+	<span class="syn-comment">## wrapper.</span>
+	<span class="syn-type">Limits</span> : { statements : <span class="syn-type">I64</span>, ways : <span class="syn-type">I64</span>, nodes : <span class="syn-type">I64</span> }
 
 	<span class="syn-comment">## Each node&#39;s ancestry, worked out from its parent&#39;s, which comes</span>
 	<span class="syn-comment">## before it in the forest.</span>
@@ -733,6 +740,7 @@
 				name = <span class="syn-type">Forest</span>.raw(forest, name_at)
 				key = <span class="syn-string">&quot;</span>${owner}<span class="syn-string">|</span>${name}<span class="syn-string">&quot;</span>
 				body = body_measure(forest, lambda, given.limits)
+				doc = doc_comment(given.lines_of.get(path) ?? [], name, node.line)
 				function = {
 					key,
 					path,
@@ -742,7 +750,8 @@
 					end_line: node.end_line,
 					is_wrapper: body.is_wrapper,
 					size: body.size,
-					doc_lines: doc_comment_lines(given.lines_of.get(path) ?? [], name, node.line),
+					doc_lines: doc.len(),
+					is_one_home: says_one_home(doc),
 					takes_empty_record_alone: takes_empty_record_alone(forest, $at, name),
 					params: lambda_params(forest, lambda),
 				}
@@ -807,10 +816,11 @@
 	}
 }
 
-<span class="syn-comment">## How many `##` lines stand just above the function defined at `line`, or</span>
-<span class="syn-comment">## above its annotation (`name : ...`, on one line or several) if it has one.</span>
-<span class="syn-name">doc_comment_lines</span> : <span class="syn-type">List</span>(<span class="syn-type">Str</span>), <span class="syn-type">Str</span>, <span class="syn-type">U64</span> -&gt; <span class="syn-type">U64</span>
-<span class="syn-name">doc_comment_lines</span> = |source_lines, name, line| {
+<span class="syn-comment">## The `##` lines just above the function defined at `line`, or above its</span>
+<span class="syn-comment">## annotation (`name : ...`, on one line or several) if it has one, trimmed,</span>
+<span class="syn-comment">## the nearest last.</span>
+<span class="syn-name">doc_comment</span> : <span class="syn-type">List</span>(<span class="syn-type">Str</span>), <span class="syn-type">Str</span>, <span class="syn-type">U64</span> -&gt; <span class="syn-type">List</span>(<span class="syn-type">Str</span>)
+<span class="syn-name">doc_comment</span> = |source_lines, name, line| {
 	trimmed_at = |number| <span class="syn-type">Text</span>.trim(source_lines.get(number - <span class="syn-number">1</span>) ?? <span class="syn-string">&quot;&quot;</span>)
 	$top : <span class="syn-type">U64</span>
 	<span class="syn-keyword">var</span> $top = line - <span class="syn-number">1</span>
@@ -822,25 +832,35 @@
 		}
 		$up = $up - <span class="syn-number">1</span>
 	}
-	$count : <span class="syn-type">U64</span>
-	<span class="syn-keyword">var</span> $count = <span class="syn-number">0</span>
+	<span class="syn-keyword">var</span> $doc = []
 	<span class="syn-keyword">while</span> $top &gt;= <span class="syn-number">1</span> <span class="syn-keyword">and</span> trimmed_at($top).starts_with(<span class="syn-string">&quot;##&quot;</span>) {
-		$count = $count + <span class="syn-number">1</span>
+		$doc = $doc.prepend(trimmed_at($top))
 		$top = $top - <span class="syn-number">1</span>
 	}
-	$count
+	$doc
+}
+
+<span class="syn-comment">## Whether a doc&#39;s lines call a function a rule&#39;s one home, the phrase</span>
+<span class="syn-comment">## wrapped across two lines included.</span>
+<span class="syn-name">says_one_home</span> : <span class="syn-type">List</span>(<span class="syn-type">Str</span>) -&gt; <span class="syn-type">Bool</span>
+<span class="syn-name">says_one_home</span> = |doc| {
+	joined = <span class="syn-type">Str</span>.join_with(doc, <span class="syn-string">&quot; &quot;</span>).with_ascii_lowercased()
+	joined.contains(<span class="syn-string">&quot;one home&quot;</span>) <span class="syn-keyword">or</span> joined.contains(<span class="syn-string">&quot;one ## home&quot;</span>)
 }
 
 <span class="syn-comment">## Whether the body of the lambda at `lambda` is small enough for `single` to</span>
 <span class="syn-comment">## call it a wrapper, and its size in words for the finding. A wrapper&#39;s body</span>
-<span class="syn-comment">## is one statement: a block of one, or an expression. Its size counts</span>
-<span class="syn-comment">## syntax-tree nodes, so the layout of its lines changes nothing. It has one</span>
-<span class="syn-comment">## way through, and one more for each `if` and each `match` arm past the</span>
-<span class="syn-comment">## first, so only a two-way choice reads as a wrapper.</span>
+<span class="syn-comment">## is an expression or a block of at most `limits.statements` statements (4</span>
+<span class="syn-comment">## unset: &quot;a helper used once and under 3–4 lines&quot;, Luke Boswell&#39;s</span>
+<span class="syn-comment">## roc-style.md). Its size counts syntax-tree nodes, so the layout of its</span>
+<span class="syn-comment">## lines changes nothing. It has one way through, and one more for each `if`</span>
+<span class="syn-comment">## and each `match` arm past the first, so only a two-way choice reads as a</span>
+<span class="syn-comment">## wrapper.</span>
 <span class="syn-name">body_measure</span> : <span class="syn-type">Forest</span>, <span class="syn-type">U64</span>, <span class="syn-type">Functions.Limits</span> -&gt; { is_wrapper : <span class="syn-type">Bool</span>, size : <span class="syn-type">Str</span> }
 <span class="syn-name">body_measure</span> = |forest, lambda, limits| {
 	outer = <span class="syn-type">Forest</span>.kids(forest, lambda).last() ?? <span class="syn-keyword">crash</span> <span class="syn-string">&quot;find_functions_and_parameters_that_dont_earn_their_keep: a lambda with no body&quot;</span>
 	<span class="syn-keyword">var</span> $body = outer
+	<span class="syn-keyword">var</span> $shape = <span class="syn-string">&quot;one expression&quot;</span>
 	<span class="syn-keyword">if</span> <span class="syn-type">Forest</span>.kind(forest, outer) == <span class="syn-string">&quot;e-block&quot;</span> {
 		<span class="syn-keyword">var</span> $statements = []
 		<span class="syn-keyword">for</span> kid <span class="syn-keyword">in</span> <span class="syn-type">Forest</span>.kids(forest, outer) {
@@ -848,12 +868,15 @@
 				$statements = <span class="syn-type">Forest</span>.kids(forest, kid)
 			}
 		}
-		<span class="syn-keyword">if</span> $statements.len() != <span class="syn-number">1</span> {
+		<span class="syn-keyword">if</span> $statements.is_empty() <span class="syn-keyword">or</span> $statements.len().to_i64_wrap() &gt; limits.statements {
 			<span class="syn-keyword">return</span> { is_wrapper: <span class="syn-type">Bool.False</span>, size: <span class="syn-string">&quot;</span>${$statements.len().to_str()}<span class="syn-string"> statements&quot;</span> }
 		}
 		$body = $statements.first() ?? outer
+		<span class="syn-keyword">if</span> $statements.len() &gt; <span class="syn-number">1</span> {
+			$shape = <span class="syn-string">&quot;</span>${$statements.len().to_str()}<span class="syn-string"> statements&quot;</span>
+		}
 	}
-	last = <span class="syn-type">Forest</span>.last_descendant(forest, $body)
+	last = <span class="syn-type">Forest</span>.last_descendant(forest, outer)
 	$ways : <span class="syn-type">I64</span>
 	<span class="syn-keyword">var</span> $ways = <span class="syn-number">1</span>
 	$place : <span class="syn-type">U64</span>
@@ -871,9 +894,9 @@
 	count = (last - $body + <span class="syn-number">1</span>).to_i64_wrap()
 	is_small = count &lt;= limits.nodes
 	<span class="syn-keyword">if</span> $ways &gt; <span class="syn-number">1</span> {
-		{ is_wrapper: is_small <span class="syn-keyword">and</span> $ways &lt;= limits.ways, size: <span class="syn-string">&quot;a decision of </span>${$ways.to_str()}<span class="syn-string"> ways, </span>${count.to_str()}<span class="syn-string"> nodes&quot;</span> }
+		{ is_wrapper: is_small <span class="syn-keyword">and</span> $ways &lt;= limits.ways, size: <span class="syn-string">&quot;</span>${$shape}<span class="syn-string">, a decision of </span>${$ways.to_str()}<span class="syn-string"> ways, </span>${count.to_str()}<span class="syn-string"> nodes&quot;</span> }
 	} <span class="syn-keyword">else</span> {
-		{ is_wrapper: is_small, size: <span class="syn-string">&quot;one expression of </span>${count.to_str()}<span class="syn-string"> nodes&quot;</span> }
+		{ is_wrapper: is_small, size: <span class="syn-string">&quot;</span>${$shape}<span class="syn-string"> of </span>${count.to_str()}<span class="syn-string"> nodes&quot;</span> }
 	}
 }
 
@@ -945,7 +968,7 @@
 		<span class="syn-type">Err</span>(_) =&gt; []
 	}
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/797d9f6941fe913bec1b723f7b3389debbe17651/cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/References.roc"><code>cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/References.roc</code></a>, 358 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/f62f344eb272010a224984bf7937f070b332cf67/cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/References.roc"><code>cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/References.roc</code></a>, 358 lines</p>
 <pre><code><span class="syn-comment">## The second pass of find_functions_and_parameters_that_dont_earn_their_keep: every reference to a function the</span>
 <span class="syn-comment">## checked files declare, with the call it heads, tallied by function. A</span>
 <span class="syn-comment">## reference is a function&#39;s bare name in the file that defines it,</span>
@@ -1305,7 +1328,7 @@
 	$calls
 }
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/797d9f6941fe913bec1b723f7b3389debbe17651/cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/SelfTest.roc"><code>cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/SelfTest.roc</code></a>, 107 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/f62f344eb272010a224984bf7937f070b332cf67/cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/SelfTest.roc"><code>cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/SelfTest.roc</code></a>, 107 lines</p>
 <pre><code><span class="syn-comment">## The recipe&#39;s self-test, run after the checks over the plants in</span>
 <span class="syn-comment">## cookbook/roc/plants/find_functions_and_parameters_that_dont_earn_their_keep/: each plant is named for the check it</span>
 <span class="syn-comment">## holds (`fixed_string.roc` holds `fixed`), and each check must fire on its</span>
@@ -1414,7 +1437,7 @@
 	<span class="syn-type">Str</span>.from_utf8_lossy($out)
 }
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/797d9f6941fe913bec1b723f7b3389debbe17651/cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Types.roc"><code>cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Types.roc</code></a>, 105 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/f62f344eb272010a224984bf7937f070b332cf67/cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Types.roc"><code>cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Types.roc</code></a>, 105 lines</p>
 <pre><code><span class="syn-comment">## The effects of a recipe&#39;s `types=1`: the tree&#39;s Roc found, and roc-types</span>
 <span class="syn-comment">## (Roc&#39;s own checker, https://github.com/showell/roc-types) run on each app</span>
 <span class="syn-comment">## of `root=`, its pin held to the tree&#39;s Roc. Reading and joining its output</span>
@@ -1521,7 +1544,7 @@
 		}
 	}
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/797d9f6941fe913bec1b723f7b3389debbe17651/cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Source.roc"><code>cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Source.roc</code></a>, 150 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/f62f344eb272010a224984bf7937f070b332cf67/cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Source.roc"><code>cookbook/roc/find_functions_and_parameters_that_dont_earn_their_keep/Source.roc</code></a>, 150 lines</p>
 <pre><code><span class="syn-comment">## The source text the checks compare: a node&#39;s text squeezed onto one line,</span>
 <span class="syn-comment">## a call&#39;s argument texts slot by slot and the texts its calls agree on, a</span>
 <span class="syn-comment">## branch&#39;s text without its braces, and whether a text is a literal.</span>

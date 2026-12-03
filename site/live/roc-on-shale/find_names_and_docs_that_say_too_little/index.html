@@ -67,11 +67,12 @@
 <h1>find_names_and_docs_that_say_too_little</h1>
 <h2 class="code">Roc</h2>
 <p class="file">It also imports <code>Declarations</code>, <code>Finding</code>, <code>Headers</code>, <code>Text</code>, <code>Tree</code> from <a href="../shared-library/">the shared Roc library</a>.</p>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_names_and_docs_that_say_too_little/find_names_and_docs_that_say_too_little.roc"><code>cookbook/roc/find_names_and_docs_that_say_too_little/find_names_and_docs_that_say_too_little.roc</code></a>, 191 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/99b388de69707f40ac981f3433bf861a0f42f020/cookbook/roc/find_names_and_docs_that_say_too_little/find_names_and_docs_that_say_too_little.roc"><code>cookbook/roc/find_names_and_docs_that_say_too_little/find_names_and_docs_that_say_too_little.roc</code></a>, 198 lines</p>
 <pre><code><span class="syn-comment">## find_names_and_docs_that_say_too_little, in Roc on Shale&#39;s platform (roc_platform/README.md):</span>
 <span class="syn-comment">## names and top comments that say less than they should. Its launcher,</span>
 <span class="syn-comment">## cookbook/roc/find_names_and_docs_that_say_too_little.shale, is how it is run, and its header</span>
-<span class="syn-comment">## says the rules, `pure_mutator`, `abbreviation` and `module_doc`.</span>
+<span class="syn-comment">## says the rules, `pure_mutator`, `abbreviation`, `module_doc` and</span>
+<span class="syn-comment">## `expect_doc`.</span>
 <span class="syn-comment">## check_goldens.shale, beside this, holds its output on the plants to its</span>
 <span class="syn-comment">## goldens, line for line.</span>
 <span class="syn-comment">##</span>
@@ -79,12 +80,13 @@
 <span class="syn-comment">##   shale cookbook:roc/find_names_and_docs_that_say_too_little.shale self_test=1</span>
 <span class="syn-comment">##</span>
 <span class="syn-comment">## The arguments: `glob` (`**/*.roc`), `abbreviations`, `words`, `accepted`,</span>
-<span class="syn-comment">## `terms`, `house` (`house=0` leaves out the house style, `abbreviation`) and</span>
-<span class="syn-comment">## `self_test` (`self_test=1` runs the plants, each through the launcher).</span>
+<span class="syn-comment">## `terms`, `since` (the files `expect_doc` reads), `house` (`house=0` leaves</span>
+<span class="syn-comment">## out the house style, `abbreviation`) and `self_test` (`self_test=1` runs</span>
+<span class="syn-comment">## the plants, each through the launcher).</span>
 <span class="syn-comment">##</span>
 <span class="syn-comment">## This root reads the word lists, runs each check on each file and prints</span>
 <span class="syn-comment">## the verdict. Its modules are beside it: one a check (PureMutator,</span>
-<span class="syn-comment">## Abbreviation, ModuleDoc) and SelfTest. What they read (Tree, Declarations,</span>
+<span class="syn-comment">## Abbreviation, ModuleDoc, ExpectDoc) and SelfTest. What they read (Tree, Declarations,</span>
 <span class="syn-comment">## Text) and Finding are the cookbook&#39;s Roc library, cookbook/roc/lib/.</span>
 <span class="syn-comment">## budget: steps=800000000 arena_bytes=2000000000 output_bytes=4000000 roc_cpu_ms=600000 programs=100</span>
 <span class="syn-keyword">app</span> [main!] { lib: <span class="syn-string">&quot;../lib/main.roc&quot;</span>, pf: <span class="syn-keyword">platform</span> <span class="syn-string">&quot;../../../roc_platform/platform/main.roc&quot;</span> }
@@ -94,6 +96,7 @@
 <span class="syn-keyword">import</span> lib.<span class="syn-type">Finding</span>
 <span class="syn-keyword">import</span> lib.<span class="syn-type">Text</span>
 <span class="syn-keyword">import</span> <span class="syn-type">Abbreviation</span>
+<span class="syn-keyword">import</span> <span class="syn-type">ExpectDoc</span>
 <span class="syn-keyword">import</span> <span class="syn-type">ModuleDoc</span>
 <span class="syn-keyword">import</span> <span class="syn-type">PureMutator</span>
 <span class="syn-keyword">import</span> <span class="syn-type">SelfTest</span>
@@ -168,7 +171,7 @@
 
 <span class="syn-comment">## The checks, in the order the summary counts them.</span>
 <span class="syn-name">checks</span> : <span class="syn-type">List</span>(<span class="syn-type">Str</span>)
-<span class="syn-name">checks</span> = [<span class="syn-string">&quot;pure_mutator&quot;</span>, <span class="syn-string">&quot;abbreviation&quot;</span>, <span class="syn-string">&quot;module_doc&quot;</span>]
+<span class="syn-name">checks</span> = [<span class="syn-string">&quot;pure_mutator&quot;</span>, <span class="syn-string">&quot;abbreviation&quot;</span>, <span class="syn-string">&quot;module_doc&quot;</span>, <span class="syn-string">&quot;expect_doc&quot;</span>]
 
 <span class="syn-comment">## The summary and the finding lines, sorted.</span>
 <span class="syn-name">verdict_of</span> : <span class="syn-type">List</span>(<span class="syn-type">Finding</span>), <span class="syn-type">U64</span> -&gt; { summary : <span class="syn-type">Str</span>, found : <span class="syn-type">List</span>(<span class="syn-type">Str</span>) }
@@ -197,6 +200,7 @@
 		word_set!(terms_file)
 	}
 	paths = <span class="syn-type">Shale</span>.glob!(<span class="syn-type">Shale</span>.arg!(<span class="syn-string">&quot;glob&quot;</span>, <span class="syn-string">&quot;**/*.roc&quot;</span>))
+	touched = <span class="syn-type">ExpectDoc</span>.touched!(<span class="syn-type">Shale</span>.arg!(<span class="syn-string">&quot;since&quot;</span>, <span class="syn-string">&quot;&quot;</span>))
 	<span class="syn-keyword">var</span> $report = []
 	<span class="syn-keyword">var</span> $refused = []
 	<span class="syn-keyword">for</span> f <span class="syn-keyword">in</span> <span class="syn-type">Shale</span>.roc_tree!(paths) {
@@ -230,6 +234,9 @@
 				$report = <span class="syn-type">List</span>.concat($report, <span class="syn-type">Abbreviation</span>.judge(f.path, f.nodes, declared, lists))
 			}
 			$report = <span class="syn-type">List</span>.concat($report, <span class="syn-type">ModuleDoc</span>.judge!(f.path, f.nodes, declared, src))
+			<span class="syn-keyword">if</span> <span class="syn-type">Set</span>.contains(touched, f.path) {
+				$report = <span class="syn-type">List</span>.concat($report, <span class="syn-type">ExpectDoc</span>.judge(f.path, f.nodes, src))
+			}
 		}
 	}
 	verdict = verdict_of($report, <span class="syn-type">List</span>.len(paths))
@@ -260,7 +267,7 @@
 	}
 }
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_names_and_docs_that_say_too_little/Abbreviation.roc"><code>cookbook/roc/find_names_and_docs_that_say_too_little/Abbreviation.roc</code></a>, 191 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/99b388de69707f40ac981f3433bf861a0f42f020/cookbook/roc/find_names_and_docs_that_say_too_little/Abbreviation.roc"><code>cookbook/roc/find_names_and_docs_that_say_too_little/Abbreviation.roc</code></a>, 191 lines</p>
 <pre><code><span class="syn-comment">## The `abbreviation` check: a name with a word short for another, read from</span>
 <span class="syn-comment">## every name a file gives or says (the launcher&#39;s header says the rule).</span>
 <span class="syn-keyword">import</span> lib.<span class="syn-type">Declarations</span>
@@ -453,7 +460,83 @@
 	)
 }
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_names_and_docs_that_say_too_little/ModuleDoc.roc"><code>cookbook/roc/find_names_and_docs_that_say_too_little/ModuleDoc.roc</code></a>, 134 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/99b388de69707f40ac981f3433bf861a0f42f020/cookbook/roc/find_names_and_docs_that_say_too_little/ExpectDoc.roc"><code>cookbook/roc/find_names_and_docs_that_say_too_little/ExpectDoc.roc</code></a>, 74 lines</p>
+<pre><code><span class="syn-comment">## The `expect_doc` check: a top-level `expect` with no `##` doc comment on</span>
+<span class="syn-comment">## the line directly before it, in a file the run was told is new or touched</span>
+<span class="syn-comment">## (the launcher&#39;s header says the rule and how `since=` names those files).</span>
+<span class="syn-comment">## `roc test` prints that doc with a failure, so it is the test&#39;s name.</span>
+<span class="syn-keyword">import</span> pf.<span class="syn-type">Shale</span>
+<span class="syn-keyword">import</span> lib.<span class="syn-type">Finding</span>
+<span class="syn-keyword">import</span> lib.<span class="syn-type">Text</span>
+<span class="syn-keyword">import</span> lib.<span class="syn-type">Tree</span>
+
+<span class="syn-type">ExpectDoc</span> := [].{
+
+	<span class="syn-comment">## The files new or touched since the branch left `since`, as the root&#39;s</span>
+	<span class="syn-comment">## paths: the tracked files changed from the merge base to the work tree,</span>
+	<span class="syn-comment">## and the untracked files git doesn&#39;t ignore. `since` of `&quot;&quot;` names</span>
+	<span class="syn-comment">## none, so the check reads no file.</span>
+	<span class="syn-name">touched!</span> : <span class="syn-type">Str</span> =&gt; <span class="syn-type">Set</span>(<span class="syn-type">Str</span>)
+	<span class="syn-name">touched!</span> = |since| {
+		<span class="syn-keyword">if</span> since == <span class="syn-string">&quot;&quot;</span> {
+			<span class="syn-keyword">return</span> <span class="syn-type">Set</span>.empty()
+		}
+		base = <span class="syn-type">Str</span>.trim(git!([<span class="syn-string">&quot;merge-base&quot;</span>, since, <span class="syn-string">&quot;HEAD&quot;</span>]))
+		changed = <span class="syn-type">Text</span>.lines(git!([<span class="syn-string">&quot;diff&quot;</span>, <span class="syn-string">&quot;--name-only&quot;</span>, <span class="syn-string">&quot;--relative&quot;</span>, base]))
+		untracked = <span class="syn-type">Text</span>.lines(git!([<span class="syn-string">&quot;ls-files&quot;</span>, <span class="syn-string">&quot;--others&quot;</span>, <span class="syn-string">&quot;--exclude-standard&quot;</span>]))
+		<span class="syn-keyword">var</span> $paths = <span class="syn-type">Set</span>.empty()
+		<span class="syn-keyword">for</span> path <span class="syn-keyword">in</span> changed.concat(untracked) {
+			<span class="syn-keyword">if</span> path != <span class="syn-string">&quot;&quot;</span> {
+				$paths = $paths.insert(path)
+			}
+		}
+		$paths
+	}
+
+	<span class="syn-comment">## The findings of the file at `path`: each top-level `expect`, in a</span>
+	<span class="syn-comment">## module&#39;s block or below it, whose line before isn&#39;t a `##` comment.</span>
+	<span class="syn-name">judge</span> : <span class="syn-type">Str</span>, <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>), <span class="syn-type">List</span>(<span class="syn-type">Str</span>) -&gt; <span class="syn-type">List</span>(<span class="syn-type">Finding</span>)
+	<span class="syn-name">judge</span> = |path, nodes, src| {
+		<span class="syn-keyword">var</span> $report = []
+		<span class="syn-keyword">for</span> node <span class="syn-keyword">in</span> nodes {
+			<span class="syn-keyword">if</span> node.kind == <span class="syn-string">&quot;s-expect&quot;</span> <span class="syn-keyword">and</span> is_top_level(nodes, node) <span class="syn-keyword">and</span> !(has_doc(src, node.line)) {
+				$report = $report.append({ path, line: node.line, check: <span class="syn-string">&quot;expect_doc&quot;</span>, what: <span class="syn-string">&quot;this `expect` has no `##` doc before it, which `roc test` prints as its name&quot;</span> })
+			}
+		}
+		$report
+	}
+}
+
+<span class="syn-comment">## What git prints for `arguments`, run at the root; a git that fails stops</span>
+<span class="syn-comment">## the run, naming the command.</span>
+<span class="syn-name">git!</span> : <span class="syn-type">List</span>(<span class="syn-type">Str</span>) =&gt; <span class="syn-type">Str</span>
+<span class="syn-name">git!</span> = |arguments| {
+	r = <span class="syn-type">Shale</span>.run!({ argv: [<span class="syn-string">&quot;git&quot;</span>].concat(arguments), keep: <span class="syn-type">Whole</span>(<span class="syn-number">4000000</span>), timeout_ms: <span class="syn-number">30000</span>, want: <span class="syn-string">&quot;&quot;</span> })
+	<span class="syn-keyword">if</span> r.code != <span class="syn-number">0</span> {
+		<span class="syn-type">Shale</span>.fail!(<span class="syn-string">&quot;find_names_and_docs_that_say_too_little: `git </span>${<span class="syn-type">Str</span>.join_with(arguments, <span class="syn-string">&quot; &quot;</span>)}<span class="syn-string">` exited </span>${r.code.to_str()}<span class="syn-string">: </span>${<span class="syn-type">Str</span>.trim(r.out)}<span class="syn-string">&quot;</span>)
+	}
+	r.out
+}
+
+<span class="syn-comment">## Whether an `expect` stands at the top level: in the file&#39;s statements, or</span>
+<span class="syn-comment">## in a module type&#39;s block, never inside a function&#39;s body.</span>
+<span class="syn-name">is_top_level</span> : <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>), <span class="syn-type">Tree.Node</span> -&gt; <span class="syn-type">Bool</span>
+<span class="syn-name">is_top_level</span> = |nodes, node| {
+	parent = <span class="syn-type">Tree</span>.node_at(nodes, node.parent)
+	<span class="syn-keyword">if</span> parent.kind == <span class="syn-string">&quot;associated&quot;</span> {
+		<span class="syn-type">Bool.True</span>
+	} <span class="syn-keyword">else</span> <span class="syn-keyword">if</span> parent.kind != <span class="syn-string">&quot;statements&quot;</span> <span class="syn-keyword">or</span> parent.parent == <span class="syn-number">0</span> {
+		<span class="syn-type">Bool.False</span>
+	} <span class="syn-keyword">else</span> {
+		<span class="syn-type">Tree</span>.node_at(nodes, parent.parent).kind == <span class="syn-string">&quot;file&quot;</span>
+	}
+}
+
+<span class="syn-comment">## Whether the line before line `at` is a `##` doc comment.</span>
+<span class="syn-name">has_doc</span> : <span class="syn-type">List</span>(<span class="syn-type">Str</span>), <span class="syn-type">U64</span> -&gt; <span class="syn-type">Bool</span>
+<span class="syn-name">has_doc</span> = |src, at| at &gt; <span class="syn-number">1</span> <span class="syn-keyword">and</span> <span class="syn-type">Text</span>.line_at(src, at - <span class="syn-number">1</span>).trim().starts_with(<span class="syn-string">&quot;##&quot;</span>)
+</code></pre>
+<p class="file"><a href="https://github.com/showell/shale/blob/99b388de69707f40ac981f3433bf861a0f42f020/cookbook/roc/find_names_and_docs_that_say_too_little/ModuleDoc.roc"><code>cookbook/roc/find_names_and_docs_that_say_too_little/ModuleDoc.roc</code></a>, 134 lines</p>
 <pre><code><span class="syn-comment">## The `module_doc` check: a module with no `##` doc, or a top comment or a</span>
 <span class="syn-comment">## doc above its type that tells history (the launcher&#39;s header says the</span>
 <span class="syn-comment">## rule). A package&#39;s or platform&#39;s main.roc says which modules it keeps to</span>
@@ -589,7 +672,7 @@
 	exposed.is_package <span class="syn-keyword">and</span> !(<span class="syn-type">List</span>.contains(exposed.modules, <span class="syn-type">Tree</span>.module_name(path))) <span class="syn-keyword">and</span> <span class="syn-type">Text</span>.basename(path) != <span class="syn-string">&quot;main.roc&quot;</span>
 }
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_names_and_docs_that_say_too_little/PureMutator.roc"><code>cookbook/roc/find_names_and_docs_that_say_too_little/PureMutator.roc</code></a>, 74 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/99b388de69707f40ac981f3433bf861a0f42f020/cookbook/roc/find_names_and_docs_that_say_too_little/PureMutator.roc"><code>cookbook/roc/find_names_and_docs_that_say_too_little/PureMutator.roc</code></a>, 74 lines</p>
 <pre><code><span class="syn-comment">## The `pure_mutator` check: an annotated pure function whose first word</span>
 <span class="syn-comment">## says it changes something though nothing is being added to (the</span>
 <span class="syn-comment">## launcher&#39;s header says the rule).</span>
@@ -665,7 +748,7 @@
 <span class="syn-name">is_mutation_word</span> : <span class="syn-type">Str</span> -&gt; <span class="syn-type">Bool</span>
 <span class="syn-name">is_mutation_word</span> = |w| w == <span class="syn-string">&quot;push&quot;</span> <span class="syn-keyword">or</span> w == <span class="syn-string">&quot;fill&quot;</span> <span class="syn-keyword">or</span> w == <span class="syn-string">&quot;set&quot;</span> <span class="syn-keyword">or</span> w == <span class="syn-string">&quot;append&quot;</span> <span class="syn-keyword">or</span> w == <span class="syn-string">&quot;add&quot;</span>
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_names_and_docs_that_say_too_little/SelfTest.roc"><code>cookbook/roc/find_names_and_docs_that_say_too_little/SelfTest.roc</code></a>, 137 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/99b388de69707f40ac981f3433bf861a0f42f020/cookbook/roc/find_names_and_docs_that_say_too_little/SelfTest.roc"><code>cookbook/roc/find_names_and_docs_that_say_too_little/SelfTest.roc</code></a>, 193 lines</p>
 <pre><code><span class="syn-comment">## The recipe&#39;s self-test: each plant under</span>
 <span class="syn-comment">## cookbook/roc/plants/find_names_and_docs_that_say_too_little/ run through the launcher, held to</span>
 <span class="syn-comment">## its findings, its exit and what it says.</span>
@@ -695,6 +778,11 @@
 				<span class="syn-type">Shale</span>.print!(r.out)
 			}
 		}
+		<span class="syn-keyword">for</span> fault <span class="syn-keyword">in</span> expect_doc_faults!({}) {
+			<span class="syn-type">Shale</span>.print!(<span class="syn-string">&quot;FAIL expect_doc: </span>${fault}<span class="syn-string">&quot;</span>)
+			$wrong = $wrong + <span class="syn-number">1</span>
+		}
+		$fired = $fired.insert(<span class="syn-string">&quot;expect_doc&quot;</span>)
 		<span class="syn-keyword">for</span> check <span class="syn-keyword">in</span> checks {
 			<span class="syn-keyword">if</span> !(<span class="syn-type">Set</span>.contains($fired, check)) {
 				<span class="syn-type">Shale</span>.print!(<span class="syn-string">&quot;FAIL `</span>${check}<span class="syn-string">` has no plant&quot;</span>)
@@ -754,6 +842,57 @@
 	fires(<span class="syn-string">&quot;module_doc_private/*.roc&quot;</span>, [], [(<span class="syn-string">&quot;module_doc&quot;</span>, <span class="syn-number">2</span>)], [<span class="syn-string">&quot;`Shown` has no `##` doc&quot;</span>, <span class="syn-string">&quot;`Silent` has no `##` doc&quot;</span>]),
 	stops(<span class="syn-string">&quot;broken/*.roc&quot;</span>, [], [<span class="syn-string">&quot;refused: &quot;</span>]),
 ]
+
+<span class="syn-comment">## Where the `expect_doc` test makes its git repository.</span>
+<span class="syn-name">expect_doc_scratch</span> : <span class="syn-type">Str</span>
+<span class="syn-name">expect_doc_scratch</span> = <span class="syn-string">&quot;scratch:expect_doc&quot;</span>
+
+<span class="syn-comment">## A module of one function, its `##` doc first, then `rest`.</span>
+<span class="syn-name">planted_module</span> : <span class="syn-type">Str</span>, <span class="syn-type">Str</span> -&gt; <span class="syn-type">Str</span>
+<span class="syn-name">planted_module</span> = |name, rest| <span class="syn-string">&quot;## </span>${name}<span class="syn-string"> doubles a number.\n</span>${name}<span class="syn-string"> := [].{\n\n\t## The number twice.\n\tdouble : U64 -&gt; U64\n\tdouble = |number| {\n\t\texpect number &lt; 1000\n\t\tnumber * 2\n\t}\n}\n</span>${rest}<span class="syn-string">&quot;</span>
+
+<span class="syn-comment">## `expect_doc` held in a git repository of its own: a file committed and</span>
+<span class="syn-comment">## left alone, a committed file then changed, and an untracked one, run with</span>
+<span class="syn-comment">## and without `since=HEAD`. Only the two touched files are read, and in them</span>
+<span class="syn-comment">## only a top-level `expect` with no `##` line before it is a finding (one in</span>
+<span class="syn-comment">## a type&#39;s block, one below it); one inside a function&#39;s body is not.</span>
+<span class="syn-name">expect_doc_faults!</span> : {} =&gt; <span class="syn-type">List</span>(<span class="syn-type">Str</span>)
+<span class="syn-name">expect_doc_faults!</span> = |{}| {
+	<span class="syn-keyword">if</span> <span class="syn-type">Shale</span>.exists!(expect_doc_scratch) {
+		<span class="syn-type">Shale</span>.remove_tree!(expect_doc_scratch)
+	}
+	<span class="syn-type">Shale</span>.mkdir!(expect_doc_scratch)
+	dir = <span class="syn-type">Shale</span>.real!(expect_doc_scratch)
+	bare = <span class="syn-string">&quot;\nexpect Old.double(2) == 4\n&quot;</span>
+	<span class="syn-type">Shale</span>.write!(<span class="syn-string">&quot;</span>${expect_doc_scratch}<span class="syn-string">/Old.roc&quot;</span>, planted_module(<span class="syn-string">&quot;Old&quot;</span>, bare))
+	<span class="syn-type">Shale</span>.write!(<span class="syn-string">&quot;</span>${expect_doc_scratch}<span class="syn-string">/Edited.roc&quot;</span>, planted_module(<span class="syn-string">&quot;Edited&quot;</span>, <span class="syn-string">&quot;\n## Two doubled.\nexpect Edited.double(2) == 4\n&quot;</span>))
+	git = |arguments| [<span class="syn-string">&quot;git&quot;</span>, <span class="syn-string">&quot;-C&quot;</span>, dir, <span class="syn-string">&quot;-c&quot;</span>, <span class="syn-string">&quot;user.name=self test&quot;</span>, <span class="syn-string">&quot;-c&quot;</span>, <span class="syn-string">&quot;user.email=self-test@example.com&quot;</span>].concat(arguments)
+	<span class="syn-keyword">var</span> $faults = []
+	<span class="syn-keyword">for</span> arguments <span class="syn-keyword">in</span> [[<span class="syn-string">&quot;init&quot;</span>, <span class="syn-string">&quot;-q&quot;</span>], [<span class="syn-string">&quot;add&quot;</span>, <span class="syn-string">&quot;Old.roc&quot;</span>, <span class="syn-string">&quot;Edited.roc&quot;</span>], [<span class="syn-string">&quot;commit&quot;</span>, <span class="syn-string">&quot;-q&quot;</span>, <span class="syn-string">&quot;-m&quot;</span>, <span class="syn-string">&quot;plants&quot;</span>]] {
+		r = <span class="syn-type">Shale</span>.run!({ argv: git(arguments), keep: <span class="syn-type">Whole</span>(<span class="syn-number">100000</span>), timeout_ms: <span class="syn-number">30000</span>, want: <span class="syn-string">&quot;&quot;</span> })
+		<span class="syn-keyword">if</span> r.code != <span class="syn-number">0</span> {
+			$faults = $faults.append(<span class="syn-string">&quot;`git </span>${<span class="syn-type">Str</span>.join_with(arguments, <span class="syn-string">&quot; &quot;</span>)}<span class="syn-string">` exited </span>${<span class="syn-type">I64</span>.to_str(r.code)}<span class="syn-string">: </span>${r.out}<span class="syn-string">&quot;</span>)
+		}
+	}
+	<span class="syn-type">Shale</span>.write!(<span class="syn-string">&quot;</span>${expect_doc_scratch}<span class="syn-string">/Edited.roc&quot;</span>, planted_module(<span class="syn-string">&quot;Edited&quot;</span>, <span class="syn-string">&quot;\n## Two doubled.\nexpect Edited.double(2) == 4\n\nexpect Edited.double(3) == 6 # expect_doc\n&quot;</span>))
+	<span class="syn-type">Shale</span>.write!(<span class="syn-string">&quot;</span>${expect_doc_scratch}<span class="syn-string">/Fresh.roc&quot;</span>, <span class="syn-string">&quot;## Fresh holds a number.\nFresh := [].{\n\n\t## The number.\n\tvalue : U64\n\tvalue = 1\n\n\texpect value == 1 # expect_doc\n\n\t## Still one.\n\texpect value &gt; 0\n}\n\n## One doubled.\nexpect Fresh.value * 2 == 2\n\nexpect Fresh.value != 0 # expect_doc\n&quot;</span>)
+	run_here! = |args| <span class="syn-type">Shale</span>.run!({ argv: [<span class="syn-string">&quot;shale&quot;</span>, <span class="syn-string">&quot;--root&quot;</span>, dir, launcher, <span class="syn-string">&quot;glob=*.roc&quot;</span>].concat(args), keep: <span class="syn-type">Whole</span>(<span class="syn-number">4000000</span>), timeout_ms: <span class="syn-number">120000</span>, want: <span class="syn-string">&quot;&quot;</span> })
+	touched = run_here!([<span class="syn-string">&quot;since=HEAD&quot;</span>])
+	got = <span class="syn-type">Shale</span>.re_lines!(touched.out, <span class="syn-string">&quot;^[^ ]+:[0-9]+: expect_doc: &quot;</span>).map(|found| <span class="syn-type">Text</span>.before_first(found.text, <span class="syn-string">&quot;: expect_doc&quot;</span>))
+	wanted = [<span class="syn-string">&quot;Edited.roc:15&quot;</span>, <span class="syn-string">&quot;Fresh.roc:8&quot;</span>, <span class="syn-string">&quot;Fresh.roc:17&quot;</span>]
+	<span class="syn-keyword">if</span> got != wanted {
+		$faults = $faults.append(<span class="syn-string">&quot;since=HEAD found </span>${<span class="syn-type">Str</span>.join_with(got, <span class="syn-string">&quot;, &quot;</span>)}<span class="syn-string">, not </span>${<span class="syn-type">Str</span>.join_with(wanted, <span class="syn-string">&quot;, &quot;</span>)}<span class="syn-string">: </span>${touched.out}<span class="syn-string">&quot;</span>)
+	}
+	<span class="syn-keyword">if</span> touched.code == <span class="syn-number">0</span> {
+		$faults = $faults.append(<span class="syn-string">&quot;since=HEAD exited 0 with findings&quot;</span>)
+	}
+	untouched = run_here!([])
+	<span class="syn-keyword">if</span> untouched.code != <span class="syn-number">0</span> <span class="syn-keyword">or</span> <span class="syn-type">Str</span>.contains(untouched.out, <span class="syn-string">&quot;: expect_doc: &quot;</span>) {
+		$faults = $faults.append(<span class="syn-string">&quot;with no since=, it judged an expect: </span>${untouched.out}<span class="syn-string">&quot;</span>)
+	}
+	<span class="syn-type">Shale</span>.remove_tree!(expect_doc_scratch)
+	$faults
+}
 
 <span class="syn-comment">## The last line of `out` that isn&#39;t one of Shale&#39;s `──` lines.</span>
 <span class="syn-name">last_said</span> : <span class="syn-type">Str</span> -&gt; <span class="syn-type">Str</span>

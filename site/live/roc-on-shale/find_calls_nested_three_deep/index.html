@@ -67,12 +67,13 @@
 <h1>find_calls_nested_three_deep</h1>
 <h2 class="code">Roc</h2>
 <p class="file">It also imports <code>Text</code>, <code>Tree</code> from <a href="../shared-library/">the shared Roc library</a>.</p>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_calls_nested_three_deep/find_calls_nested_three_deep.roc"><code>cookbook/roc/find_calls_nested_three_deep/find_calls_nested_three_deep.roc</code></a>, 224 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/2fa6ea5099645219150e6bc9fff53444d56f70ce/cookbook/roc/find_calls_nested_three_deep/find_calls_nested_three_deep.roc"><code>cookbook/roc/find_calls_nested_three_deep/find_calls_nested_three_deep.roc</code></a>, 231 lines</p>
 <pre><code><span class="syn-comment">## find_calls_nested_three_deep, in Roc on Shale&#39;s platform (roc_platform/README.md):</span>
 <span class="syn-comment">## calls nested three or more deep, like `f(g(h(x)))`, which have to be read</span>
 <span class="syn-comment">## from the inside out, where Roc&#39;s style guide (roc-apps docs/roc-style.md)</span>
 <span class="syn-comment">## asks for code that reads left to right: a method chain, a pipe or a named</span>
-<span class="syn-comment">## middle step. Its launcher, cookbook/roc/find_calls_nested_three_deep.shale, is how it</span>
+<span class="syn-comment">## middle step; and `concat_chain`, a `concat` of a `concat`, which Rocco&#39;s</span>
+<span class="syn-comment">## AGENTS.md asks to build with one `List.join([...])`. Its launcher, cookbook/roc/find_calls_nested_three_deep.shale, is how it</span>
 <span class="syn-comment">## is run, and its header says the rule. check_goldens.shale, beside this,</span>
 <span class="syn-comment">## holds its output on the plants to its goldens, line for line.</span>
 <span class="syn-comment">##</span>
@@ -88,13 +89,15 @@
 <span class="syn-comment">## `Shale.roc_tree!` for Roc&#39;s own parser&#39;s tree of each, `Shale.read!` for</span>
 <span class="syn-comment">## a finding&#39;s source line, and `Shale.print!` and `Shale.fail!` for the</span>
 <span class="syn-comment">## verdict. Nest, beside this, is the rule, over Tree; NestFinding is how a</span>
-<span class="syn-comment">## finding prints; SelfTest checks the plants.</span>
+<span class="syn-comment">## finding prints; ConcatChain is the `concat_chain` check; SelfTest checks</span>
+<span class="syn-comment">## the plants.</span>
 <span class="syn-comment">## budget: steps=800000000 arena_bytes=3000000000 output_bytes=4000000 roc_cpu_ms=600000</span>
 <span class="syn-keyword">app</span> [main!] { lib: <span class="syn-string">&quot;../lib/main.roc&quot;</span>, pf: <span class="syn-keyword">platform</span> <span class="syn-string">&quot;../../../roc_platform/platform/main.roc&quot;</span> }
 
 <span class="syn-keyword">import</span> pf.<span class="syn-type">Shale</span>
 <span class="syn-keyword">import</span> <span class="syn-type">NestFinding</span>
 <span class="syn-keyword">import</span> <span class="syn-type">Nest</span>
+<span class="syn-keyword">import</span> <span class="syn-type">ConcatChain</span>
 <span class="syn-keyword">import</span> <span class="syn-type">SelfTest</span>
 <span class="syn-keyword">import</span> lib.<span class="syn-type">Text</span>
 <span class="syn-keyword">import</span> lib.<span class="syn-type">Tree</span>
@@ -179,24 +182,27 @@
 <span class="syn-comment">## The check over the glob&#39;s files: the verdict printed, then a stop when a</span>
 <span class="syn-comment">## file didn&#39;t parse. The findings are a report, not a failure, so a run</span>
 <span class="syn-comment">## that parses every file exits 0; a caller holds the count.</span>
-<span class="syn-name">run_check!</span> : <span class="syn-type">Settings</span> =&gt; { paths : <span class="syn-type">List</span>(<span class="syn-type">Str</span>), findings : <span class="syn-type">List</span>(<span class="syn-type">NestFinding</span>) }
+<span class="syn-name">run_check!</span> : <span class="syn-type">Settings</span> =&gt; { paths : <span class="syn-type">List</span>(<span class="syn-type">Str</span>), findings : <span class="syn-type">List</span>(<span class="syn-type">NestFinding</span>), chains : <span class="syn-type">List</span>(<span class="syn-type">Str</span>) }
 <span class="syn-name">run_check!</span> = |given| {
 	paths = <span class="syn-type">Shale</span>.glob!(given.pattern)
 	settings = { ..given, house: read_house!({}) }
 	<span class="syn-keyword">var</span> $findings = []
+	<span class="syn-keyword">var</span> $chains = []
 	<span class="syn-keyword">var</span> $refused = []
 	<span class="syn-keyword">for</span> file <span class="syn-keyword">in</span> <span class="syn-type">Shale</span>.roc_tree!(paths) {
 		<span class="syn-keyword">if</span> file.err == <span class="syn-string">&quot;&quot;</span> {
 			parsed = { path: file.path, syntax_nodes: file.nodes }
-			$findings = $findings.concat(find_file_findings!(parsed, settings))
+			found = find_file_findings!(parsed, settings)
+			$findings = $findings.concat(found.nests)
+			$chains = $chains.concat(found.chains)
 		} <span class="syn-keyword">else</span> <span class="syn-keyword">if</span> file.err.starts_with(file.path) {
 			$refused = $refused.append(file.err)
 		} <span class="syn-keyword">else</span> {
 			$refused = $refused.append(<span class="syn-string">&quot;</span>${file.path}<span class="syn-string">: </span>${file.err}<span class="syn-string">&quot;</span>)
 		}
 	}
-	summary_line = summary($findings, { file_count: paths.len(), settings })
-	print_findings!(summary_line, $findings.map(<span class="syn-type">NestFinding</span>.finding_line))
+	summary_line = <span class="syn-string">&quot;</span>${summary($findings, { file_count: paths.len(), settings })}<span class="syn-string">; concat_chain </span>${$chains.len().to_str()}<span class="syn-string">&quot;</span>
+	print_findings!(summary_line, $findings.map(<span class="syn-type">NestFinding</span>.finding_line).concat($chains))
 	<span class="syn-keyword">if</span> !($refused.is_empty()) {
 		<span class="syn-keyword">for</span> refusal <span class="syn-keyword">in</span> $refused {
 			<span class="syn-type">Shale</span>.print!(<span class="syn-string">&quot;refused: </span>${refusal}<span class="syn-string">&quot;</span>)
@@ -205,20 +211,22 @@
 		why = <span class="syn-string">&quot;which have no tree to judge; every other file was judged&quot;</span>
 		<span class="syn-type">Shale</span>.fail!(<span class="syn-string">&quot;find_calls_nested_three_deep: </span>${refusals}<span class="syn-string">, </span>${why}<span class="syn-string">&quot;</span>)
 	}
-	{ paths, findings: $findings }
+	{ paths, findings: $findings, chains: $chains }
 }
 
-<span class="syn-comment">## A parsed file&#39;s findings. Its text is read only when it has a nest, for</span>
-<span class="syn-comment">## the source lines; a file the parser read and the read finds gone stops</span>
-<span class="syn-comment">## the run.</span>
-<span class="syn-name">find_file_findings!</span> : { path : <span class="syn-type">Str</span>, syntax_nodes : <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>) }, <span class="syn-type">Settings</span> =&gt; <span class="syn-type">List</span>(<span class="syn-type">NestFinding</span>)
+<span class="syn-comment">## A parsed file&#39;s findings: its nests, and its `concat` chains as the</span>
+<span class="syn-comment">## lines printed (`path:line:column: concat_chain: &lt;line&gt;`). Its text is read</span>
+<span class="syn-comment">## only when it has one, for the source lines; a file the parser read and the</span>
+<span class="syn-comment">## read finds gone stops the run.</span>
+<span class="syn-name">find_file_findings!</span> : { path : <span class="syn-type">Str</span>, syntax_nodes : <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>) }, <span class="syn-type">Settings</span> =&gt; { nests : <span class="syn-type">List</span>(<span class="syn-type">NestFinding</span>), chains : <span class="syn-type">List</span>(<span class="syn-type">Str</span>) }
 <span class="syn-name">find_file_findings!</span> = |file, settings| {
 	nests = <span class="syn-keyword">match</span> settings.house {
 		<span class="syn-type">Kept</span> =&gt; <span class="syn-type">Nest</span>.nests_in(file.syntax_nodes, settings.rule)
 		<span class="syn-type">LeftOut</span> =&gt; []
 	}
-	<span class="syn-keyword">if</span> nests.is_empty() {
-		[]
+	chains = <span class="syn-type">ConcatChain</span>.chains_in(file.syntax_nodes)
+	<span class="syn-keyword">if</span> nests.is_empty() <span class="syn-keyword">and</span> chains.is_empty() {
+		{ nests: [], chains: [] }
 	} <span class="syn-keyword">else</span> {
 		source_lines = <span class="syn-keyword">match</span> <span class="syn-type">Shale</span>.read!(file.path) {
 			<span class="syn-type">Found</span>(text) =&gt; text.split_on(<span class="syn-string">&quot;\n&quot;</span>)
@@ -227,15 +235,14 @@
 				[]
 			}
 		}
-		nests.map(
-			|nest| {
-				source_line = <span class="syn-keyword">match</span> source_lines.get(nest.line - <span class="syn-number">1</span>) {
-					<span class="syn-type">Ok</span>(text) =&gt; text
-					<span class="syn-type">Err</span>(_) =&gt; <span class="syn-keyword">crash</span> <span class="syn-string">&quot;find_calls_nested_three_deep: a nest starts past its file&#39;s last line&quot;</span>
-				}
-				{ path: file.path, nest, source_line }
-			},
-		)
+		line_at = |number| <span class="syn-keyword">match</span> source_lines.get(number - <span class="syn-number">1</span>) {
+			<span class="syn-type">Ok</span>(text) =&gt; text
+			<span class="syn-type">Err</span>(_) =&gt; <span class="syn-keyword">crash</span> <span class="syn-string">&quot;find_calls_nested_three_deep: a finding starts past its file&#39;s last line&quot;</span>
+		}
+		{
+			nests: nests.map(|nest| { path: file.path, nest, source_line: line_at(nest.line) }),
+			chains: chains.map(|chain| <span class="syn-string">&quot;</span>${file.path}<span class="syn-string">:</span>${chain.line.to_str()}<span class="syn-string">:</span>${chain.column.to_str()}<span class="syn-string">: concat_chain: </span>${<span class="syn-type">Text</span>.trim(line_at(chain.line))}<span class="syn-string">&quot;</span>),
+		}
 	}
 }
 
@@ -293,7 +300,7 @@
 	}
 }
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_calls_nested_three_deep/NestFinding.roc"><code>cookbook/roc/find_calls_nested_three_deep/NestFinding.roc</code></a>, 27 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/2fa6ea5099645219150e6bc9fff53444d56f70ce/cookbook/roc/find_calls_nested_three_deep/NestFinding.roc"><code>cookbook/roc/find_calls_nested_three_deep/NestFinding.roc</code></a>, 27 lines</p>
 <pre><code><span class="syn-comment">## A finding: one nest of calls in a file, and the source line its outermost</span>
 <span class="syn-comment">## call starts on, printed as</span>
 <span class="syn-comment">## `path:line:column: nested: depth N, &lt;outermost&gt; to &lt;deepest&gt;: &lt;line&gt;`.</span>
@@ -322,7 +329,7 @@
 		<span class="syn-string">&quot;</span>${<span class="syn-type">NestFinding</span>.head(finding)}<span class="syn-string">: </span>${<span class="syn-type">Text</span>.trim(finding.source_line)}<span class="syn-string">&quot;</span>
 }
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_calls_nested_three_deep/Nest.roc"><code>cookbook/roc/find_calls_nested_three_deep/Nest.roc</code></a>, 253 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/2fa6ea5099645219150e6bc9fff53444d56f70ce/cookbook/roc/find_calls_nested_three_deep/Nest.roc"><code>cookbook/roc/find_calls_nested_three_deep/Nest.roc</code></a>, 253 lines</p>
 <pre><code><span class="syn-comment">## A nest of calls: the outermost call of calls nested in each other&#39;s</span>
 <span class="syn-comment">## arguments, like `f(g(h(x)))`, with its depth and the names of its</span>
 <span class="syn-comment">## outermost and deepest calls. `Nest.nests_in` finds a file&#39;s nests from</span>
@@ -577,14 +584,86 @@
 	}
 }
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_calls_nested_three_deep/SelfTest.roc"><code>cookbook/roc/find_calls_nested_three_deep/SelfTest.roc</code></a>, 154 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/2fa6ea5099645219150e6bc9fff53444d56f70ce/cookbook/roc/find_calls_nested_three_deep/ConcatChain.roc"><code>cookbook/roc/find_calls_nested_three_deep/ConcatChain.roc</code></a>, 69 lines</p>
+<pre><code><span class="syn-comment">## The `concat_chain` check: a `concat` whose receiver or argument is itself</span>
+<span class="syn-comment">## a `concat` (`a.concat(b).concat(c)`, `List.concat(List.concat(a, b), c)`),</span>
+<span class="syn-comment">## which Rocco&#39;s AGENTS.md asks to build with one `List.join([a, b, c])`</span>
+<span class="syn-comment">## instead (text, with one interpolation or `Str.join_with`). A chain is one</span>
+<span class="syn-comment">## finding, at its outermost `concat`. It reads syntax alone, so a `.concat`</span>
+<span class="syn-comment">## of any type counts.</span>
+<span class="syn-keyword">import</span> lib.<span class="syn-type">Tree</span>
+
+<span class="syn-type">ConcatChain</span> := [].{
+
+	<span class="syn-comment">## Where each chain&#39;s outermost `concat` starts, in the tree&#39;s order.</span>
+	<span class="syn-name">chains_in</span> : <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>) -&gt; <span class="syn-type">List</span>({ line : <span class="syn-type">U64</span>, column : <span class="syn-type">U64</span> })
+	<span class="syn-name">chains_in</span> = |nodes| {
+		<span class="syn-keyword">var</span> $found = []
+		<span class="syn-keyword">for</span> node <span class="syn-keyword">in</span> nodes {
+			<span class="syn-keyword">if</span> is_concat(nodes, node) <span class="syn-keyword">and</span> operands(nodes, node).any(|operand| is_concat(nodes, operand)) <span class="syn-keyword">and</span> !(is_operand_of_concat(nodes, node)) {
+				$found = $found.append({ line: node.line, column: node.column })
+			}
+		}
+		$found
+	}
+}
+
+<span class="syn-comment">## Whether a node is a call of `concat`: a method call, or a module&#39;s</span>
+<span class="syn-comment">## function (`List.concat(...)`, `Str.concat(...)`).</span>
+<span class="syn-name">is_concat</span> : <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>), <span class="syn-type">Tree.Node</span> -&gt; <span class="syn-type">Bool</span>
+<span class="syn-name">is_concat</span> = |nodes, node|
+	<span class="syn-keyword">if</span> node.kind == <span class="syn-string">&quot;e-method-call&quot;</span> {
+		<span class="syn-type">Tree</span>.attribute(node, <span class="syn-string">&quot;method&quot;</span>) == <span class="syn-string">&quot;.concat&quot;</span>
+	} <span class="syn-keyword">else</span> <span class="syn-keyword">if</span> node.kind == <span class="syn-string">&quot;e-apply&quot;</span> <span class="syn-keyword">and</span> !(node.kids.is_empty()) {
+		called = <span class="syn-type">Tree</span>.node_at(nodes, <span class="syn-type">Tree</span>.first_kid(node))
+		called.kind == <span class="syn-string">&quot;e-ident&quot;</span> <span class="syn-keyword">and</span> <span class="syn-type">Tree</span>.attribute(called, <span class="syn-string">&quot;raw&quot;</span>).ends_with(<span class="syn-string">&quot;.concat&quot;</span>)
+	} <span class="syn-keyword">else</span> {
+		<span class="syn-type">Bool.False</span>
+	}
+
+<span class="syn-comment">## A `concat` call&#39;s operands: a method call&#39;s receiver and arguments, a</span>
+<span class="syn-comment">## module function&#39;s arguments.</span>
+<span class="syn-name">operands</span> : <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>), <span class="syn-type">Tree.Node</span> -&gt; <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>)
+<span class="syn-name">operands</span> = |nodes, node| {
+	<span class="syn-keyword">var</span> $found = []
+	<span class="syn-keyword">if</span> node.kind == <span class="syn-string">&quot;e-method-call&quot;</span> {
+		<span class="syn-keyword">for</span> wrapper <span class="syn-keyword">in</span> node.kids {
+			<span class="syn-keyword">for</span> kid <span class="syn-keyword">in</span> <span class="syn-type">Tree</span>.node_at(nodes, wrapper).kids {
+				$found = $found.append(<span class="syn-type">Tree</span>.node_at(nodes, kid))
+			}
+		}
+	} <span class="syn-keyword">else</span> {
+		<span class="syn-keyword">for</span> kid <span class="syn-keyword">in</span> node.kids.drop_first(<span class="syn-number">1</span>) {
+			$found = $found.append(<span class="syn-type">Tree</span>.node_at(nodes, kid))
+		}
+	}
+	$found
+}
+
+<span class="syn-comment">## Whether a node is an operand of a `concat` around it, so its chain is</span>
+<span class="syn-comment">## found there.</span>
+<span class="syn-name">is_operand_of_concat</span> : <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>), <span class="syn-type">Tree.Node</span> -&gt; <span class="syn-type">Bool</span>
+<span class="syn-name">is_operand_of_concat</span> = |nodes, node|
+	<span class="syn-keyword">if</span> node.parent == <span class="syn-number">0</span> {
+		<span class="syn-type">Bool.False</span>
+	} <span class="syn-keyword">else</span> {
+		parent = <span class="syn-type">Tree</span>.node_at(nodes, node.parent)
+		<span class="syn-keyword">if</span> parent.kind == <span class="syn-string">&quot;receiver&quot;</span> <span class="syn-keyword">or</span> parent.kind == <span class="syn-string">&quot;args&quot;</span> {
+			parent.parent != <span class="syn-number">0</span> <span class="syn-keyword">and</span> is_concat(nodes, <span class="syn-type">Tree</span>.node_at(nodes, parent.parent))
+		} <span class="syn-keyword">else</span> {
+			parent.kind == <span class="syn-string">&quot;e-apply&quot;</span> <span class="syn-keyword">and</span> is_concat(nodes, parent)
+		}
+	}
+</code></pre>
+<p class="file"><a href="https://github.com/showell/shale/blob/2fa6ea5099645219150e6bc9fff53444d56f70ce/cookbook/roc/find_calls_nested_three_deep/SelfTest.roc"><code>cookbook/roc/find_calls_nested_three_deep/SelfTest.roc</code></a>, 169 lines</p>
 <pre><code><span class="syn-comment">## The recipe&#39;s self-test: the plants in cookbook/roc/plants/find_calls_nested_three_deep/,</span>
 <span class="syn-comment">## checked at `min=3` against the marks they carry. A line ending</span>
 <span class="syn-comment">## `# depth N` must give one finding of depth N, and one ending</span>
 <span class="syn-comment">## `# depth N, M` a finding for each, left to right; an added `from A to B`</span>
 <span class="syn-comment">## means the line&#39;s first finding must say `A to B`. No unmarked line may</span>
 <span class="syn-comment">## give a finding, no two findings may print the same line, and a</span>
-<span class="syn-comment">## `quiet_*.roc` plant may hold no mark.</span>
+<span class="syn-comment">## `quiet_*.roc` plant may hold no mark. A line ending `# concat_chain` must</span>
+<span class="syn-comment">## give one `concat_chain` finding, and no other line one.</span>
 <span class="syn-keyword">import</span> pf.<span class="syn-type">Shale</span>
 <span class="syn-keyword">import</span> <span class="syn-type">NestFinding</span>
 
@@ -596,10 +675,11 @@
 
 	<span class="syn-comment">## Each plant&#39;s marks held to the findings the run printed: every fault</span>
 	<span class="syn-comment">## said, then a stop, or the PASS line.</span>
-	<span class="syn-name">run!</span> : { paths : <span class="syn-type">List</span>(<span class="syn-type">Str</span>), findings : <span class="syn-type">List</span>(<span class="syn-type">NestFinding</span>) } =&gt; {}
-	<span class="syn-name">run!</span> = |{ paths, findings }| {
+	<span class="syn-name">run!</span> : { paths : <span class="syn-type">List</span>(<span class="syn-type">Str</span>), findings : <span class="syn-type">List</span>(<span class="syn-type">NestFinding</span>), chains : <span class="syn-type">List</span>(<span class="syn-type">Str</span>) } =&gt; {}
+	<span class="syn-name">run!</span> = |{ paths, findings, chains }| {
 		<span class="syn-keyword">var</span> $faults = []
 		<span class="syn-keyword">var</span> $mark_count = <span class="syn-number">0</span>
+		<span class="syn-keyword">var</span> $chain_marks = <span class="syn-number">0</span>
 		<span class="syn-keyword">for</span> path <span class="syn-keyword">in</span> paths {
 			text = <span class="syn-keyword">match</span> <span class="syn-type">Shale</span>.read!(path) {
 				<span class="syn-type">Found</span>(found) =&gt; found
@@ -614,8 +694,18 @@
 				<span class="syn-keyword">if</span> mark != <span class="syn-type">Unmarked</span> {
 					$mark_count = $mark_count + <span class="syn-number">1</span>
 				}
+				place = <span class="syn-string">&quot;</span>${path}<span class="syn-string">:</span>${$number.to_str()}<span class="syn-string">&quot;</span>
+				chain_count = chains.count_if(|chain| chain.starts_with(<span class="syn-string">&quot;</span>${place}<span class="syn-string">:&quot;</span>))
+				<span class="syn-keyword">if</span> line.ends_with(<span class="syn-string">&quot;# concat_chain&quot;</span>) {
+					$chain_marks = $chain_marks + <span class="syn-number">1</span>
+					<span class="syn-keyword">if</span> chain_count != <span class="syn-number">1</span> {
+						$faults = $faults.append(<span class="syn-string">&quot;</span>${place}<span class="syn-string">: </span>${chain_count.to_str()}<span class="syn-string"> concat_chain findings, want 1&quot;</span>)
+					}
+				} <span class="syn-keyword">else</span> <span class="syn-keyword">if</span> chain_count != <span class="syn-number">0</span> {
+					$faults = $faults.append(<span class="syn-string">&quot;</span>${place}<span class="syn-string">: a concat_chain finding on a line not marked for one&quot;</span>)
+				}
 				judged = {
-					place: <span class="syn-string">&quot;</span>${path}<span class="syn-string">:</span>${$number.to_str()}<span class="syn-string">&quot;</span>,
+					place,
 					path,
 					mark,
 					line_findings: findings_at_line(findings, { path, line: $number }),
@@ -628,6 +718,9 @@
 		<span class="syn-keyword">if</span> $mark_count == <span class="syn-number">0</span> {
 			$faults = $faults.append(<span class="syn-string">&quot;no plant holds a `# depth` mark&quot;</span>)
 		}
+		<span class="syn-keyword">if</span> $chain_marks == <span class="syn-number">0</span> {
+			$faults = $faults.append(<span class="syn-string">&quot;no plant holds a `# concat_chain` mark&quot;</span>)
+		}
 		<span class="syn-keyword">for</span> fault <span class="syn-keyword">in</span> $faults {
 			<span class="syn-type">Shale</span>.print!(<span class="syn-string">&quot;FAIL </span>${fault}<span class="syn-string">&quot;</span>)
 		}
@@ -635,7 +728,7 @@
 			<span class="syn-type">Shale</span>.fail!(<span class="syn-string">&quot;find_calls_nested_three_deep self_test: </span>${$faults.len().to_str()}<span class="syn-string"> plants wrong&quot;</span>)
 		}
 		marks = <span class="syn-string">&quot;each marked line gives its depths left to right, the outermost only&quot;</span>
-		others = <span class="syn-string">&quot;no other line a finding, and no two findings print alike&quot;</span>
+		others = <span class="syn-string">&quot;each `# concat_chain` line one chain, no other line a finding, and no two findings print alike&quot;</span>
 		<span class="syn-type">Shale</span>.print!(<span class="syn-string">&quot;find_calls_nested_three_deep (Roc) self_test: PASS (</span>${marks}<span class="syn-string">, </span>${others}<span class="syn-string">)&quot;</span>)
 	}
 }
