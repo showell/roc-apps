@@ -67,21 +67,20 @@
 <h1>find_and_remove_extra_parentheses</h1>
 <h2 class="code">Roc</h2>
 <p class="file">It also imports <code>Finding</code>, <code>Text</code>, <code>Tree</code> from <a href="../shared-library/">the shared Roc library</a>.</p>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_and_remove_extra_parentheses/find_and_remove_extra_parentheses.roc"><code>cookbook/roc/find_and_remove_extra_parentheses/find_and_remove_extra_parentheses.roc</code></a>, 89 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/401898d1ad56afcc4a4d5200792306d1dc2d95c5/cookbook/roc/find_and_remove_extra_parentheses/find_and_remove_extra_parentheses.roc"><code>cookbook/roc/find_and_remove_extra_parentheses/find_and_remove_extra_parentheses.roc</code></a>, 79 lines</p>
 <pre><code><span class="syn-comment">## find_and_remove_extra_parentheses, in Roc on Shale&#39;s platform (roc_platform/README.md):</span>
-<span class="syn-comment">## the parentheses and braceless `if`s that a code emitter leaves in Roc,</span>
+<span class="syn-comment">## the parentheses and blocks that a code emitter leaves in Roc,</span>
 <span class="syn-comment">## which neither `roc check` nor `roc fmt` sees, found and, with `write=1`,</span>
 <span class="syn-comment">## rewritten. Its launcher, cookbook/roc/find_and_remove_extra_parentheses.shale, is how it</span>
-<span class="syn-comment">## is run, and its header says the checks (`paren_if`, `wrapped_body`,</span>
-<span class="syn-comment">## `else_block`, `lambda_if`) and the rewrite. check_goldens.shale, beside</span>
+<span class="syn-comment">## is run, and its header says the checks (`wrapped_body`, `else_block`)</span>
+<span class="syn-comment">## and the rewrite. check_goldens.shale, beside</span>
 <span class="syn-comment">## this, holds its output on the plants to its goldens, line for line.</span>
 <span class="syn-comment">##</span>
 <span class="syn-comment">##   cd &lt;repo&gt; &amp;&amp; shale cookbook:roc/find_and_remove_extra_parentheses.shale glob=chat/**/*.roc</span>
 <span class="syn-comment">##   cd &lt;repo&gt; &amp;&amp; shale cookbook:roc/find_and_remove_extra_parentheses.shale glob=chat/**/*.roc write=1</span>
 <span class="syn-comment">##   shale cookbook:roc/find_and_remove_extra_parentheses.shale self_test=1</span>
 <span class="syn-comment">##</span>
-<span class="syn-comment">## The arguments: `glob` (`**/*.roc`), `house` (`house=0` leaves out the</span>
-<span class="syn-comment">## house style, `paren_if` and `lambda_if`), `write` (`write=1` rewrites the</span>
+<span class="syn-comment">## The arguments: `glob` (`**/*.roc`), `write` (`write=1` rewrites the</span>
 <span class="syn-comment">## files) and `self_test` (`self_test=1` checks the plants and rewrites</span>
 <span class="syn-comment">## copies of them).</span>
 <span class="syn-comment">##</span>
@@ -109,7 +108,6 @@
 	write = <span class="syn-type">Shale</span>.arg!(<span class="syn-string">&quot;write&quot;</span>, <span class="syn-string">&quot;&quot;</span>) == <span class="syn-string">&quot;1&quot;</span>
 	paths = <span class="syn-type">Shale</span>.glob!(pattern)
 	settled = <span class="syn-keyword">if</span> write {
-		refuse_house_rewrite!({})
 		rewritten = <span class="syn-type">Rewriting</span>.rewrite!(paths, <span class="syn-type">Rewriting</span>.roc_bin!(<span class="syn-type">Bool.False</span>))
 		<span class="syn-type">Shale</span>.print!(<span class="syn-string">&quot;find_and_remove_extra_parentheses: </span>${rewritten.made.to_str()}<span class="syn-string"> edits&quot;</span>)
 		rewritten.settled
@@ -123,14 +121,6 @@
 		<span class="syn-type">SelfTest</span>.run!(paths, found)
 	}
 }
-
-<span class="syn-comment">## A rewrite applies our house style, so `house=0` refuses one.</span>
-<span class="syn-name">refuse_house_rewrite!</span> : {} =&gt; {}
-<span class="syn-name">refuse_house_rewrite!</span> = |{}|
-	<span class="syn-keyword">match</span> <span class="syn-type">Report</span>.read_house!({}) {
-		<span class="syn-type">Kept</span> =&gt; {}
-		<span class="syn-type">LeftOut</span> =&gt; <span class="syn-type">Shale</span>.fail!(<span class="syn-string">&quot;find_and_remove_extra_parentheses: write=1 applies our house style, so it refuses house=0&quot;</span>)
-	}
 
 <span class="syn-comment">## The summary, each finding, then the summary again (cookbook/findings.shale):</span>
 <span class="syn-comment">## the first copy survives a cut output, and a gate reads the last line.</span>
@@ -158,7 +148,7 @@
 		<span class="syn-type">Shale</span>.fail!(<span class="syn-string">&quot;find_and_remove_extra_parentheses: </span>${refusals}<span class="syn-string">, </span>${why}<span class="syn-string">&quot;</span>)
 	}
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_and_remove_extra_parentheses/Report.roc"><code>cookbook/roc/find_and_remove_extra_parentheses/Report.roc</code></a>, 124 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/401898d1ad56afcc4a4d5200792306d1dc2d95c5/cookbook/roc/find_and_remove_extra_parentheses/Report.roc"><code>cookbook/roc/find_and_remove_extra_parentheses/Report.roc</code></a>, 90 lines</p>
 <pre><code><span class="syn-comment">## The findings across a run&#39;s files, as the lines the recipe prints, with</span>
 <span class="syn-comment">## its summary and the files Roc&#39;s parser refused. Findings stay in the files&#39;</span>
 <span class="syn-comment">## order and the tree&#39;s, as the Shale original printed them, never sorted.</span>
@@ -177,16 +167,13 @@
 		refused : <span class="syn-type">List</span>(<span class="syn-type">Str</span>),
 	}
 
-	<span class="syn-comment">## The report over `paths`. Under `house=0`, the house style</span>
-	<span class="syn-comment">## (cookbook/roc/house.shale&#39;s `paren_if` and `lambda_if`) is left out.</span>
-	<span class="syn-comment">## `settled` is what a rewrite already knows of a file it read last,</span>
+	<span class="syn-comment">## The report over `paths`. `settled` is what a rewrite already knows of a file it read last,</span>
 	<span class="syn-comment">## unchanged since: `&quot;&quot;` for no finding, else why it was refused</span>
 	<span class="syn-comment">## (`Report.refusal_of`); those files are not read again, as Roc&#39;s arena</span>
 	<span class="syn-comment">## frees nothing and a large tree&#39;s second parse would not fit beside its</span>
 	<span class="syn-comment">## first.</span>
 	<span class="syn-name">make!</span> : <span class="syn-type">List</span>(<span class="syn-type">Str</span>), <span class="syn-type">Dict</span>(<span class="syn-type">Str</span>, <span class="syn-type">Str</span>) =&gt; <span class="syn-type">Report.Report</span>
 	<span class="syn-name">make!</span> = |paths, settled| {
-		house = <span class="syn-type">Report</span>.read_house!({})
 		unsettled = paths.keep_if(|path| !(settled.contains(path)))
 		parsed = <span class="syn-keyword">if</span> unsettled.is_empty() {
 			[]
@@ -211,15 +198,13 @@
 					$next = $next + <span class="syn-number">1</span>
 					<span class="syn-keyword">if</span> file.err == <span class="syn-string">&quot;&quot;</span> {
 						source_lines = <span class="syn-type">Report</span>.read_text!(file.path).split_on(<span class="syn-string">&quot;\n&quot;</span>)
-						<span class="syn-keyword">for</span> found <span class="syn-keyword">in</span> <span class="syn-type">Checks</span>.findings_in(file.nodes, source_lines) {
-							<span class="syn-keyword">if</span> is_kept(house, found.check) {
-								$findings = $findings.append({
-									path: file.path,
-									line: found.line,
-									check: found.check,
-									what: <span class="syn-type">Text</span>.trim(<span class="syn-type">Text</span>.line_at(source_lines, found.line)),
-								})
-							}
+						<span class="syn-keyword">for</span> found <span class="syn-keyword">in</span> <span class="syn-type">Checks</span>.findings_in(file.nodes) {
+							$findings = $findings.append({
+								path: file.path,
+								line: found.line,
+								check: found.check,
+								what: <span class="syn-type">Text</span>.trim(<span class="syn-type">Text</span>.line_at(source_lines, found.line)),
+							})
 						}
 					} <span class="syn-keyword">else</span> {
 						$refused = $refused.append(<span class="syn-type">Report</span>.refusal_of(file.path, file.err))
@@ -227,12 +212,8 @@
 				}
 			}
 		}
-		house_note = <span class="syn-keyword">match</span> house {
-			<span class="syn-type">Kept</span> =&gt; <span class="syn-string">&quot;&quot;</span>
-			<span class="syn-type">LeftOut</span> =&gt; <span class="syn-string">&quot;; left out as house style: </span>${<span class="syn-type">Str</span>.join_with(house_style, <span class="syn-string">&quot;, &quot;</span>)}<span class="syn-string">&quot;</span>
-		}
 		counts = <span class="syn-type">Finding</span>.counts_of($findings, <span class="syn-type">Checks</span>.names)
-		summary = <span class="syn-string">&quot;find_and_remove_extra_parentheses (Roc): </span>${paths.len().to_str()}<span class="syn-string"> files; </span>${counts}${house_note}<span class="syn-string">&quot;</span>
+		summary = <span class="syn-string">&quot;find_and_remove_extra_parentheses (Roc): </span>${paths.len().to_str()}<span class="syn-string"> files; </span>${counts}<span class="syn-string">&quot;</span>
 		{ summary, findings: $findings, refused: $refused }
 	}
 
@@ -246,20 +227,6 @@
 			<span class="syn-string">&quot;</span>${path}<span class="syn-string">: </span>${err}<span class="syn-string">&quot;</span>
 		}
 
-	<span class="syn-comment">## Whether `house=0` leaves the house style out (cookbook/roc/house.shale).</span>
-	<span class="syn-name">read_house!</span> : {} =&gt; [<span class="syn-type">Kept</span>, <span class="syn-type">LeftOut</span>]
-	<span class="syn-name">read_house!</span> = |{}| {
-		house = <span class="syn-type">Shale</span>.arg!(<span class="syn-string">&quot;house&quot;</span>, <span class="syn-string">&quot;1&quot;</span>)
-		<span class="syn-keyword">if</span> house != <span class="syn-string">&quot;0&quot;</span> <span class="syn-keyword">and</span> house != <span class="syn-string">&quot;1&quot;</span> {
-			<span class="syn-type">Shale</span>.fail!(<span class="syn-string">&quot;house must be 1 (the default) or 0, not </span>${house}<span class="syn-string">&quot;</span>)
-		}
-		<span class="syn-keyword">if</span> house == <span class="syn-string">&quot;0&quot;</span> {
-			<span class="syn-type">LeftOut</span>
-		} <span class="syn-keyword">else</span> {
-			<span class="syn-type">Kept</span>
-		}
-	}
-
 	<span class="syn-comment">## A file&#39;s text; a file gone since the glob stops the run.</span>
 	<span class="syn-name">read_text!</span> : <span class="syn-type">Str</span> =&gt; <span class="syn-type">Str</span>
 	<span class="syn-name">read_text!</span> = |path|
@@ -272,19 +239,8 @@
 		}
 }
 
-<span class="syn-comment">## The checks that are only our house style (cookbook/roc/house.shale).</span>
-<span class="syn-name">house_style</span> : <span class="syn-type">List</span>(<span class="syn-type">Str</span>)
-<span class="syn-name">house_style</span> = [<span class="syn-string">&quot;paren_if&quot;</span>, <span class="syn-string">&quot;lambda_if&quot;</span>]
-
-<span class="syn-comment">## Whether a finding of `check` is reported.</span>
-<span class="syn-name">is_kept</span> : [<span class="syn-type">Kept</span>, <span class="syn-type">LeftOut</span>], <span class="syn-type">Str</span> -&gt; <span class="syn-type">Bool</span>
-<span class="syn-name">is_kept</span> = |house, check|
-	<span class="syn-keyword">match</span> house {
-		<span class="syn-type">Kept</span> =&gt; <span class="syn-type">Bool.True</span>
-		<span class="syn-type">LeftOut</span> =&gt; !(house_style.contains(check))
-	}
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_and_remove_extra_parentheses/Rewriting.roc"><code>cookbook/roc/find_and_remove_extra_parentheses/Rewriting.roc</code></a>, 172 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/401898d1ad56afcc4a4d5200792306d1dc2d95c5/cookbook/roc/find_and_remove_extra_parentheses/Rewriting.roc"><code>cookbook/roc/find_and_remove_extra_parentheses/Rewriting.roc</code></a>, 171 lines</p>
 <pre><code><span class="syn-comment">## `write=1`: the files rewritten, one check a pass (Edits), each pass&#39;s</span>
 <span class="syn-comment">## files put through `roc fmt`, until a pass changes nothing, because taking</span>
 <span class="syn-comment">## off one pair of brackets can show the next. The Roc is the tree&#39;s own</span>
@@ -394,8 +350,7 @@
 <span class="syn-name">rewrite_file!</span> : { path : <span class="syn-type">Str</span>, nodes : <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>) }, <span class="syn-type">Str</span> =&gt; { made : <span class="syn-type">U64</span>, found_any : <span class="syn-type">Bool</span> }
 <span class="syn-name">rewrite_file!</span> = |file, check| {
 	text = <span class="syn-type">Report</span>.read_text!(file.path)
-	source_lines = text.split_on(<span class="syn-string">&quot;\n&quot;</span>)
-	findings = <span class="syn-type">Checks</span>.findings_in(file.nodes, source_lines)
+	findings = <span class="syn-type">Checks</span>.findings_in(file.nodes)
 	bytes = text.to_utf8()
 	source = { path: file.path, text: bytes, nodes: file.nodes }
 	found_any = !(findings.is_empty())
@@ -458,10 +413,10 @@
 	}
 }
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_and_remove_extra_parentheses/SelfTest.roc"><code>cookbook/roc/find_and_remove_extra_parentheses/SelfTest.roc</code></a>, 111 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/401898d1ad56afcc4a4d5200792306d1dc2d95c5/cookbook/roc/find_and_remove_extra_parentheses/SelfTest.roc"><code>cookbook/roc/find_and_remove_extra_parentheses/SelfTest.roc</code></a>, 111 lines</p>
 <pre><code><span class="syn-comment">## The recipe&#39;s self-test, the Shale original&#39;s: each plant in</span>
 <span class="syn-comment">## cookbook/roc/plants/find_and_remove_extra_parentheses/ held to its marks (a line ending</span>
-<span class="syn-comment">## `# paren_if`, `# wrapped_body`, `# else_block` or `# lambda_if` must give</span>
+<span class="syn-comment">## `# wrapped_body` or `# else_block` must give</span>
 <span class="syn-comment">## that finding, and no unmarked line may give one), then the plants copied</span>
 <span class="syn-comment">## to `scratch:parens/` and rewritten there: every file must still parse, no</span>
 <span class="syn-comment">## finding may be left, a second rewrite must change nothing, and a plant with</span>
@@ -571,12 +526,11 @@
 	{ wrong: $wrong, marks: $marks }
 }
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_and_remove_extra_parentheses/Checks.roc"><code>cookbook/roc/find_and_remove_extra_parentheses/Checks.roc</code></a>, 145 lines</p>
-<pre><code><span class="syn-comment">## The four checks of find_and_remove_extra_parentheses, over Roc&#39;s tree of a file: the</span>
-<span class="syn-comment">## parentheses and braceless `if`s that a code emitter leaves (the launcher,</span>
+<p class="file"><a href="https://github.com/showell/shale/blob/401898d1ad56afcc4a4d5200792306d1dc2d95c5/cookbook/roc/find_and_remove_extra_parentheses/Checks.roc"><code>cookbook/roc/find_and_remove_extra_parentheses/Checks.roc</code></a>, 97 lines</p>
+<pre><code><span class="syn-comment">## The two checks of find_and_remove_extra_parentheses, over Roc&#39;s tree of a file: the</span>
+<span class="syn-comment">## parentheses and blocks that a code emitter leaves (the launcher,</span>
 <span class="syn-comment">## cookbook/roc/find_and_remove_extra_parentheses.shale, says each rule). A finding names</span>
 <span class="syn-comment">## the node it stands on, so a rewrite (Edits) can take its brackets off.</span>
-<span class="syn-keyword">import</span> lib.<span class="syn-type">Text</span>
 <span class="syn-keyword">import</span> lib.<span class="syn-type">Tree</span>
 
 <span class="syn-type">Checks</span> := [].{
@@ -588,13 +542,12 @@
 	<span class="syn-comment">## The checks, in the order the summary counts them and a rewrite makes</span>
 	<span class="syn-comment">## them.</span>
 	<span class="syn-name">names</span> : <span class="syn-type">List</span>(<span class="syn-type">Str</span>)
-	<span class="syn-name">names</span> = [<span class="syn-string">&quot;paren_if&quot;</span>, <span class="syn-string">&quot;wrapped_body&quot;</span>, <span class="syn-string">&quot;else_block&quot;</span>, <span class="syn-string">&quot;lambda_if&quot;</span>]
+	<span class="syn-name">names</span> = [<span class="syn-string">&quot;wrapped_body&quot;</span>, <span class="syn-string">&quot;else_block&quot;</span>]
 
 	<span class="syn-comment">## Each finding in a file, node by node in the tree&#39;s order; at one node,</span>
-	<span class="syn-comment">## `wrapped_body`, `paren_if`, `else_block`, then `lambda_if`.</span>
-	<span class="syn-comment">## `source_lines` is the file&#39;s text split at each newline.</span>
-	<span class="syn-name">findings_in</span> : <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>), <span class="syn-type">List</span>(<span class="syn-type">Str</span>) -&gt; <span class="syn-type">List</span>(<span class="syn-type">Checks.Found</span>)
-	<span class="syn-name">findings_in</span> = |nodes, source_lines| {
+	<span class="syn-comment">## `wrapped_body`, then `else_block`.</span>
+	<span class="syn-name">findings_in</span> : <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>) -&gt; <span class="syn-type">List</span>(<span class="syn-type">Checks.Found</span>)
+	<span class="syn-name">findings_in</span> = |nodes| {
 		<span class="syn-keyword">var</span> $found = []
 		$place : <span class="syn-type">U64</span>
 		<span class="syn-keyword">var</span> $place = <span class="syn-number">1</span>
@@ -603,14 +556,8 @@
 			<span class="syn-keyword">if</span> wraps_body(nodes, at) {
 				$found = $found.append({ check: <span class="syn-string">&quot;wrapped_body&quot;</span>, line: node.line, at })
 			}
-			<span class="syn-keyword">if</span> <span class="syn-type">Checks</span>.is_paren_if(nodes, at) {
-				$found = $found.append({ check: <span class="syn-string">&quot;paren_if&quot;</span>, line: node.line, at })
-			}
 			<span class="syn-keyword">if</span> is_else_block(nodes, at) {
 				$found = $found.append({ check: <span class="syn-string">&quot;else_block&quot;</span>, line: node.line, at })
-			}
-			<span class="syn-keyword">if</span> is_lambda_if(nodes, at, source_lines) {
-				$found = $found.append({ check: <span class="syn-string">&quot;lambda_if&quot;</span>, line: node.line, at })
 			}
 			$place = $place + <span class="syn-number">1</span>
 		}
@@ -624,27 +571,6 @@
 	<span class="syn-comment">## Whether a branch is a block, in braces.</span>
 	<span class="syn-name">has_braces</span> : <span class="syn-type">Tree.Node</span> -&gt; <span class="syn-type">Bool</span>
 	<span class="syn-name">has_braces</span> = |node| node.kind == <span class="syn-string">&quot;e-block&quot;</span>
-
-	<span class="syn-comment">## Whether an `else` branch needs no braces added: it has them, or it is</span>
-	<span class="syn-comment">## the next `if` of an `else if`.</span>
-	<span class="syn-name">else_is_braced</span> : <span class="syn-type">Tree.Node</span> -&gt; <span class="syn-type">Bool</span>
-	<span class="syn-name">else_is_braced</span> = |otherwise|
-		<span class="syn-type">Checks</span>.has_braces(otherwise) <span class="syn-keyword">or</span> otherwise.kind == <span class="syn-string">&quot;e-if-then-else&quot;</span>
-
-	<span class="syn-comment">## Whether the node at `at` is an `if` with its condition wholly in</span>
-	<span class="syn-comment">## parentheses, or a branch with no braces.</span>
-	<span class="syn-name">is_paren_if</span> : <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>), <span class="syn-type">U64</span> -&gt; <span class="syn-type">Bool</span>
-	<span class="syn-name">is_paren_if</span> = |nodes, at| {
-		node = <span class="syn-type">Tree</span>.node_at(nodes, at)
-		<span class="syn-keyword">if</span> node.kind != <span class="syn-string">&quot;e-if-then-else&quot;</span> {
-			<span class="syn-type">Bool.False</span>
-		} <span class="syn-keyword">else</span> {
-			condition = <span class="syn-type">Tree</span>.node_at(nodes, <span class="syn-type">Tree</span>.kid_at(node, <span class="syn-number">1</span>))
-			then_branch = <span class="syn-type">Tree</span>.node_at(nodes, <span class="syn-type">Tree</span>.kid_at(node, <span class="syn-number">2</span>))
-			otherwise = <span class="syn-type">Tree</span>.node_at(nodes, <span class="syn-type">Tree</span>.kid_at(node, <span class="syn-number">3</span>))
-			<span class="syn-type">Checks</span>.is_parens(condition) <span class="syn-keyword">or</span> !(<span class="syn-type">Checks</span>.has_braces(then_branch)) <span class="syn-keyword">or</span> !(<span class="syn-type">Checks</span>.else_is_braced(otherwise))
-		}
-	}
 }
 
 <span class="syn-comment">## Whether the node at `at` is the last of its parent&#39;s kids.</span>
@@ -656,7 +582,7 @@
 
 <span class="syn-comment">## Whether parentheses at `at` wrap a whole body. The value of a declaration</span>
 <span class="syn-comment">## counts only over several lines; a statement counts wherever it stands, and</span>
-<span class="syn-comment">## `if`&#39;s branches are paren_if&#39;s and the block&#39;s own.</span>
+<span class="syn-comment">## an `if`&#39;s branches are its own.</span>
 <span class="syn-name">wraps_body</span> : <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>), <span class="syn-type">U64</span> -&gt; <span class="syn-type">Bool</span>
 <span class="syn-name">wraps_body</span> = |nodes, at| {
 	node = <span class="syn-type">Tree</span>.node_at(nodes, at)
@@ -698,33 +624,13 @@
 		_ =&gt; <span class="syn-type">Bool.False</span>
 	}
 }
-
-<span class="syn-comment">## Whether the node at `at` is an `if` that is a lambda&#39;s whole body and</span>
-<span class="syn-comment">## shares its line with what comes before it, which can only be the lambda&#39;s</span>
-<span class="syn-comment">## `|`.</span>
-<span class="syn-name">is_lambda_if</span> : <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>), <span class="syn-type">U64</span>, <span class="syn-type">List</span>(<span class="syn-type">Str</span>) -&gt; <span class="syn-type">Bool</span>
-<span class="syn-name">is_lambda_if</span> = |nodes, at, source_lines| {
-	node = <span class="syn-type">Tree</span>.node_at(nodes, at)
-	<span class="syn-keyword">if</span> node.kind != <span class="syn-string">&quot;e-if-then-else&quot;</span> <span class="syn-keyword">or</span> node.parent == <span class="syn-number">0</span> {
-		<span class="syn-type">Bool.False</span>
-	} <span class="syn-keyword">else</span> <span class="syn-keyword">if</span> <span class="syn-type">Tree</span>.node_at(nodes, node.parent).kind != <span class="syn-string">&quot;e-lambda&quot;</span> <span class="syn-keyword">or</span> !(is_last_kid(nodes, at)) {
-		<span class="syn-type">Bool.False</span>
-	} <span class="syn-keyword">else</span> <span class="syn-keyword">if</span> <span class="syn-type">Checks</span>.is_paren_if(nodes, at) {
-		<span class="syn-type">Bool.False</span>
-	} <span class="syn-keyword">else</span> {
-		line = <span class="syn-type">Text</span>.line_at(source_lines, node.line)
-		before = <span class="syn-type">Text</span>.bytes_of(line, { start: <span class="syn-number">0</span>, count: node.column - <span class="syn-number">1</span> })
-		<span class="syn-type">Text</span>.trim(before) != <span class="syn-string">&quot;&quot;</span>
-	}
-}
 </code></pre>
-<p class="file"><a href="https://github.com/showell/shale/blob/e3c753adf065dc7856e5d49422daf99f9969f91a/cookbook/roc/find_and_remove_extra_parentheses/Edits.roc"><code>cookbook/roc/find_and_remove_extra_parentheses/Edits.roc</code></a>, 344 lines</p>
+<p class="file"><a href="https://github.com/showell/shale/blob/401898d1ad56afcc4a4d5200792306d1dc2d95c5/cookbook/roc/find_and_remove_extra_parentheses/Edits.roc"><code>cookbook/roc/find_and_remove_extra_parentheses/Edits.roc</code></a>, 214 lines</p>
 <pre><code><span class="syn-comment">## The edits that fix one check&#39;s findings in a file, made by the parser&#39;s</span>
 <span class="syn-comment">## spans, and the file&#39;s text with them made. Places in the text are counted</span>
 <span class="syn-comment">## from 1, as Shale&#39;s `sub` counts: an edit at `at` cuts `cut` bytes there and</span>
-<span class="syn-comment">## puts `put` in their place. A span the tree lacks, or two edits that</span>
-<span class="syn-comment">## overlap, is an `Err` saying so, which the caller stops the run with: a</span>
-<span class="syn-comment">## guess here would write braces into the wrong place.</span>
+<span class="syn-comment">## puts `put` in their place. Two edits that overlap are an `Err` saying so,</span>
+<span class="syn-comment">## which the caller stops the run with.</span>
 <span class="syn-keyword">import</span> <span class="syn-type">Checks</span>
 <span class="syn-keyword">import</span> lib.<span class="syn-type">Tree</span>
 
@@ -807,39 +713,9 @@
 	<span class="syn-keyword">if</span> finding.check == <span class="syn-string">&quot;wrapped_body&quot;</span> {
 		inner = <span class="syn-type">Tree</span>.node_at(nodes, <span class="syn-type">Tree</span>.first_kid(node))
 		<span class="syn-type">Ok</span>(bracket_removal(src, node, keeps_break(nodes, node, inner)))
-	} <span class="syn-keyword">else</span> <span class="syn-keyword">if</span> finding.check == <span class="syn-string">&quot;else_block&quot;</span> {
-		<span class="syn-type">Ok</span>(bracket_removal(src, <span class="syn-type">Tree</span>.node_at(nodes, <span class="syn-type">Tree</span>.kid_at(node, <span class="syn-number">3</span>)), <span class="syn-type">Bool.False</span>))
-	} <span class="syn-keyword">else</span> <span class="syn-keyword">if</span> finding.check == <span class="syn-string">&quot;lambda_if&quot;</span> {
-		from = start_of(src, finding.at)?
-		after = before_space(src.text, from)
-		<span class="syn-type">Ok</span>([{ at: after, cut: from - after, put: <span class="syn-string">&quot;\n&quot;</span> }])
 	} <span class="syn-keyword">else</span> {
-		paren_if_edits(src, node)
+		<span class="syn-type">Ok</span>(bracket_removal(src, <span class="syn-type">Tree</span>.node_at(nodes, <span class="syn-type">Tree</span>.kid_at(node, <span class="syn-number">3</span>)), <span class="syn-type">Bool.False</span>))
 	}
-}
-
-<span class="syn-comment">## The edits that take an `if`&#39;s condition out of its parentheses and put</span>
-<span class="syn-comment">## braces around each branch that has none.</span>
-<span class="syn-name">paren_if_edits</span> : <span class="syn-type">Src</span>, <span class="syn-type">Tree.Node</span> -&gt; <span class="syn-type">Try</span>(<span class="syn-type">List</span>(<span class="syn-type">Edits.Edit</span>), <span class="syn-type">Str</span>)
-<span class="syn-name">paren_if_edits</span> = |src, node| {
-	nodes = src.nodes
-	condition_at = <span class="syn-type">Tree</span>.kid_at(node, <span class="syn-number">1</span>)
-	then_at = <span class="syn-type">Tree</span>.kid_at(node, <span class="syn-number">2</span>)
-	otherwise_at = <span class="syn-type">Tree</span>.kid_at(node, <span class="syn-number">3</span>)
-	<span class="syn-keyword">var</span> $edits = []
-	<span class="syn-keyword">if</span> <span class="syn-type">Checks</span>.is_parens(<span class="syn-type">Tree</span>.node_at(nodes, condition_at)) {
-		$edits = $edits.concat(bracket_removal(src, <span class="syn-type">Tree</span>.node_at(nodes, condition_at), <span class="syn-type">Bool.False</span>))
-	}
-	<span class="syn-keyword">if</span> !(<span class="syn-type">Checks</span>.has_braces(<span class="syn-type">Tree</span>.node_at(nodes, then_at))) {
-		$edits = $edits.append(opening_brace(src, then_at, end_of(src, condition_at)?)?)
-		$edits = $edits.append(brace_before_else(src, then_at)?)
-	}
-	<span class="syn-keyword">if</span> !(<span class="syn-type">Checks</span>.else_is_braced(<span class="syn-type">Tree</span>.node_at(nodes, otherwise_at))) {
-		after_else = past_else(src, end_of(src, then_at)?)?
-		$edits = $edits.append(opening_brace(src, otherwise_at, after_else)?)
-		$edits = $edits.append({ at: end_of(src, otherwise_at)?, cut: <span class="syn-number">0</span>, put: <span class="syn-string">&quot; }&quot;</span> })
-	}
-	<span class="syn-type">Ok</span>($edits)
 }
 
 <span class="syn-comment">## Where each line starts in `text`, the first line at 1.</span>
@@ -896,10 +772,6 @@
 <span class="syn-name">has_comment</span> : <span class="syn-type">List</span>(<span class="syn-type">U8</span>), <span class="syn-type">U64</span>, <span class="syn-type">U64</span> -&gt; <span class="syn-type">Bool</span>
 <span class="syn-name">has_comment</span> = |text, from, to| span(text, from, to).contains(<span class="syn-string">&#39;#&#39;</span>)
 
-<span class="syn-comment">## Whether the bytes from `from` on spell `word`.</span>
-<span class="syn-name">spells</span> : <span class="syn-type">List</span>(<span class="syn-type">U8</span>), <span class="syn-type">U64</span>, <span class="syn-type">Str</span> -&gt; <span class="syn-type">Bool</span>
-<span class="syn-name">spells</span> = |text, from, word| span(text, from, from + word.count_utf8_bytes() - <span class="syn-number">1</span>) == word.to_utf8()
-
 <span class="syn-name">is_space</span> : <span class="syn-type">List</span>(<span class="syn-type">U8</span>), <span class="syn-type">U64</span> -&gt; <span class="syn-type">Bool</span>
 <span class="syn-name">is_space</span> = |text, at| {
 	byte = byte_at(text, at)
@@ -936,19 +808,6 @@
 	$place
 }
 
-<span class="syn-comment">## The first place at or past `at` outside white space and comments.</span>
-<span class="syn-name">past_comments</span> : <span class="syn-type">List</span>(<span class="syn-type">U8</span>), <span class="syn-type">U64</span> -&gt; <span class="syn-type">U64</span>
-<span class="syn-name">past_comments</span> = |text, at| {
-	<span class="syn-keyword">var</span> $place = past_space(text, at)
-	<span class="syn-keyword">while</span> byte_at(text, $place) == <span class="syn-string">&#39;#&#39;</span> {
-		<span class="syn-keyword">while</span> $place &lt;= text.len() <span class="syn-keyword">and</span> byte_at(text, $place) != <span class="syn-string">&#39;\n&#39;</span> {
-			$place = $place + <span class="syn-number">1</span>
-		}
-		$place = past_space(text, $place)
-	}
-	$place
-}
-
 <span class="syn-comment">## The edits that take off the brackets at the ends of `node`: the space</span>
 <span class="syn-comment">## inside them goes too, so nothing is left of a line that held a bracket</span>
 <span class="syn-comment">## alone. With `keep_break`, the line break after the opening bracket stays,</span>
@@ -981,88 +840,6 @@
 <span class="syn-name">keeps_break</span> : <span class="syn-type">List</span>(<span class="syn-type">Tree.Node</span>), <span class="syn-type">Tree.Node</span>, <span class="syn-type">Tree.Node</span> -&gt; <span class="syn-type">Bool</span>
 <span class="syn-name">keeps_break</span> = |nodes, node, inner|
 	<span class="syn-type">Tree</span>.node_at(nodes, node.parent).kind != <span class="syn-string">&quot;statements&quot;</span> <span class="syn-keyword">and</span> inner.kind != <span class="syn-string">&quot;e-block&quot;</span>
-
-<span class="syn-name">no_span</span> : <span class="syn-type">Src</span>, <span class="syn-type">Tree.Node</span> -&gt; <span class="syn-type">Try</span>(<span class="syn-type">U64</span>, <span class="syn-type">Str</span>)
-<span class="syn-name">no_span</span> = |src, node| <span class="syn-type">Err</span>(<span class="syn-string">&quot;find_and_remove_extra_parentheses: </span>${src.path}<span class="syn-string">: can&#39;t find the ends of a </span>${node.kind}<span class="syn-string">, which the tree gives no span&quot;</span>)
-
-<span class="syn-comment">## Where the node at `at` starts. Roc&#39;s tree gives a `match` and a unary</span>
-<span class="syn-comment">## operator no span of their own, so their ends are found from the nodes they</span>
-<span class="syn-comment">## hold; any other kind with no span is an `Err`.</span>
-<span class="syn-name">start_of</span> : <span class="syn-type">Src</span>, <span class="syn-type">U64</span> -&gt; <span class="syn-type">Try</span>(<span class="syn-type">U64</span>, <span class="syn-type">Str</span>)
-<span class="syn-name">start_of</span> = |src, at| {
-	node = <span class="syn-type">Tree</span>.node_at(src.nodes, at)
-	<span class="syn-keyword">if</span> node.line != <span class="syn-number">0</span> {
-		<span class="syn-type">Ok</span>(offset_of(src, node.line, node.column))
-	} <span class="syn-keyword">else</span> <span class="syn-keyword">if</span> node.kind != <span class="syn-string">&quot;unary&quot;</span> <span class="syn-keyword">and</span> node.kind != <span class="syn-string">&quot;e-match&quot;</span> {
-		no_span(src, node)
-	} <span class="syn-keyword">else</span> {
-		before = before_space(src.text, start_of(src, <span class="syn-type">Tree</span>.first_kid(node))?)
-		<span class="syn-keyword">if</span> node.kind == <span class="syn-string">&quot;unary&quot;</span> {
-			<span class="syn-type">Ok</span>(before - <span class="syn-number">1</span>)
-		} <span class="syn-keyword">else</span> <span class="syn-keyword">if</span> before &gt; <span class="syn-number">5</span> <span class="syn-keyword">and</span> spells(src.text, before - <span class="syn-number">5</span>, <span class="syn-string">&quot;match&quot;</span>) {
-			<span class="syn-type">Ok</span>(before - <span class="syn-number">5</span>)
-		} <span class="syn-keyword">else</span> {
-			no_span(src, node)
-		}
-	}
-}
-
-<span class="syn-comment">## The place just past the node at `at`.</span>
-<span class="syn-name">end_of</span> : <span class="syn-type">Src</span>, <span class="syn-type">U64</span> -&gt; <span class="syn-type">Try</span>(<span class="syn-type">U64</span>, <span class="syn-type">Str</span>)
-<span class="syn-name">end_of</span> = |src, at| {
-	node = <span class="syn-type">Tree</span>.node_at(src.nodes, at)
-	<span class="syn-keyword">if</span> node.line != <span class="syn-number">0</span> {
-		<span class="syn-type">Ok</span>(offset_of(src, node.end_line, node.end_column))
-	} <span class="syn-keyword">else</span> <span class="syn-keyword">if</span> node.kind == <span class="syn-string">&quot;unary&quot;</span> {
-		end_of(src, <span class="syn-type">Tree</span>.first_kid(node))
-	} <span class="syn-keyword">else</span> <span class="syn-keyword">if</span> node.kind != <span class="syn-string">&quot;e-match&quot;</span> {
-		no_span(src, node)
-	} <span class="syn-keyword">else</span> {
-		branches = <span class="syn-type">Tree</span>.node_at(src.nodes, <span class="syn-type">Tree</span>.kid_at(node, <span class="syn-number">2</span>))
-		closing = past_comments(src.text, end_of(src, <span class="syn-type">Tree</span>.last_kid(branches))?)
-		<span class="syn-keyword">if</span> byte_at(src.text, closing) == <span class="syn-string">&#39;}&#39;</span> {
-			<span class="syn-type">Ok</span>(closing + <span class="syn-number">1</span>)
-		} <span class="syn-keyword">else</span> {
-			no_span(src, node)
-		}
-	}
-}
-
-<span class="syn-comment">## The opening brace of the branch at `at`, on the line of what stands before</span>
-<span class="syn-comment">## it, which ends at `after`, since `roc fmt` keeps a line break before a</span>
-<span class="syn-comment">## brace. A comment there keeps its place after the brace.</span>
-<span class="syn-name">opening_brace</span> : <span class="syn-type">Src</span>, <span class="syn-type">U64</span>, <span class="syn-type">U64</span> -&gt; <span class="syn-type">Try</span>(<span class="syn-type">Edits.Edit</span>, <span class="syn-type">Str</span>)
-<span class="syn-name">opening_brace</span> = |src, at, after| {
-	from = start_of(src, at)?
-	<span class="syn-keyword">if</span> has_comment(src.text, after, from - <span class="syn-number">1</span>) {
-		<span class="syn-type">Ok</span>({ at: after, cut: <span class="syn-number">0</span>, put: <span class="syn-string">&quot; {&quot;</span> })
-	} <span class="syn-keyword">else</span> {
-		<span class="syn-type">Ok</span>({ at: after, cut: from - after, put: <span class="syn-string">&quot; { &quot;</span> })
-	}
-}
-
-<span class="syn-comment">## The place just past the `else` that follows `then_end`.</span>
-<span class="syn-name">past_else</span> : <span class="syn-type">Src</span>, <span class="syn-type">U64</span> -&gt; <span class="syn-type">Try</span>(<span class="syn-type">U64</span>, <span class="syn-type">Str</span>)
-<span class="syn-name">past_else</span> = |src, then_end| {
-	at = past_comments(src.text, then_end)
-	<span class="syn-keyword">if</span> spells(src.text, at, <span class="syn-string">&quot;else&quot;</span>) {
-		<span class="syn-type">Ok</span>(at + <span class="syn-number">4</span>)
-	} <span class="syn-keyword">else</span> {
-		<span class="syn-type">Err</span>(<span class="syn-string">&quot;find_and_remove_extra_parentheses: </span>${src.path}<span class="syn-string">: no `else` where a branch ended&quot;</span>)
-	}
-}
-
-<span class="syn-comment">## The closing brace of a `then` branch, with `else` brought up to it.</span>
-<span class="syn-name">brace_before_else</span> : <span class="syn-type">Src</span>, <span class="syn-type">U64</span> -&gt; <span class="syn-type">Try</span>(<span class="syn-type">Edits.Edit</span>, <span class="syn-type">Str</span>)
-<span class="syn-name">brace_before_else</span> = |src, at| {
-	to = end_of(src, at)?
-	next_word = past_space(src.text, to)
-	<span class="syn-keyword">if</span> spells(src.text, next_word, <span class="syn-string">&quot;else&quot;</span>) {
-		<span class="syn-type">Ok</span>({ at: to, cut: next_word - to, put: <span class="syn-string">&quot; } &quot;</span> })
-	} <span class="syn-keyword">else</span> {
-		<span class="syn-type">Ok</span>({ at: to, cut: <span class="syn-number">0</span>, put: <span class="syn-string">&quot; }&quot;</span> })
-	}
-}
 </code></pre>
 <h2 class="code">Shale original</h2>
 <p class="file"><a href="https://github.com/showell/shale/blob/95f59de8af6ce8402305b2f3c9c5a2b6978e13b1/cookbook/roc/find_extra_parens.shale"><code>cookbook/roc/find_extra_parens.shale</code></a>, 442 lines, at <code>95f59de8</code></p>
