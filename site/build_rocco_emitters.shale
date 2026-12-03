@@ -1,3 +1,7 @@
+-- FROZEN (2026-12-03): the article is marked out of date, since Rocco v0.17.1
+-- made Emitters Scene nodes and the code it quotes is gone; check.shale no
+-- longer runs this, and the page is edited by hand until it is rewritten.
+--
 -- This script writes the Rocco Emitters article, site/web/rocco-emitters/index.html:
 -- how Safari Walk's dust devil is built on Rocco's Emitters, as a walkthrough
 -- a reader can follow to build a particle source of their own. The prose is
