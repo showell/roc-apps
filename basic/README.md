@@ -23,8 +23,10 @@ control ladder (below) finds each one.
 The interpreter is `basic/roc/`: `Parse.roc` reads a listing, `Machine.roc`
 runs it, and `BasicRun.roc` is `basic-run`, the command. The page is
 `basic/web/`, on the platform and host in `basic/wasm/`; `basic/build.sh`
-builds it. The scripts beside this README run, time and grade the corpora;
-each says what it does in its header.
+builds it. The page's example programs are the `SAMPLES` object in
+`basic/web/basic.html`, and `basic/page_check.mjs` holds each one to its
+status and output; a new sample goes in both. The scripts beside this README
+run, time and grade the corpora; each says what it does in its header.
 
 ## The doors
 
