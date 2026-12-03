@@ -357,9 +357,15 @@ see("a sample, picked, runs", finished(
   " 7             49            343", " 8             64            512", " 9             81            729",
   " 10            100           1000"));
 
+// The count squares.roc (roc-js-interpreter's x86/squares) gives this map.
+pick("Advent of Code: squares of trees");
+await settle();
+see("the squares of trees, counted", finished(" 9 SQUARES"));
+
 // Each sample gets the same 40 turns. One that hasn't finished by then is held
 // as running, and Stop ends it.
 const SAMPLES = {
+  "Advent of Code: squares of trees": "finished ✓",
   "Counting forever": "running",
   "Eight queens": "running",
   "Fibonacci": "finished ✓",
