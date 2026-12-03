@@ -59,6 +59,26 @@ the code should read.
   output or the git log actually says before you claim anything.
 - **Keep history out of the code.** Comments say what holds and why, in
   the present tense. How it got that way goes in the commit message.
+- **Remove the cause; don't mask it.** A tolerant reader over a wrong
+  shape, a quiet default for a case that "can't happen", or a test
+  rewritten to match a broken result each hide the bug and move it
+  somewhere harder to find. We own every layer, so when one layer's shape
+  is wrong, change its producers and consumers together.
+- **Name what's allowed, and refuse the rest.** A guard, checker or
+  validator holds an allow-list, never a list of what to refuse: the
+  language or the input always has another spelling the refusals missed.
+  Watch for a deny-list in disguise. If forgetting to list something lets
+  it through, the list is a deny-list, even when each entry says what it
+  allows. The fix moves the allow-list up a level. In KavaScript's checker
+  (roc-js-interpreter), allow-listing what each conversion site takes
+  still let through the sites nobody listed, and the answer was a
+  signature for every built-in the typed code may call.
+- **One home for each fact.** A rule or a number lives in one place, and
+  every user asks that place. A copy that restates it drifts, and the
+  drift is the bug. Fix it by deleting the copies, not by syncing them.
+- **No action at a distance.** Put a fact or an instruction where it acts:
+  a marker on the line rather than "see line 42", a fact carried with the
+  value it describes rather than worked out again in a later layer.
 
 ## 1. Your Roc knowledge is out of date
 
@@ -190,7 +210,7 @@ a problem you find is yours to fix, or to raise with Steve.
    Run all of it, not a hand-picked
    part, and read how many things ran (§6). When you change a gate,
    plant the fault it should catch, see it go red, and take the plant out.
-4. **No skips, no allowlists, no ratchets.** A check that can't run fails;
+4. **No skips, no exemption lists, no ratchets.** A check that can't run fails;
    it isn't skipped. A hunt is held at zero findings, not at today's count,
    and a test count is held exactly, not to a floor. Where an exception is
    truly necessary, it is named singly in the gate, beside its reason, and
