@@ -569,6 +569,11 @@ Read it before writing a loop that stores into a list or a record.
   accumulator loop, not by concatenating onto a recursion or with
   `List.concat(acc, [x])`, which the notes measure at about 50 times
   slower.
+- **Start an accumulator at its size when you know the size.** A loop that
+  appends a count it knows ahead of time starts from
+  `List.with_capacity(count)`, so the list is allocated once rather than
+  grown as it fills. lib's `ConvexCut.roc`, safari's `DepthSort.roc` and
+  Delivery's `RoadGraph.roc` build their lists this way.
 - **To tell a copy from a write, hold the writes fixed and vary the
   size.** Flat time means in place; time linear in the size means a copy.
   One number says nothing. Allocations are measured the same way:

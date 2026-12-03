@@ -360,6 +360,10 @@ Roc's own rules are in the langref's
   stepped float (below) stays a `var` and a `while`. Recursion stays where it
   says more than a loop: walking a list by pattern, or a merge. Recursion
   that only counts or only builds a list is a loop, and needs no worker.
+- **A numeral whose type nothing else fixes gets its type at the literal.**
+  A counter is `var $count = 0.U64`, as book_builder's `Diagrams.roc` writes
+  it, not a `0` left for inference to settle. Inference can settle on `Dec`
+  and print `10.0` where `10` was meant (the method-call rule above).
 - **A pure function that takes only `{}` is a constant.** `empty_cart : Cart`
   says what it is; `empty_cart : {} -> Cart` makes every caller write
   `empty_cart({})` for a value that never changes. One stays a function: a
@@ -904,6 +908,14 @@ is the base; these rules sharpen it.
   ```roc
   Err(_) => crash "Html.fill: a template has more {s} slots than values"
   ```
+- **A conversion that narrows a number or changes its sign says what happens
+  out of range.** A value from outside uses the `_try` form and tags the
+  failure. A value that can't be out of range uses `_try` with
+  `?? crash "..."` and the reason, as chess_kit's `ChessBoard.square_at`
+  does. `_wrap` is kept for places where wrapping is the meaning: a hash, a
+  bit mask, a random generator. A negative index wrapped into a huge one is a
+  placeholder (below). BASIC and Dog Park still convert indexes with
+  `_wrap`; they move onto this rule as a change of their own.
 - **A case that *can* happen keeps its handling: an error tag, not a crash.**
   User data, a file on disk, the end of a walk.
 - **A function that makes one thing answers that thing, not a list of it.**
