@@ -1,4 +1,4 @@
-published 2026-11-18T17:47:35Z
-roc nightly-2026-11-03-34bd006
-roc-apps 508ef62f
-sha256 ea3a50573df64cac  935054 bytes  basic.wasm
+published 2026-12-03T17:31:00Z
+roc 0.1.0_RC1
+roc-apps 125ccdcb
+sha256 e09158a09c660e65  764154 bytes  basic.wasm
