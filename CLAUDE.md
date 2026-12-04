@@ -361,6 +361,11 @@ claim: read how many ran.
 - **Nothing is skipped.** A test that can't run is a failure, not a skip,
   and there is no list of known failures or slow tests left out. Where one
   is truly necessary, see §3.
+- **Every test passes, always.** A test that starts failing is fixed at
+  once, most of the time, or retired, named in the commit with why its point
+  no longer earns its keep. It is never left red, and no check holds a count
+  of failures or a growing list of exceptions. Losing a little coverage costs
+  less than a suite that is always being ratcheted back to green.
 - **`roc test` counts your path dependencies' expects too.** roc-chat's run
   includes roc-markdown's, so the total moves with the sibling checkout.
   verify counts only files under the repo's own root. Recent nightlies name
