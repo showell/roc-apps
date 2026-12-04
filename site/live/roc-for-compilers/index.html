@@ -53,11 +53,11 @@
 <li>compile-time kernels, each held by valgrind instruction counts at sizes n through 8n;</li>
 <li>a comment in the WebAssembly lowering explaining why a loop is a <code>while</code> rather than a <code>for</code> over a range: in the dev build, every step of the <code>for</code> cost thousands of instructions.</li>
 </ul>
-<p>In Rust or OCaml, most of these are visible in the code: a <code>.clone()</code>, a <code>ref</code>, an array you own. Here they're found by measurement after the fact. A small example from the same refactor: in the dev build, calling one shared function per instruction cost 0.3% more lowering work than the inline matches it replaced, and caching its results in a record cost more still, because records are copied around the field that changes. "One home for each fact" and "the compile must not get slower" pulled against each other in a way the source didn't show. That's the biggest tax.</p>
+<p>In Rust or OCaml, most of these are visible in the code: a <code>.clone()</code>, a <code>ref</code>, an array you own. Here they're found by measurement after the fact. A small example from the same refactor: in the dev build, calling one shared function per instruction cost 0.3% more lowering work than the inline matches it replaced, and caching its results in a record cost more still, because records are copied around the field that changes. "One home for each fact" and "the compile must not get slower" pulled against each other in a way the source didn't show. Both of these are dev-build measurements. We couldn't measure the WebAssembly compiler's release build, because of a crash described in point 2. That's the biggest tax.</p>
 <p><strong>2. The compiler is young.</strong></p>
 <ul>
-<li>The pinned compiler segfaulted, in a step called "post-check boxy_lowering", when a refactor changed 29 function signatures at once. It handled 6, 14 and 20 fine.</li>
-<li>The same pinned compiler also segfaults, in "post-check monotype", building the WebAssembly compiler with optimizations on. So our rule that the optimized build is held strictly can't be checked for that compiler at all; we only learned this while measuring a refactor.</li>
+<li>The pinned compiler segfaulted, in a step called "post-check boxy_lowering", during a refactor that changed 29 function signatures at once. We haven't reduced it yet, or checked it against a newer nightly.</li>
+<li>The same pinned compiler also segfaults, in "post-check monotype", building the WebAssembly compiler with optimizations on. So our rule that the optimized build is held strictly can't be checked for that compiler at all; we only learned this while measuring a refactor. It too is not yet reduced, or checked against a newer nightly.</li>
 <li>We pin a compiler per repository, move pins lazily, and keep "is it already fixed upstream?" as a habit.</li>
 <li>Most of the Roc in a language model's training is the old compiler's. Agents write outdated syntax unless they're steered.</li>
 <li>The compiler's cache had grown to 40 GB on our build machine before we cleared it.</li>
@@ -66,7 +66,6 @@
 <p><strong>3. Opacity is per module, so the type system decides your module layout.</strong> An opaque type nested inside a module's block is fully open to the rest of that module. To make one checked-value type really opaque, it had to move to its own module. And since the type-checking module imports that new module, the new module can't import the type checker back, so the type had to become generic. That ended well, but the shape was forced by the language, not chosen.</p>
 <p><strong>4. Missing conveniences a compiler leans on.</strong></p>
 <ul>
-<li>Our bytecode instruction type has no <code>==</code>, so a test comparing two instruction lists compared text forms instead.</li>
 <li>There's no coverage tool for our pinned compiler, so a review of our test strategy had to estimate which inputs reach which compiler paths.</li>
 <li>There's no debugger worth using and no profiler integration. valgrind is how we see anything.</li>
 <li>The standard library is small, and we keep our own helpers.</li>
@@ -87,7 +86,7 @@
 
 <h2>The verdict</h2>
 <p>For a compiler on its merits alone, OCaml or Rust would be cheaper today. OCaml in particular is the classic compiler language for good reasons: sum types plus visible mutation, a mature compiler, and fast builds.</p>
-<p>But this project's purpose includes Roc: a book about building it, races between Roc programs and their KavaScript twins, and Roc used at scale. The quality has held up: the bugs we find are in the language rules we wrote, not in our Roc. So the recommendation is to stay with Roc, and keep paying the tax down where it's cheapest:</p>
+<p>But this project's purpose includes Roc: a book about building it, races between Roc programs and their KavaScript twins, and Roc used at scale. The correctness bugs we find are mostly in the language rules we wrote; the bugs in our Roc are mostly about performance (point 1). So the recommendation is to stay with Roc, and keep paying the tax down where it's cheapest:</p>
 <ul>
 <li>copies held by lints and by instruction-counted compile-time kernels, as we do now;</li>
 <li>the largest modules split by concern, which has started;</li>
