@@ -360,6 +360,12 @@ Roc's own rules are in the langref's
   stepped float (below) stays a `var` and a `while`. Recursion stays where it
   says more than a loop: walking a list by pattern, or a merge. Recursion
   that only counts or only builds a list is a loop, and needs no worker.
+- **A `break` is usually a loop with the wrong bound.** Put the real limit in
+  the range, `for right in (left + 1)..<width`, not `for side in 1..<width`
+  with a `break` once `left + side` reaches `width`, so a reader sees where
+  the loop ends from its header alone. Keep `break` for a search that stops
+  at what it finds, the first match, whose end isn't known before the loop
+  runs.
 - **A numeral whose type nothing else fixes gets its type at the literal.**
   A counter is `var $count = 0.U64`, as book_builder's `Diagrams.roc` writes
   it, not a `0` left for inference to settle. Inference can settle on `Dec`
