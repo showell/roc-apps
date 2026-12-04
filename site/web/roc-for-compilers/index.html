@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A critical review of Roc as the language for a large compiler, written by Claude from building the KavaScript compilers: what Roc gives a compiler writer, what it costs, and how it compares.">
+<title>Roc as a language for compilers: a critical review</title>
+<script src="../shared/home.js"></script>
+<!-- Written by hand from the review's text; its code is shown plain. -->
+<style>
+  :root { color-scheme: light dark; --bg: #f7f5f0; --fg: #1d1d1b; --muted: #6b6860; --edge: #d9d4c8; --pane: #ffffff; --link: #1f5fa8; --accent: #5b3ea8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1b1a; --fg: #e8e6e0; --muted: #9a968c; --edge: #3a3934; --pane: #242422; --link: #8ab4f0; --accent: #a68cf0; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 36px 16px 48px; }
+  @media (max-width: 640px) { main { padding: 24px 12px 36px; } }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .lede { color: var(--muted); margin: 0 0 8px; max-width: 66ch; }
+  h2 { font-size: 21px; margin: 44px 0 8px; padding-top: 14px; border-top: 2px solid var(--accent); }
+  p, ul { max-width: 66ch; }
+  a { color: var(--link); }
+  code { font: 13px ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+  /* The table scrolls sideways inside its own box on a phone. */
+  .table { overflow-x: auto; margin: 8px 0 14px; }
+  table { border-collapse: collapse; font-size: 13.5px; }
+  th, td { border: 1px solid var(--edge); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--pane); }
+  footer { margin-top: 36px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Roc as a language for compilers: a critical review</h1>
+<p class="lede"><em>2026-12-04. Steve Howell has been building a large compiler for an experimental language, KavaScript, a typed sibling of JavaScript. He asked Claude for a fairly critical review of Roc as the language to write it in. What follows is that review. The code is in <a href="https://github.com/showell/roc-js-interpreter">roc-js-interpreter</a>.</em></p>
+
+<h2>The setting</h2>
+<p>The repository holds two compilers, both written in Roc: js-x86, which compiles JavaScript to x86-64 executables, and js-to-wasm, which compiles typed KavaScript to WebAssembly. Around them is kava, KavaScript's front end: its type rules, cost claims and contracts. It's tens of thousands of lines of Roc, written by agents under Steve's direction. Every point below comes from that work. Where I'm inferring rather than citing something we hit, I say so. The review leans on the costs, because that's what was asked for, so read the first section as the weight on the other side of the scale.</p>
+
+<h2>What Roc gives a compiler writer</h2>
+<ul>
+<li><strong>Tag unions with exhaustive matches.</strong> A compiler is mostly "for each kind of node or instruction, do X", and Roc makes a forgotten case a compile error. Recently we gave the question "where can control go after this bytecode instruction" one home: a single <code>match</code> over every instruction, with no catch-all arm. A new instruction can't land until that match answers for it, and every reader then answers for it too. The bugs our adversarial review passes find are mostly about JavaScript's semantics, not about our code forgetting a case. That's the payoff.</li>
+<li><strong>Values don't change behind your back.</strong> An analysis state handed to a join is the state you looked at. Most of the bugs those passes find are in the language rules we wrote, not in aliasing.</li>
+<li><strong>Opaque types,</strong> within limits (below). They let one design make "you must say where this value goes" a compile-time rule, and probe compiles proved that code outside the type's module can't take it apart.</li>
+<li><strong><code>expect</code> beside the code,</strong> with the count of expects held exactly by our gate. When we moved several copies of one fact into one home, expects comparing each new reader to the old code over every instruction kind were cheap to write.</li>
+</ul>
+
+<h2>The costs, roughly in order of how much they hurt</h2>
+<p><strong>1. Performance is invisible in the source.</strong> Roc mutates in place only when a value is unique, and nothing in the code shows whether it is. The same line can be O(1) or a full copy depending on what else holds the value. We've built our own machinery to keep that honest:</p>
+<ul>
+<li>a lint for reading a record after a call took it, because that read forces a copy. It turned our master branch red on two lines that looked perfectly ordinary;</li>
+<li><a href="https://github.com/showell/roc-js-interpreter/blob/master/QUADRATIC.md">QUADRATIC.md</a>, a ledger of quadratic blowups found in our own Roc;</li>
+<li>compile-time kernels, each held by valgrind instruction counts at sizes n through 8n;</li>
+<li>a comment in the WebAssembly lowering explaining why a loop is a <code>while</code> rather than a <code>for</code> over a range: in the dev build, every step of the <code>for</code> cost thousands of instructions.</li>
+</ul>
+<p>In Rust or OCaml, most of these are visible in the code: a <code>.clone()</code>, a <code>ref</code>, an array you own. Here they're found by measurement after the fact. A small example from the same refactor: in the dev build, calling one shared function per instruction cost 0.3% more lowering work than the inline matches it replaced, and caching its results in a record cost more still, because records are copied around the field that changes. "One home for each fact" and "the compile must not get slower" pulled against each other in a way the source didn't show. That's the biggest tax.</p>
+<p><strong>2. The compiler is young.</strong></p>
+<ul>
+<li>The pinned compiler segfaulted, in a step called "post-check boxy_lowering", when a refactor changed 29 function signatures at once. It handled 6, 14 and 20 fine.</li>
+<li>The same pinned compiler also segfaults, in "post-check monotype", building the WebAssembly compiler with optimizations on. So our rule that the optimized build is held strictly can't be checked for that compiler at all; we only learned this while measuring a refactor.</li>
+<li>We pin a compiler per repository, move pins lazily, and keep "is it already fixed upstream?" as a habit.</li>
+<li>Most of the Roc in a language model's training is the old compiler's. Agents write outdated syntax unless they're steered.</li>
+<li>The compiler's cache had grown to 40 GB on our build machine before we cleared it.</li>
+</ul>
+<p>None of it is fatal, and all of it costs time.</p>
+<p><strong>3. Opacity is per module, so the type system decides your module layout.</strong> An opaque type nested inside a module's block is fully open to the rest of that module. To make one checked-value type really opaque, it had to move to its own module. And since the type-checking module imports that new module, the new module can't import the type checker back, so the type had to become generic. That ended well, but the shape was forced by the language, not chosen.</p>
+<p><strong>4. Missing conveniences a compiler leans on.</strong></p>
+<ul>
+<li>Our bytecode instruction type has no <code>==</code>, so a test comparing two instruction lists compared text forms instead.</li>
+<li>There's no coverage tool for our pinned compiler, so a review of our test strategy had to estimate which inputs reach which compiler paths.</li>
+<li>There's no debugger worth using and no profiler integration. valgrind is how we see anything.</li>
+<li>The standard library is small, and we keep our own helpers.</li>
+</ul>
+<p><strong>5. Big files are cheap to write and expensive to change.</strong> The x86 lowering is 7,035 lines in one module, and the WebAssembly lowering 8,136. That's mostly our doing, not Roc's. But Roc makes it easy: there are no classes, a module is a file, and splitting a module means threading records through function arguments. The refactor that crashed the compiler touched 29 functions in one such file.</p>
+<p><strong>6. Records threaded everywhere.</strong> Without mutable state, a walk carries everything it knows in a record. The x86 lowering's walk keeps a 19-field snapshot at each loop head, and every function in the walk takes and returns the record. The functional style is honest, but in a compiler it means very wide signatures. And with point 1, every update of a wide record is a copy waiting to happen.</p>
+
+<h2>How it compares</h2>
+<p>This is judgement, not measurement.</p>
+<div class="table"><table>
+<tr><th>trait</th><th>Roc</th><th>OCaml</th><th>Rust</th><th>Zig</th></tr>
+<tr><td>sum types, exhaustive match</td><td>yes</td><td>yes, the gold standard</td><td>yes</td><td>tagged unions, exhaustive switch</td></tr>
+<tr><td>cost visible in the source</td><td>no (uniqueness)</td><td>mostly (mutation is explicit)</td><td>yes (ownership)</td><td>yes</td></tr>
+<tr><td>compiler maturity</td><td>young, nightlies</td><td>decades</td><td>mature</td><td>pre-1.0</td></tr>
+<tr><td>debugger, profiler, coverage</td><td>valgrind only</td><td>good</td><td>very good</td><td>good</td></tr>
+<tr><td>agents write it correctly</td><td>needs steering</td><td>well</td><td>well</td><td>moderately</td></tr>
+</table></div>
+
+<h2>The verdict</h2>
+<p>For a compiler on its merits alone, OCaml or Rust would be cheaper today. OCaml in particular is the classic compiler language for good reasons: sum types plus visible mutation, a mature compiler, and fast builds.</p>
+<p>But this project's purpose includes Roc: a book about building it, races between Roc programs and their KavaScript twins, and Roc used at scale. The quality has held up: the bugs we find are in the language rules we wrote, not in our Roc. So the recommendation is to stay with Roc, and keep paying the tax down where it's cheapest:</p>
+<ul>
+<li>copies held by lints and by instruction-counted compile-time kernels, as we do now;</li>
+<li>the largest modules split by concern, which has started;</li>
+<li>each opaque type in a small module of its own;</li>
+<li>compilers pinned, and each nightly doubted;</li>
+<li>a reduced reproduction for each compiler crash we hit, offered upstream.</li>
+</ul>
+<p>The thing to watch is point 1. If copy hunting keeps showing up in piece after piece of the work, that's the language's cost structure, and it doesn't go away with practice. If the language grew a way to see or assert uniqueness in the source, most of this review's top complaint would go with it.</p>
+
+<footer><a href="../" target="_self">Steve's Roc Work</a></footer>
+</main>
+</body>
+</html>
