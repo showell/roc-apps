@@ -91,6 +91,15 @@ the code should read.
 - **No action at a distance.** Put a fact or an instruction where it acts:
   a marker on the line rather than "see line 42", a fact carried with the
   value it describes rather than worked out again in a later layer.
+- **Fair fights.** A benchmark compares compilers, so its contestants are
+  made equivalent before the first race: the same algorithm, data layout,
+  loop and test order, and inputs arriving the same way. A difference the
+  languages don't force is fixed, not disclosed; a forced one is named up
+  front. Each contestant's fixed cost (process start, loading, JIT
+  warm-up), measured by runs that do little work, is reported beside the
+  race, and the work is sized so the fixed cost is under 1% of the faster
+  contestant's time, as the fib race runs long for this reason. A warm-up
+  round that starts a new process warms the box, not the contestant.
 
 ## 1. Your Roc knowledge is out of date
 
