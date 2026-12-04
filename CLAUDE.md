@@ -99,7 +99,11 @@ the code should read.
   warm-up), measured by runs that do little work, is reported beside the
   race, and the work is sized so the fixed cost is under 1% of the faster
   contestant's time, as the fib race runs long for this reason. A warm-up
-  round that starts a new process warms the box, not the contestant.
+  round that starts a new process warms the box, not the contestant. A
+  timed race runs on a clean box (no lanes, agents, gates or builds), each
+  contestant pinned to one core at normal priority (nice 0), so it has that
+  whole CPU; nicing a contestant only makes it wait whenever anything else
+  runs.
 
 ## 1. Your Roc knowledge is out of date
 
