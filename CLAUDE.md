@@ -58,6 +58,11 @@ the code should read.
   is kept. Before a rule a checker trusts is built, its design faces a
   cold reviewer. Never state a cause you haven't measured or read in the
   record.
+- **Types and names before the guts.** Settle a change's types and its
+  names before writing the code that fills them in. When the code shows a
+  type has the wrong shape (a `Str` or `Bool` standing in for a tag, a
+  state that can't happen but can be written), fix the type then, rather
+  than working around it.
 - **Make a failure loud.** A check that can't run fails; it doesn't skip.
   A fallback nobody chose is a bug, and so is a warning left standing.
 - **Prove the check can see.** A test, a lint or a judge counts only once
