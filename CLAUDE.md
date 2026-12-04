@@ -51,6 +51,13 @@ the code should read.
 
 **The habits under all of it:**
 
+- **Precise work, right the first time.** Hurried work turns into debt
+  fast, and paying it back costs more than doing the work carefully would
+  have. Every decision gets the same care: a name, an algorithm, where a
+  module goes, how complete a refactor is, and whether each habit below
+  is kept. Before a rule a checker trusts is built, its design faces a
+  cold reviewer. Never state a cause you haven't measured or read in the
+  record.
 - **Make a failure loud.** A check that can't run fails; it doesn't skip.
   A fallback nobody chose is a bug, and so is a warning left standing.
 - **Prove the check can see.** A test, a lint or a judge counts only once
