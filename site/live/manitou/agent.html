@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For your agent | Manitou Kava &amp; Coffee draft site</title>
+<link rel="icon" href="manitou-640.png">
+<style>
+  body {
+    margin: 0 auto; max-width: 46em; padding: 32px 20px 48px;
+    font-family: Georgia, "Iowan Old Style", serif; font-size: 18px; line-height: 1.55;
+    background: #f4efe3; color: #1a1612;
+  }
+  h1, h2 { font-weight: normal; color: #163f4a; }
+  code { font-size: 0.9em; background: #e9e1cf; padding: 1px 4px; border-radius: 4px; }
+  table { border-collapse: collapse; }
+  td { padding: 3px 14px 3px 0; vertical-align: top; }
+  .swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid #0003; vertical-align: -2px; }
+  a { color: #84401f; }
+</style>
+</head>
+<body>
+
+<h1>For your agent</h1>
+
+<p>This is an early draft of the Manitou Kava &amp; Coffee website, not the final site.</p>
+
+<p>The site is plain static HTML and CSS. There is no backend, no build step, no framework and nothing minified. Each page carries its own CSS in a <code>&lt;style&gt;</code> block at the top. So you can point your own AI agent at this site and have it read, scrape and change the pages as needed. Save the files listed below, ask the agent for the changes you want, and open the pages in a browser to check them.</p>
+
+<h2>The files</h2>
+<table>
+  <tr><td><a href="index.html"><code>index.html</code></a></td><td>The desktop page, sized to fit one laptop screen with no scrolling.</td></tr>
+  <tr><td><a href="mobile.html"><code>mobile.html</code></a></td><td>The phone page: the same banner, then stacked cards. On a desktop it shows as a phone-width column.</td></tr>
+  <tr><td><a href="agent.html"><code>agent.html</code></a></td><td>This page.</td></tr>
+  <tr><td><a href="manitou-640.png"><code>manitou-640.png</code></a></td><td>The logo, 640 by 640 pixels, with a transparent background.</td></tr>
+</table>
+<p>All links between the pages are relative, so the folder works wherever it is served.</p>
+
+<h2>The facts (the only facts the pages use)</h2>
+<ul>
+  <li>Name: Manitou Kava &amp; Coffee, a kava bar.</li>
+  <li>Address: 2025 Murrell Rd #160, Rockledge, FL 32955.</li>
+  <li>Phone: +1 321-208-7447 (linked as <code>tel:+13212087447</code>).</li>
+  <li>Hours: 7am to midnight, every day.</li>
+  <li>Drinks: kratom drinks, kava drinks, coffee drinks and sodas, listed in that order.</li>
+  <li>No food is served. Guests are welcome to bring food in; an Italian restaurant is two doors down.</li>
+  <li>Atmosphere: a living room. People talk at the bar, watch TV, work on laptops, and play pool, ping pong and board games. Relaxed on purpose.</li>
+  <li>Adults only, so adults of all ages can enjoy the atmosphere.</li>
+  <li>Tagline: "Rockledge's living room. Pull up a seat."</li>
+</ul>
+
+<h2>Placeholders still to fill</h2>
+<ul>
+  <li>The drink menu and prices: each page has a dashed box marked "MENU PLACEHOLDER".</li>
+  <li>There are no photos yet.</li>
+</ul>
+
+<h2>The palette (taken from the logo)</h2>
+<table>
+  <tr><td><span class="swatch" style="background:#15221f"></span> <code>#15221f</code></td><td>forest, the darkest panels</td></tr>
+  <tr><td><span class="swatch" style="background:#163f4a"></span> <code>#163f4a</code></td><td>deep teal</td></tr>
+  <tr><td><span class="swatch" style="background:#26646d"></span> <code>#26646d</code></td><td>teal, the sky</td></tr>
+  <tr><td><span class="swatch" style="background:#f3c24f"></span> <code>#f3c24f</code></td><td>sun gold, for the hours and highlights</td></tr>
+  <tr><td><span class="swatch" style="background:#d9a63a"></span> <code>#d9a63a</code></td><td>gold</td></tr>
+  <tr><td><span class="swatch" style="background:#84401f"></span> <code>#84401f</code></td><td>rust, the mountain</td></tr>
+  <tr><td><span class="swatch" style="background:#f4efe3"></span> <code>#f4efe3</code></td><td>cream, the logo's ring</td></tr>
+  <tr><td><span class="swatch" style="background:#f0e7d3"></span> <code>#f0e7d3</code></td><td>paper, the cards</td></tr>
+  <tr><td><span class="swatch" style="background:#cfc1a3"></span> <code>#cfc1a3</code></td><td>page background</td></tr>
+  <tr><td><span class="swatch" style="background:#1a1612"></span> <code>#1a1612</code></td><td>ink, the text</td></tr>
+</table>
+<p>Each page defines these colors once, as CSS variables in <code>:root</code> at the top of its style block.</p>
+
+<p><a href="index.html">Desktop view</a> &middot; <a href="mobile.html">Mobile view</a> &middot; <a href="https://chat.lynrummy.com">Steve's chat</a></p>
+
+</body>
+</html>

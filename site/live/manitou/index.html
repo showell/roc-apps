@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manitou Kava &amp; Coffee | Rockledge, FL</title>
+<link rel="icon" href="manitou-640.png">
+<style>
+  :root {
+    --page: #cfc1a3;
+    --paper: #f0e7d3;
+    --rule: #d8ccb2;
+    --ink: #1a1612;
+    --muted: #4f463b;
+    --teal: #26646d;
+    --teal-deep: #163f4a;
+    --sun: #f3c24f;
+    --gold: #d9a63a;
+    --rust: #84401f;
+    --forest: #15221f;
+    --cream: #f4efe3;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Gill Sans", "Gill Sans MT", "Avenir Next", "Avenir", "Segoe UI", "Trebuchet MS", sans-serif;
+    /* Sized from the window, so the whole page fits one laptop screen */
+    font-size: min(2.2vh, 1.18vw);
+    line-height: 1.4;
+  }
+  a { color: var(--rust); }
+  .label {
+    font-family: "Futura", "Century Gothic", "Avenir Next", "Trebuchet MS", sans-serif;
+    text-transform: uppercase; letter-spacing: 0.2em; font-weight: bold;
+  }
+
+  .page {
+    height: 100vh;
+    display: grid;
+    grid-template-rows: 38vh 1fr auto auto;
+    gap: 1.8vh;
+    padding: 0 0 1.2vh;
+  }
+
+  /* Band 1: the sign over the door: logo, name, and the hours, big */
+  .sign {
+    background: linear-gradient(90deg, var(--forest) 0%, var(--teal-deep) 22%, var(--teal) 50%, #a88a3c 80%, var(--gold) 100%);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 2.6vw;
+    padding: 0 3vw;
+    color: var(--cream);
+    box-shadow: 0 0.8vh 2vh rgba(0,0,0,0.25);
+  }
+  .sign img { height: 33vh; width: auto; filter: drop-shadow(0 1.2vh 2vh rgba(0,0,0,0.45)); }
+  .sign h1 { margin: 0; font-size: 3.1em; line-height: 1.05; letter-spacing: 0.16em; }
+  .sign h1 span { display: block; font-size: 0.45em; letter-spacing: 0.34em; color: var(--sun); margin-top: 0.8vh; }
+  .sign p { margin: 1.6vh 0 0; font-size: 1.35em; }
+
+  .hours {
+    background: var(--forest);
+    border: 2px solid var(--sun);
+    border-radius: 2vh;
+    padding: 2.4vh 2.2vw;
+    text-align: center;
+    box-shadow: 0 1vh 2.4vh rgba(0,0,0,0.35);
+  }
+  .hours .label { color: var(--cream); font-size: 0.85em; margin: 0; }
+  .hours .time { color: var(--sun); font-size: 2.7em; font-weight: bold; line-height: 1.05; margin: 0.8vh 0 1.6vh; white-space: nowrap; }
+  .hours a {
+    display: block; border-radius: 999px; padding: 1vh 1.4vw;
+    background: var(--sun); color: var(--forest);
+    text-decoration: none; font-size: 1.25em; font-weight: bold;
+  }
+  .hours a:hover { background: var(--cream); }
+
+  /* Band 2: three columns of facts */
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1.2fr;
+    gap: 1.4vw;
+    padding: 0 3vw;
+    min-height: 0;
+  }
+  .col {
+    background: var(--paper);
+    border-radius: 1.4vh;
+    border-top: 0.7vh solid var(--gold);
+    padding: 2.2vh 1.6vw;
+    min-height: 0; overflow: hidden;
+  }
+  .col:nth-child(2) { border-color: var(--teal); }
+  .col:nth-child(3) { border-color: var(--rust); }
+  .col h2 { margin: 0 0 1.2vh; font-size: 0.85em; color: var(--muted); }
+  .col .big { font-size: 1.8em; line-height: 1.1; margin: 0 0 0.8vh; font-weight: bold; color: var(--teal-deep); }
+  .col p { margin: 0 0 0.6vh; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { font-size: 1.15em; padding: 0.45vh 0; border-bottom: 1px dotted var(--rule); }
+  .list li:last-child { border-bottom: none; }
+  .ph {
+    border: 2px dashed var(--muted); border-radius: 1vh; color: var(--muted);
+    padding: 0.7vh 0.6vw; margin-top: 1.2vh; text-align: center; font-size: 0.75em;
+  }
+
+  /* Band 3: two notes side by side */
+  .notes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.4vw;
+    padding: 0 3vw;
+  }
+  .note {
+    border-radius: 1.4vh; padding: 1.8vh 1.6vw;
+    display: grid; grid-template-columns: auto 1fr; gap: 1.4vw; align-items: center;
+    color: var(--cream);
+  }
+  .note h2 { margin: 0; font-size: 1em; white-space: nowrap; color: var(--sun); }
+  .note p { margin: 0; }
+  .note.adults { background: var(--forest); }
+  .note.food { background: var(--rust); }
+  /* The small links at the foot: the view switch, the agent page, Steve's chat */
+  .links {
+    display: flex; justify-content: flex-end; align-items: center; gap: 14px;
+    padding: 0 3vw; font-size: 12px;
+  }
+  .links a { color: var(--muted); }
+  .links a.switch {
+    color: var(--cream); background: var(--forest); text-decoration: none;
+    border-radius: 999px; padding: 3px 12px;
+  }
+  .links a.switch:hover { background: var(--rust); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="sign">
+    <img src="manitou-640.png" alt="Manitou Kava &amp; Coffee logo: two mountains under a teal and gold sky">
+    <div>
+      <h1 class="label">Manitou<span>Kava &amp; Coffee</span></h1>
+      <p>Rockledge's living room. Pull up a seat.</p>
+    </div>
+    <div class="hours">
+      <p class="label">Open every day</p>
+      <p class="time">7am &ndash; midnight</p>
+      <a href="tel:+13212087447">(321) 208-7447</a>
+    </div>
+  </header>
+
+  <main class="columns">
+    <section class="col">
+      <h2 class="label">Pour</h2>
+      <ul class="list">
+        <li>Kratom drinks</li>
+        <li>Kava drinks</li>
+        <li>Coffee drinks</li>
+        <li>Sodas</li>
+      </ul>
+      <div class="ph">MENU PLACEHOLDER: full drink list and prices</div>
+    </section>
+
+    <section class="col">
+      <h2 class="label">Stay a while</h2>
+      <ul class="list">
+        <li>Talk at the bar</li>
+        <li>Catch something on TV</li>
+        <li>Bring the laptop</li>
+        <li>Pool &middot; Ping pong</li>
+        <li>Board games, plenty of them</li>
+      </ul>
+    </section>
+
+    <section class="col">
+      <h2 class="label">Find us</h2>
+      <p class="big">2025 Murrell Rd #160</p>
+      <p>Rockledge, FL 32955</p>
+      <p><a href="https://www.google.com/maps/search/?api=1&amp;query=2025+Murrell+Rd+%23160%2C+Rockledge%2C+FL+32955">Map &amp; directions &rarr;</a></p>
+      <p><a href="tel:+13212087447">(321) 208-7447</a></p>
+    </section>
+  </main>
+
+  <div class="notes">
+    <div class="note adults">
+      <h2 class="label">Adults only</h2>
+      <p>So grown-ups of every age can kick back and enjoy the room.</p>
+    </div>
+    <div class="note food">
+      <h2 class="label">Bring a plate</h2>
+      <p>We don't serve food. The Italian place two doors down is fair game; carry it in.</p>
+    </div>
+  </div>
+
+  <nav class="links">
+    <a class="switch" href="mobile.html">Mobile view</a>
+    <a href="agent.html">For your agent</a>
+    <a href="https://chat.lynrummy.com">Steve's chat</a>
+  </nav>
+
+</div>
+</body>
+</html>

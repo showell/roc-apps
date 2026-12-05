@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manitou Kava &amp; Coffee | Rockledge, FL</title>
+<link rel="icon" href="manitou-640.png">
+<style>
+  :root {
+    --page: #cfc1a3;
+    --paper: #f0e7d3;
+    --rule: #d8ccb2;
+    --ink: #1a1612;
+    --muted: #4f463b;
+    --teal: #26646d;
+    --teal-deep: #163f4a;
+    --sun: #f3c24f;
+    --gold: #d9a63a;
+    --rust: #84401f;
+    --forest: #15221f;
+    --cream: #f4efe3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--forest);
+    color: var(--ink);
+    font-family: "Gill Sans", "Gill Sans MT", "Avenir Next", "Avenir", "Segoe UI", "Trebuchet MS", sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  a { color: var(--rust); }
+  .label {
+    font-family: "Futura", "Century Gothic", "Avenir Next", "Trebuchet MS", sans-serif;
+    text-transform: uppercase; letter-spacing: 0.18em; font-weight: bold;
+  }
+
+  /* One phone-wide column; on a desktop it sits centered so it reads as a phone */
+  .phone { max-width: 430px; margin: 0 auto; background: var(--page); min-height: 100vh; padding-bottom: 20px; }
+
+  /* The banner: logo, name, tagline, then the hours, big */
+  .sign {
+    background: linear-gradient(160deg, var(--forest) 0%, var(--teal-deep) 30%, var(--teal) 60%, #a88a3c 88%, var(--gold) 100%);
+    color: var(--cream);
+    text-align: center;
+    padding: 24px 20px 22px;
+  }
+  .sign img { width: 62%; max-width: 250px; height: auto; filter: drop-shadow(0 8px 14px rgba(0,0,0,0.45)); }
+  .sign h1 { margin: 10px 0 0; font-size: 30px; line-height: 1.05; letter-spacing: 0.16em; }
+  .sign h1 span { display: block; font-size: 13px; letter-spacing: 0.34em; color: var(--sun); margin-top: 6px; }
+  .sign p.tag { margin: 10px 0 18px; font-size: 18px; }
+  .hours {
+    background: var(--forest);
+    border: 2px solid var(--sun);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+  }
+  .hours .label { color: var(--cream); font-size: 12px; margin: 0; }
+  .hours .time { color: var(--sun); font-size: 32px; font-weight: bold; line-height: 1.1; margin: 4px 0 12px; }
+  .hours a {
+    display: block; border-radius: 999px; padding: 10px;
+    background: var(--sun); color: var(--forest);
+    text-decoration: none; font-size: 20px; font-weight: bold;
+  }
+
+  /* Horizontal cards: a colored label strip on the left, the facts on the right */
+  .cards { padding: 16px 14px 0; display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    background: var(--paper);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  .card h2 {
+    margin: 0; padding: 14px 8px;
+    font-size: 11px; color: var(--cream); background: var(--teal-deep);
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    letter-spacing: 0.14em;
+  }
+  .card.pour h2 { background: var(--gold); color: var(--forest); }
+  .card.find h2 { background: var(--rust); }
+  .card.adults h2 { background: var(--forest); color: var(--sun); }
+  .card.food h2 { background: var(--rust); color: var(--sun); }
+  .card .body { padding: 12px 14px; }
+  .card p { margin: 0 0 4px; }
+  .card .big { font-size: 20px; font-weight: bold; color: var(--teal-deep); line-height: 1.15; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { padding: 3px 0; border-bottom: 1px dotted var(--rule); }
+  .list li:last-child { border-bottom: none; }
+  .ph {
+    border: 2px dashed var(--muted); border-radius: 8px; color: var(--muted);
+    padding: 5px 6px; margin-top: 8px; text-align: center; font-size: 12px;
+  }
+  /* The small links at the foot: the view switch, the agent page, Steve's chat */
+  .links {
+    display: flex; justify-content: center; align-items: center; gap: 14px;
+    padding: 18px 14px 4px; font-size: 12px;
+  }
+  .links a { color: var(--muted); }
+  .links a.switch {
+    color: var(--cream); background: var(--forest); text-decoration: none;
+    border-radius: 999px; padding: 3px 12px;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <header class="sign">
+    <img src="manitou-640.png" alt="Manitou Kava &amp; Coffee logo: two mountains under a teal and gold sky">
+    <h1 class="label">Manitou<span>Kava &amp; Coffee</span></h1>
+    <p class="tag">Rockledge's living room. Pull up a seat.</p>
+    <div class="hours">
+      <p class="label">Open every day</p>
+      <p class="time">7am &ndash; midnight</p>
+      <a href="tel:+13212087447">Call (321) 208-7447</a>
+    </div>
+  </header>
+
+  <main class="cards">
+    <section class="card pour">
+      <h2 class="label">Pour</h2>
+      <div class="body">
+        <ul class="list">
+          <li>Kratom drinks</li>
+          <li>Kava drinks</li>
+          <li>Coffee drinks</li>
+          <li>Sodas</li>
+        </ul>
+        <div class="ph">MENU PLACEHOLDER: full drink list and prices</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="label">Stay a while</h2>
+      <div class="body">
+        <ul class="list">
+          <li>Talk at the bar</li>
+          <li>Catch something on TV</li>
+          <li>Bring the laptop</li>
+          <li>Pool &middot; Ping pong</li>
+          <li>Board games, plenty of them</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card find">
+      <h2 class="label">Find us</h2>
+      <div class="body">
+        <p class="big">2025 Murrell Rd #160</p>
+        <p>Rockledge, FL 32955</p>
+        <p><a href="https://www.google.com/maps/search/?api=1&amp;query=2025+Murrell+Rd+%23160%2C+Rockledge%2C+FL+32955">Map &amp; directions &rarr;</a></p>
+        <p><a href="tel:+13212087447">(321) 208-7447</a></p>
+      </div>
+    </section>
+
+    <section class="card adults">
+      <h2 class="label">Adults only</h2>
+      <div class="body">
+        <p>So grown-ups of every age can kick back and enjoy the room.</p>
+      </div>
+    </section>
+
+    <section class="card food">
+      <h2 class="label">Bring a plate</h2>
+      <div class="body">
+        <p>We don't serve food. The Italian place two doors down is fair game; carry it in.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="links">
+    <a class="switch" href="index.html">Desktop view</a>
+    <a href="agent.html">For your agent</a>
+    <a href="https://chat.lynrummy.com">Steve's chat</a>
+  </nav>
+
+</div>
+</body>
+</html>
