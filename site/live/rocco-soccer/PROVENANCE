@@ -1,15 +1,15 @@
-published 2026-12-05T17:53:24Z
-rocco-soccer 68d2c96 (68d2c9642684cf0113c2cf6f3b19d1c88095e99f); the repo has no remote yet
+published 2026-12-05T18:44:37Z
+rocco-soccer b2ad4de (b2ad4dea06d9b30a2fb7ab28f62a339c9019d6b5); the repo has no remote yet
 rocco-engine walk/v0.17 3bcd2c5 (3bcd2c585ad965030cc705c5a27e2ab1fc7c01f8), on walk/v0.17 at https://github.com/showell/rocco-engine.git
-roc 0.1.0-rc1; web host built release from rocco-engine 3bcd2c5, its stamp checked (scripts/check_web_host.shale)
+roc 0.1.0_RC1; web host built release from rocco-engine 3bcd2c5, its stamp checked (scripts/check_web_host.shale)
 0 bytes  index.data.js
-9778 bytes  index.html
+9974 bytes  index.html
 329923 bytes  index.js
-76216 bytes  index.js.gz
-67344 bytes  index.js.zst
-2661053 bytes  index.wasm
-1020774 bytes  index.wasm.gz
-860139 bytes  index.wasm.zst
+76215 bytes  index.js.gz
+67342 bytes  index.js.zst
+2687625 bytes  index.wasm
+1028793 bytes  index.wasm.gz
+865827 bytes  index.wasm.zst
 4463 bytes  rocco.js
 the .zst and .gz files are their files compressed (zstd -19, gzip -9)
-sha256 e78bccd8799d8594  index.wasm
+sha256 3655c383450e10ae  index.wasm
