@@ -123,31 +123,72 @@
   .note p { margin: 0; }
   .note.adults { background: var(--forest); }
   .note.food { background: var(--rust); }
-  .note.ask { background: var(--teal-deep); margin-top: 1.4vh; }
   .col .more { margin-top: 1.4vh; font-weight: bold; }
+
+  /* "What are kava and kratom?" opens in place: a panel over the next
+     column, beside the question, so the hours stay on the screen. The Pour
+     column lets it out; the panel is 1.2 times as wide as Pour, as the next
+     column is, and one gap to its right. */
+  .col.pour { position: relative; overflow: visible; }
+  .explain summary {
+    list-style: none; cursor: pointer; display: inline;
+    color: var(--rust); font-weight: bold; text-decoration: underline;
+  }
+  .explain summary::-webkit-details-marker { display: none; }
+  .explain summary::after { content: " +"; text-decoration: none; }
+  .explain[open] summary::after { content: " \2212"; }
+  .explain summary:hover { color: var(--teal-deep); }
+  .explain .panel {
+    position: absolute; z-index: 2;
+    top: 0; bottom: 0; left: calc(100% + 1.4vw); width: 120%;
+    overflow: auto;
+    background: var(--forest); color: var(--cream);
+    border: 2px solid var(--sun); border-radius: 1.4vh;
+    padding: 2.2vh 1.6vw;
+    box-shadow: 0 1vh 2.4vh rgba(0,0,0,0.35);
+  }
+  .explain .panel h3 { margin: 0 0 0.4vh; color: var(--sun); font-size: 0.85em; }
+  .explain .panel p { margin: 0 0 1.6vh; font-weight: normal; }
+  .explain .panel p:last-child { margin: 0; }
 
   /* Below the first screen: more bands, each under a title */
   .band { padding: 5vh 3vw 0; }
   /* A band below the first screen opens from its summary, a bar like the notes'.
      Its content holds the id an in-page link names, so the link opens it too. */
-  .band summary {
+  .band > details > summary {
     list-style: none; cursor: pointer;
     display: flex; justify-content: space-between; align-items: center;
     background: var(--forest); color: var(--sun); border-radius: 1.4vh;
     padding: 1.8vh 1.6vw; font-size: 1em;
   }
-  .band summary::-webkit-details-marker { display: none; }
-  .band summary::after { content: "+"; font-size: 1.6em; line-height: 1; letter-spacing: 0; }
-  .band details[open] summary::after { content: "\2212"; }
-  .band summary:hover { background: var(--teal-deep); }
+  .band > details > summary::-webkit-details-marker { display: none; }
+  .band > details > summary::after { content: "+"; font-size: 1.6em; line-height: 1; letter-spacing: 0; }
+  .band > details[open] > summary::after { content: "\2212"; }
+  .band > details > summary:hover { background: var(--teal-deep); }
   .band details > div { margin-top: 1.4vh; scroll-margin-top: 12vh; }
-  .what-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4vw; }
-  .what-grid .col p { font-size: 1.1em; }
-  .what-grid .col .big { font-size: 1.5em; }
-  /* The events calendar: as wide as the band, most of a screen tall */
+  /* The events: a list of nights that events.js writes from its one list */
   .cal { background: var(--paper); border-radius: 1.4vh; border-top: 0.7vh solid var(--teal); padding: 1.6vh 1.6vw; }
-  .cal iframe { display: block; width: 100%; height: 72vh; border: 0; }
-  .subscribe { margin: 1.4vh 0 0; }
+  .nights { list-style: none; margin: 0; padding: 0; }
+  .nights li {
+    display: grid; grid-template-columns: 9em 22em auto; justify-content: start; gap: 1vw; align-items: baseline;
+    font-size: 1.15em; padding: 0.6vh 0; border-bottom: 1px dotted var(--rule);
+  }
+  .nights li:last-child { border-bottom: none; }
+  .nights .when { font-weight: bold; color: var(--teal-deep); }
+  .nights .time { color: var(--muted); white-space: nowrap; }
+  .nights li.next .when, .nights li.next .what { color: var(--rust); font-weight: bold; }
+  /* This week's first nights, in the Stay a while column */
+  .soon { margin-top: 1.6vh; }
+  .soon .head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 0.4vh; }
+  .soon h3 { margin: 0; font-size: 0.85em; color: var(--muted); }
+  .soon .head a { font-weight: bold; }
+  .soon .nights li { grid-template-columns: 6.5em 1fr auto; justify-content: stretch; font-size: 1.05em; padding: 0.2vh 0; border: none; white-space: nowrap; }
+  /* A short window keeps two, so the column never cuts one in half */
+  @media (max-height: 760px) { .soon .nights li:nth-child(3) { display: none; } }
+  .cal details { margin-top: 1vh; }
+  .cal details summary { cursor: pointer; color: var(--muted); font-weight: bold; }
+  .cal details .nights { margin-top: 0.6vh; }
+  .subscribe { margin: 1.4vh 0 0; display: flex; gap: 1vw; flex-wrap: wrap; }
   .subscribe a {
     display: inline-block; border-radius: 999px; padding: 0.8vh 1.4vw;
     background: var(--forest); color: var(--sun); text-decoration: none; font-weight: bold;
@@ -184,7 +225,7 @@
   </header>
 
   <main class="columns">
-    <section class="col">
+    <section class="col pour">
       <h2 class="label">Pour</h2>
       <ul class="list">
         <li>Kratom drinks</li>
@@ -193,7 +234,17 @@
         <li>Sodas</li>
       </ul>
       <div class="ph">MENU PLACEHOLDER: full drink list and prices</div>
-      <p class="more"><a href="#what">What are kava and kratom? &darr;</a></p>
+      <details class="explain more" id="what">
+        <summary>What are kava and kratom?</summary>
+        <div class="panel">
+          <h3 class="label">Kava</h3>
+          <p>The root of a South Pacific plant, a relative of black pepper, ground and mixed with water. Shared from a common bowl for centuries. Earthy and peppery.</p>
+          <h3 class="label">Kratom</h3>
+          <p>The leaves of a Southeast Asian tree in the coffee family, long brewed as a tea.</p>
+          <h3 class="label">At Manitou</h3>
+          <p>We serve both as drinks at the bar. New to them? Ask the staff; they'll walk you through the menu.</p>
+        </div>
+      </details>
     </section>
 
     <section class="col">
@@ -206,7 +257,10 @@
         <li>Board games, plenty of them</li>
         <li>Play video games on our comfy couches</li>
       </ul>
-      <p class="more"><a href="#events">Events calendar &darr;</a></p>
+      <div class="soon">
+        <div class="head"><h3 class="label">Coming up</h3><a href="#events">All events &darr;</a></div>
+        <div data-events="soon" data-most="3" data-times="start"></div>
+      </div>
     </section>
 
     <section class="col">
@@ -232,34 +286,13 @@
 </div>
 
 <section class="band">
-<details>
-<summary class="label">What are kava and kratom?</summary>
-<div id="what">
-  <div class="what-grid">
-    <div class="col">
-      <p class="big">Kava</p>
-      <p>Kava is a plant from the islands of the South Pacific, a relative of black pepper. Its root is ground and mixed with water. In Fiji, Vanuatu, Tonga and Samoa it has been shared from a common bowl for centuries, at gatherings and ceremonies. It tastes earthy and peppery.</p>
-    </div>
-    <div class="col">
-      <p class="big">Kratom</p>
-      <p>Kratom is a tree in the coffee family that grows in Southeast Asia, in Thailand, Malaysia and Indonesia. There its leaves have long been chewed fresh or dried and brewed as a tea.</p>
-    </div>
-  </div>
-  <div class="note ask">
-    <h2 class="label">At Manitou</h2>
-    <p>We serve both, as drinks at the bar. New to them? It's best to ask the staff; they'll walk you through the menu.</p>
-  </div>
-</div>
-</details>
-</section>
-
-<section class="band">
-<details>
-<summary class="label">Events calendar</summary>
+<details open>
+<summary class="label">Events</summary>
 <div id="events">
   <div class="cal">
-    <iframe src="https://calendar.google.com/calendar/embed?src=258fcb78e110ac03c8ee39cc77a042bc39994be904f429e3ad349e8ef1c2506b%40group.calendar.google.com&amp;ctz=America%2FNew_York" title="Manitou events calendar" loading="lazy"></iframe>
-    <p class="subscribe"><a href="https://calendar.google.com/calendar/ical/258fcb78e110ac03c8ee39cc77a042bc39994be904f429e3ad349e8ef1c2506b%40group.calendar.google.com/public/basic.ics">Subscribe to the calendar (iCal)</a></p>
+    <div data-events="soon"><p>Our events are on our Google Calendar.</p></div>
+    <div data-events="later"></div>
+    <p class="subscribe"><a href="https://calendar.google.com/calendar/embed?src=258fcb78e110ac03c8ee39cc77a042bc39994be904f429e3ad349e8ef1c2506b%40group.calendar.google.com&amp;ctz=America%2FNew_York" target="_blank" rel="noopener">Open the calendar in Google</a> <a href="https://calendar.google.com/calendar/ical/258fcb78e110ac03c8ee39cc77a042bc39994be904f429e3ad349e8ef1c2506b%40group.calendar.google.com/public/basic.ics">Subscribe to the calendar (iCal)</a></p>
   </div>
 </div>
 </details>
@@ -271,5 +304,6 @@
   <a href="https://chat.lynrummy.com">Steve's chat</a>
 </nav>
 
+<script src="events.js"></script>
 </body>
 </html>

@@ -92,21 +92,33 @@
   /* A card that opens from its summary, a strip like the cards' labels.
      Its body holds the id an in-page link names, so the link opens it too. */
   details.card { display: block; }
-  .card summary {
+  .card > summary {
     list-style: none; cursor: pointer;
     display: flex; justify-content: center; align-items: center; gap: 10px;
     padding: 12px 8px; font-size: 11px; color: var(--cream); background: var(--teal-deep);
     letter-spacing: 0.14em;
   }
-  .card summary::-webkit-details-marker { display: none; }
-  .card summary::after { content: "+"; font-size: 18px; line-height: 1; letter-spacing: 0; color: var(--sun); }
-  .card[open] summary::after { content: "\2212"; }
-  .card.what summary { background: var(--teal); }
+  .card > summary::-webkit-details-marker { display: none; }
+  .card > summary::after { content: "+"; font-size: 18px; line-height: 1; letter-spacing: 0; color: var(--sun); }
+  .card[open] > summary::after { content: "\2212"; }
+  .card.what > summary { background: var(--teal); }
   .card .body[id] { scroll-margin-top: 60px; }
   .card.events .body { padding: 10px; }
-  /* The agenda view on a phone: a month's grid cuts the events' names short */
-  .card.events iframe { display: block; width: 100%; height: 480px; border: 0; }
-  .card.events .subscribe { margin: 10px 0 2px; text-align: center; }
+  /* The events: a list of nights that events.js writes from its one list */
+  .nights { list-style: none; margin: 0; padding: 0; }
+  .nights li {
+    display: grid; grid-template-columns: 1fr auto; column-gap: 8px;
+    grid-template-areas: "when time" "what what";
+    padding: 6px 4px; border-bottom: 1px dotted var(--rule);
+  }
+  .nights li:last-child { border-bottom: none; }
+  .nights .when { grid-area: when; font-weight: bold; color: var(--teal-deep); }
+  .nights .time { grid-area: time; color: var(--muted); white-space: nowrap; text-align: right; }
+  .nights .what { grid-area: what; }
+  .nights li.next .when, .nights li.next .what { color: var(--rust); font-weight: bold; }
+  .card.events details { margin: 6px 4px 0; }
+  .card.events details summary { cursor: pointer; color: var(--muted); font-weight: bold; }
+  .card.events .subscribe { margin: 10px 0 2px; text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
   .card.events .subscribe a {
     display: inline-block; border-radius: 999px; padding: 8px 16px;
     background: var(--forest); color: var(--sun); text-decoration: none; font-weight: bold;
@@ -165,9 +177,9 @@
     <details class="card stack what">
       <summary class="label">What are kava and kratom?</summary>
       <div class="body" id="what">
-        <p><b>Kava</b> is a plant from the islands of the South Pacific, a relative of black pepper. Its root is ground and mixed with water. In Fiji, Vanuatu, Tonga and Samoa it has been shared from a common bowl for centuries, at gatherings and ceremonies. It tastes earthy and peppery.</p>
-        <p><b>Kratom</b> is a tree in the coffee family that grows in Southeast Asia, in Thailand, Malaysia and Indonesia. There its leaves have long been chewed fresh or dried and brewed as a tea.</p>
-        <p>We serve both, as drinks at the bar. New to them? It's best to ask the staff; they'll walk you through the menu.</p>
+        <p><b>Kava:</b> the root of a South Pacific plant, a relative of black pepper, ground and mixed with water. Shared from a common bowl for centuries. Earthy and peppery.</p>
+        <p><b>Kratom:</b> the leaves of a Southeast Asian tree in the coffee family, long brewed as a tea.</p>
+        <p>We serve both as drinks at the bar. New to them? Ask the staff; they'll walk you through the menu.</p>
       </div>
     </details>
 
@@ -185,11 +197,12 @@
       </div>
     </section>
 
-    <details class="card stack events">
-      <summary class="label">Events calendar</summary>
+    <details class="card stack events" open>
+      <summary class="label">Events</summary>
       <div class="body" id="events">
-        <iframe src="https://calendar.google.com/calendar/embed?src=258fcb78e110ac03c8ee39cc77a042bc39994be904f429e3ad349e8ef1c2506b%40group.calendar.google.com&amp;ctz=America%2FNew_York&amp;mode=AGENDA" title="Manitou events calendar" loading="lazy"></iframe>
-        <p class="subscribe"><a href="https://calendar.google.com/calendar/ical/258fcb78e110ac03c8ee39cc77a042bc39994be904f429e3ad349e8ef1c2506b%40group.calendar.google.com/public/basic.ics">Subscribe to the calendar (iCal)</a></p>
+        <div data-events="soon"><p>Our events are on our Google Calendar.</p></div>
+        <div data-events="later"></div>
+        <p class="subscribe"><a href="https://calendar.google.com/calendar/embed?src=258fcb78e110ac03c8ee39cc77a042bc39994be904f429e3ad349e8ef1c2506b%40group.calendar.google.com&amp;ctz=America%2FNew_York&amp;mode=AGENDA" target="_blank" rel="noopener">Open the calendar in Google</a> <a href="https://calendar.google.com/calendar/ical/258fcb78e110ac03c8ee39cc77a042bc39994be904f429e3ad349e8ef1c2506b%40group.calendar.google.com/public/basic.ics">Subscribe to the calendar (iCal)</a></p>
       </div>
     </details>
 
@@ -225,5 +238,6 @@
   </nav>
 
 </div>
+<script src="events.js"></script>
 </body>
 </html>

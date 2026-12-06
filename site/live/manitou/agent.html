@@ -13,6 +13,7 @@
   }
   h1, h2 { font-weight: normal; color: #163f4a; }
   code { font-size: 0.9em; background: #e9e1cf; padding: 1px 4px; border-radius: 4px; }
+  code.url { word-break: break-all; }
   table { border-collapse: collapse; }
   td { padding: 3px 14px 3px 0; vertical-align: top; }
   .swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid #0003; vertical-align: -2px; }
@@ -28,8 +29,11 @@
 <h2>What the owner wants</h2>
 <p>The owner already has web hosting from Spectrum and his own domain name. He wants this site there, under his control, and he will start changing it himself. You may take every file listed below and help him do that.</p>
 
+<h2>Made to be read and changed</h2>
+<p>The site is meant to be easy to reverse engineer. It is built that way on purpose, so the owner and you, his agent, can revise it yourselves: plain HTML, CSS and one small script, with no build step and no framework. Every file is readable as it is; what you download is exactly what runs.</p>
+
 <h2>Putting the site on his hosting</h2>
-<p>The site is plain static HTML and CSS: no backend, no database, no build step, no framework and nothing minified. Each page carries its own CSS in a <code>&lt;style&gt;</code> block at the top. Static hosting is all it needs:</p>
+<p>The site is plain static HTML and CSS and one small script: no backend, no database, no build step, no framework and nothing minified. Each page carries its own CSS in a <code>&lt;style&gt;</code> block at the top. Static hosting is all it needs:</p>
 <ol>
   <li>Save the files below.</li>
   <li>Upload them to his hosting, keeping the folder layout. Every file sits in one folder, side by side, with these names.</li>
@@ -41,15 +45,18 @@
 
 <h2>The files</h2>
 <table>
-  <tr><td><a href="index.html"><code>index.html</code></a></td><td>The home page, for desktops. Its first screen fits a laptop: the banner with the logo and hours, three columns (Pour, Stay a while, Find us) and two notes. Below it, "What are kava and kratom?" and the events calendar each open from a bar (a plain HTML <code>&lt;details&gt;</code>, no script); a link to <code>#what</code> or <code>#events</code> opens it too.</td></tr>
-  <tr><td><a href="mobile.html"><code>mobile.html</code></a></td><td>The phone page: the same banner, then stacked cards, the same facts, and "What are kava and kratom?" and the events calendar as cards that open. On a desktop it shows as a phone-width column. Each page links to the other at its foot.</td></tr>
+  <tr><td><a href="index.html"><code>index.html</code></a></td><td>The home page, for desktops. Its first screen fits a laptop: the banner with the logo and hours, three columns (Pour, Stay a while, Find us) and two notes. "What are kava and kratom?", at the foot of the Pour column, opens in place: a short panel over the next column (a plain HTML <code>&lt;details&gt;</code>, no script), so the hours stay on the screen. Keep that text short enough to fit the panel. The Stay a while column ends with "Coming up", this week's next three nights, and a link to all the events below the first screen, where the Events band is open from the start.</td></tr>
+  <tr><td><a href="mobile.html"><code>mobile.html</code></a></td><td>The phone page: the same banner, then stacked cards, the same facts, "What are kava and kratom?" as a card that opens in place, and the Events card, open from the start. The kava and kratom text is the same on both pages. On a desktop it shows as a phone-width column. Each page links to the other at its foot.</td></tr>
   <tr><td><a href="agent.html"><code>agent.html</code></a></td><td>This page. Leave it out of the real site if the owner likes.</td></tr>
+  <tr><td><a href="events.js"><code>events.js</code></a></td><td>The events, one list both pages show (see "The events" below), and the few lines of script that turn it into dates.</td></tr>
   <tr><td><a href="manitou-640.png"><code>manitou-640.png</code></a></td><td>The colour logo, 640 by 640 pixels, with a transparent background. The owner has the full-size original.</td></tr>
 </table>
 <p>The foot of each page also links to Steve's chat, which the owner may drop.</p>
 
-<h2>The events calendar</h2>
-<p>The events come from the bar's public Google Calendar, embedded in an <code>&lt;iframe&gt;</code>; the phone page shows its agenda view. Events are added and changed in Google Calendar, not in these files. Each page also links to the calendar's iCal feed, so visitors can subscribe.</p>
+<h2>The events</h2>
+<p><b>When an event changes, do this first.</b> An event lives in two places: the bar's Google Calendar and the list in <code>events.js</code>. When the owner adds, moves or cancels an event, change it in Google Calendar and in <code>events.js</code>, then upload <code>events.js</code>. You may read the calendar's feed yourself to check the list against it: <code class="url">https://calendar.google.com/calendar/ical/258fcb78e110ac03c8ee39cc77a042bc39994be904f429e3ad349e8ef1c2506b%40group.calendar.google.com/public/basic.ics</code>. Use the names the bar uses, spelled right (the calendar's "Triva" is Trivia here).</p>
+<p><b>The one script.</b> <code>events.js</code> is the site's only script. It turns the <code>EVENTS</code> list at its top into the upcoming dates, in the bar's time zone (Rockledge, America/New_York) whatever the visitor's own: the next seven days shown without a click, the next one marked, later dates folded under "Later". That list is the only part to edit, and the file's header says how. Each event repeats every week or every other week from a first date (with dates it skips), or happens once on a date. Past one-time events drop off by themselves; remove them from the list now and then. Without the script, everything else on the pages works; only the event lists ("Coming up" and the Events list) are left blank, with the links to the Google Calendar still there.</p>
+<p>The pages link to the Google Calendar rather than embed it: Firefox's cookie protection breaks an embedded Google Calendar for many visitors, and a browser may not read the calendar's iCal feed from another site. The link opens the calendar in its own tab, which works everywhere, and the iCal link lets visitors subscribe.</p>
 
 <h2>The facts (the only facts the pages use)</h2>
 <ul>
