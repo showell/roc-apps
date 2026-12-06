@@ -57,7 +57,9 @@
     box-shadow: 0 8px 18px rgba(0,0,0,0.35);
   }
   .hours .label { color: var(--cream); font-size: 12px; margin: 0; }
-  .hours .time { color: var(--sun); font-size: 32px; font-weight: bold; line-height: 1.1; margin: 4px 0 12px; }
+  .hours .time { color: var(--sun); font-size: 26px; font-weight: bold; line-height: 1.1; margin: 6px 0 0; }
+  .hours .time:last-of-type { margin-bottom: 12px; }
+  .hours .days { display: block; color: var(--cream); font-size: 11px; margin-bottom: 2px; }
   .hours a {
     display: block; border-radius: 999px; padding: 10px;
     background: var(--sun); color: var(--forest);
@@ -85,7 +87,32 @@
   .card.adults h2 { background: var(--forest); color: var(--sun); }
   .card.food h2 { background: var(--rust); color: var(--sun); }
   .card .body { padding: 12px 14px; }
+  /* A card with its label strip on top, for longer text */
+  .card.stack { grid-template-columns: 1fr; }
+  /* A card that opens from its summary, a strip like the cards' labels.
+     Its body holds the id an in-page link names, so the link opens it too. */
+  details.card { display: block; }
+  .card summary {
+    list-style: none; cursor: pointer;
+    display: flex; justify-content: center; align-items: center; gap: 10px;
+    padding: 12px 8px; font-size: 11px; color: var(--cream); background: var(--teal-deep);
+    letter-spacing: 0.14em;
+  }
+  .card summary::-webkit-details-marker { display: none; }
+  .card summary::after { content: "+"; font-size: 18px; line-height: 1; letter-spacing: 0; color: var(--sun); }
+  .card[open] summary::after { content: "\2212"; }
+  .card.what summary { background: var(--teal); }
+  .card .body[id] { scroll-margin-top: 60px; }
+  .card.events .body { padding: 10px; }
+  /* The agenda view on a phone: a month's grid cuts the events' names short */
+  .card.events iframe { display: block; width: 100%; height: 480px; border: 0; }
+  .card.events .subscribe { margin: 10px 0 2px; text-align: center; }
+  .card.events .subscribe a {
+    display: inline-block; border-radius: 999px; padding: 8px 16px;
+    background: var(--forest); color: var(--sun); text-decoration: none; font-weight: bold;
+  }
   .card p { margin: 0 0 4px; }
+  .card.stack p { margin: 0 0 8px; }
   .card .big { font-size: 20px; font-weight: bold; color: var(--teal-deep); line-height: 1.15; }
   .list { list-style: none; margin: 0; padding: 0; }
   .list li { padding: 3px 0; border-bottom: 1px dotted var(--rule); }
@@ -114,8 +141,9 @@
     <h1 class="label">Manitou<span>Kava &amp; Coffee</span></h1>
     <p class="tag">Rockledge's living room. Pull up a seat.</p>
     <div class="hours">
-      <p class="label">Open every day</p>
-      <p class="time">7am &ndash; midnight</p>
+      <p class="label">Hours</p>
+      <p class="time"><span class="days label">Mon &ndash; Fri</span>7am &ndash; midnight</p>
+      <p class="time"><span class="days label">Sat &amp; Sun</span>10am &ndash; midnight</p>
       <a href="tel:+13212087447">Call (321) 208-7447</a>
     </div>
   </header>
@@ -134,6 +162,15 @@
       </div>
     </section>
 
+    <details class="card stack what">
+      <summary class="label">What are kava and kratom?</summary>
+      <div class="body" id="what">
+        <p><b>Kava</b> is a plant from the islands of the South Pacific, a relative of black pepper. Its root is ground and mixed with water. In Fiji, Vanuatu, Tonga and Samoa it has been shared from a common bowl for centuries, at gatherings and ceremonies. It tastes earthy and peppery.</p>
+        <p><b>Kratom</b> is a tree in the coffee family that grows in Southeast Asia, in Thailand, Malaysia and Indonesia. There its leaves have long been chewed fresh or dried and brewed as a tea.</p>
+        <p>We serve both, as drinks at the bar. New to them? It's best to ask the staff; they'll walk you through the menu.</p>
+      </div>
+    </details>
+
     <section class="card">
       <h2 class="label">Stay a while</h2>
       <div class="body">
@@ -143,9 +180,18 @@
           <li>Bring the laptop</li>
           <li>Pool &middot; Ping pong</li>
           <li>Board games, plenty of them</li>
+          <li>Play video games on our comfy couches</li>
         </ul>
       </div>
     </section>
+
+    <details class="card stack events">
+      <summary class="label">Events calendar</summary>
+      <div class="body" id="events">
+        <iframe src="https://calendar.google.com/calendar/embed?src=258fcb78e110ac03c8ee39cc77a042bc39994be904f429e3ad349e8ef1c2506b%40group.calendar.google.com&amp;ctz=America%2FNew_York&amp;mode=AGENDA" title="Manitou events calendar" loading="lazy"></iframe>
+        <p class="subscribe"><a href="https://calendar.google.com/calendar/ical/258fcb78e110ac03c8ee39cc77a042bc39994be904f429e3ad349e8ef1c2506b%40group.calendar.google.com/public/basic.ics">Subscribe to the calendar (iCal)</a></p>
+      </div>
+    </details>
 
     <section class="card find">
       <h2 class="label">Find us</h2>

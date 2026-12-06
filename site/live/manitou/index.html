@@ -39,7 +39,7 @@
   .page {
     height: 100vh;
     display: grid;
-    grid-template-rows: 38vh 1fr auto auto;
+    grid-template-rows: 38vh 1fr auto;
     gap: 1.8vh;
     padding: 0 0 1.2vh;
   }
@@ -69,7 +69,9 @@
     box-shadow: 0 1vh 2.4vh rgba(0,0,0,0.35);
   }
   .hours .label { color: var(--cream); font-size: 0.85em; margin: 0; }
-  .hours .time { color: var(--sun); font-size: 2.7em; font-weight: bold; line-height: 1.05; margin: 0.8vh 0 1.6vh; white-space: nowrap; }
+  .hours .time { color: var(--sun); font-size: 2em; font-weight: bold; line-height: 1.05; margin: 0.8vh 0 0; white-space: nowrap; }
+  .hours .time:last-of-type { margin-bottom: 1.6vh; }
+  .hours .days { display: block; color: var(--cream); font-size: 0.42em; letter-spacing: 0.2em; margin-bottom: 0.3vh; }
   .hours a {
     display: block; border-radius: 999px; padding: 1vh 1.4vw;
     background: var(--sun); color: var(--forest);
@@ -121,10 +123,40 @@
   .note p { margin: 0; }
   .note.adults { background: var(--forest); }
   .note.food { background: var(--rust); }
+  .note.ask { background: var(--teal-deep); margin-top: 1.4vh; }
+  .col .more { margin-top: 1.4vh; font-weight: bold; }
+
+  /* Below the first screen: more bands, each under a title */
+  .band { padding: 5vh 3vw 0; }
+  /* A band below the first screen opens from its summary, a bar like the notes'.
+     Its content holds the id an in-page link names, so the link opens it too. */
+  .band summary {
+    list-style: none; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--forest); color: var(--sun); border-radius: 1.4vh;
+    padding: 1.8vh 1.6vw; font-size: 1em;
+  }
+  .band summary::-webkit-details-marker { display: none; }
+  .band summary::after { content: "+"; font-size: 1.6em; line-height: 1; letter-spacing: 0; }
+  .band details[open] summary::after { content: "\2212"; }
+  .band summary:hover { background: var(--teal-deep); }
+  .band details > div { margin-top: 1.4vh; scroll-margin-top: 12vh; }
+  .what-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4vw; }
+  .what-grid .col p { font-size: 1.1em; }
+  .what-grid .col .big { font-size: 1.5em; }
+  /* The events calendar: as wide as the band, most of a screen tall */
+  .cal { background: var(--paper); border-radius: 1.4vh; border-top: 0.7vh solid var(--teal); padding: 1.6vh 1.6vw; }
+  .cal iframe { display: block; width: 100%; height: 72vh; border: 0; }
+  .subscribe { margin: 1.4vh 0 0; }
+  .subscribe a {
+    display: inline-block; border-radius: 999px; padding: 0.8vh 1.4vw;
+    background: var(--forest); color: var(--sun); text-decoration: none; font-weight: bold;
+  }
+  .subscribe a:hover { background: var(--rust); }
   /* The small links at the foot: the view switch, the agent page, Steve's chat */
   .links {
     display: flex; justify-content: flex-end; align-items: center; gap: 14px;
-    padding: 0 3vw; font-size: 12px;
+    padding: 4vh 3vw; font-size: 12px;
   }
   .links a { color: var(--muted); }
   .links a.switch {
@@ -144,8 +176,9 @@
       <p>Rockledge's living room. Pull up a seat.</p>
     </div>
     <div class="hours">
-      <p class="label">Open every day</p>
-      <p class="time">7am &ndash; midnight</p>
+      <p class="label">Hours</p>
+      <p class="time"><span class="days label">Mon &ndash; Fri</span>7am &ndash; midnight</p>
+      <p class="time"><span class="days label">Sat &amp; Sun</span>10am &ndash; midnight</p>
       <a href="tel:+13212087447">(321) 208-7447</a>
     </div>
   </header>
@@ -160,6 +193,7 @@
         <li>Sodas</li>
       </ul>
       <div class="ph">MENU PLACEHOLDER: full drink list and prices</div>
+      <p class="more"><a href="#what">What are kava and kratom? &darr;</a></p>
     </section>
 
     <section class="col">
@@ -170,7 +204,9 @@
         <li>Bring the laptop</li>
         <li>Pool &middot; Ping pong</li>
         <li>Board games, plenty of them</li>
+        <li>Play video games on our comfy couches</li>
       </ul>
+      <p class="more"><a href="#events">Events calendar &darr;</a></p>
     </section>
 
     <section class="col">
@@ -193,12 +229,47 @@
     </div>
   </div>
 
-  <nav class="links">
-    <a class="switch" href="mobile.html">Mobile view</a>
-    <a href="agent.html">For your agent</a>
-    <a href="https://chat.lynrummy.com">Steve's chat</a>
-  </nav>
-
 </div>
+
+<section class="band">
+<details>
+<summary class="label">What are kava and kratom?</summary>
+<div id="what">
+  <div class="what-grid">
+    <div class="col">
+      <p class="big">Kava</p>
+      <p>Kava is a plant from the islands of the South Pacific, a relative of black pepper. Its root is ground and mixed with water. In Fiji, Vanuatu, Tonga and Samoa it has been shared from a common bowl for centuries, at gatherings and ceremonies. It tastes earthy and peppery.</p>
+    </div>
+    <div class="col">
+      <p class="big">Kratom</p>
+      <p>Kratom is a tree in the coffee family that grows in Southeast Asia, in Thailand, Malaysia and Indonesia. There its leaves have long been chewed fresh or dried and brewed as a tea.</p>
+    </div>
+  </div>
+  <div class="note ask">
+    <h2 class="label">At Manitou</h2>
+    <p>We serve both, as drinks at the bar. New to them? It's best to ask the staff; they'll walk you through the menu.</p>
+  </div>
+</div>
+</details>
+</section>
+
+<section class="band">
+<details>
+<summary class="label">Events calendar</summary>
+<div id="events">
+  <div class="cal">
+    <iframe src="https://calendar.google.com/calendar/embed?src=258fcb78e110ac03c8ee39cc77a042bc39994be904f429e3ad349e8ef1c2506b%40group.calendar.google.com&amp;ctz=America%2FNew_York" title="Manitou events calendar" loading="lazy"></iframe>
+    <p class="subscribe"><a href="https://calendar.google.com/calendar/ical/258fcb78e110ac03c8ee39cc77a042bc39994be904f429e3ad349e8ef1c2506b%40group.calendar.google.com/public/basic.ics">Subscribe to the calendar (iCal)</a></p>
+  </div>
+</div>
+</details>
+</section>
+
+<nav class="links">
+  <a class="switch" href="mobile.html">Mobile view</a>
+  <a href="agent.html">For your agent</a>
+  <a href="https://chat.lynrummy.com">Steve's chat</a>
+</nav>
+
 </body>
 </html>

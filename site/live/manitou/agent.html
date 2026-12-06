@@ -23,30 +23,46 @@
 
 <h1>For your agent</h1>
 
-<p>This is an early draft of the Manitou Kava &amp; Coffee website, not the final site.</p>
+<p>This page is for the owner's AI agent (ChatGPT, say). It is a draft of the Manitou Kava &amp; Coffee website, and it now belongs to the owner.</p>
 
-<p>The site is plain static HTML and CSS. There is no backend, no build step, no framework and nothing minified. Each page carries its own CSS in a <code>&lt;style&gt;</code> block at the top. So you can point your own AI agent at this site and have it read, scrape and change the pages as needed. Save the files listed below, ask the agent for the changes you want, and open the pages in a browser to check them.</p>
+<h2>What the owner wants</h2>
+<p>The owner already has web hosting from Spectrum and his own domain name. He wants this site there, under his control, and he will start changing it himself. You may take every file listed below and help him do that.</p>
+
+<h2>Putting the site on his hosting</h2>
+<p>The site is plain static HTML and CSS: no backend, no database, no build step, no framework and nothing minified. Each page carries its own CSS in a <code>&lt;style&gt;</code> block at the top. Static hosting is all it needs:</p>
+<ol>
+  <li>Save the files below.</li>
+  <li>Upload them to his hosting, keeping the folder layout. Every file sits in one folder, side by side, with these names.</li>
+  <li>Set <code>index.html</code> as the home page (most hosts serve it by that name without being told).</li>
+  <li>Point his domain name at the hosting, so the domain opens <code>index.html</code>.</li>
+  <li>Open the pages at his domain, on a computer and on a phone, and check every link.</li>
+</ol>
+<p>All links between the pages are relative, so the folder works wherever it is served. After that, the owner changes the pages by asking you for a change, checking it in a browser, and uploading the changed file.</p>
 
 <h2>The files</h2>
 <table>
-  <tr><td><a href="index.html"><code>index.html</code></a></td><td>The desktop page, sized to fit one laptop screen with no scrolling.</td></tr>
-  <tr><td><a href="mobile.html"><code>mobile.html</code></a></td><td>The phone page: the same banner, then stacked cards. On a desktop it shows as a phone-width column.</td></tr>
-  <tr><td><a href="agent.html"><code>agent.html</code></a></td><td>This page.</td></tr>
-  <tr><td><a href="manitou-640.png"><code>manitou-640.png</code></a></td><td>The logo, 640 by 640 pixels, with a transparent background.</td></tr>
+  <tr><td><a href="index.html"><code>index.html</code></a></td><td>The home page, for desktops. Its first screen fits a laptop: the banner with the logo and hours, three columns (Pour, Stay a while, Find us) and two notes. Below it, "What are kava and kratom?" and the events calendar each open from a bar (a plain HTML <code>&lt;details&gt;</code>, no script); a link to <code>#what</code> or <code>#events</code> opens it too.</td></tr>
+  <tr><td><a href="mobile.html"><code>mobile.html</code></a></td><td>The phone page: the same banner, then stacked cards, the same facts, and "What are kava and kratom?" and the events calendar as cards that open. On a desktop it shows as a phone-width column. Each page links to the other at its foot.</td></tr>
+  <tr><td><a href="agent.html"><code>agent.html</code></a></td><td>This page. Leave it out of the real site if the owner likes.</td></tr>
+  <tr><td><a href="manitou-640.png"><code>manitou-640.png</code></a></td><td>The colour logo, 640 by 640 pixels, with a transparent background. The owner has the full-size original.</td></tr>
 </table>
-<p>All links between the pages are relative, so the folder works wherever it is served.</p>
+<p>The foot of each page also links to Steve's chat, which the owner may drop.</p>
+
+<h2>The events calendar</h2>
+<p>The events come from the bar's public Google Calendar, embedded in an <code>&lt;iframe&gt;</code>; the phone page shows its agenda view. Events are added and changed in Google Calendar, not in these files. Each page also links to the calendar's iCal feed, so visitors can subscribe.</p>
 
 <h2>The facts (the only facts the pages use)</h2>
 <ul>
   <li>Name: Manitou Kava &amp; Coffee, a kava bar.</li>
   <li>Address: 2025 Murrell Rd #160, Rockledge, FL 32955.</li>
   <li>Phone: +1 321-208-7447 (linked as <code>tel:+13212087447</code>).</li>
-  <li>Hours: 7am to midnight, every day.</li>
+  <li>Hours: Monday to Friday 7am to midnight; Saturday and Sunday 10am to midnight.</li>
   <li>Drinks: kratom drinks, kava drinks, coffee drinks and sodas, listed in that order.</li>
   <li>No food is served. Guests are welcome to bring food in; an Italian restaurant is two doors down.</li>
-  <li>Atmosphere: a living room. People talk at the bar, watch TV, work on laptops, and play pool, ping pong and board games. Relaxed on purpose.</li>
+  <li>Atmosphere: a living room. People talk at the bar, watch TV, work on laptops, play pool, ping pong and board games, and play video games on comfy couches. Relaxed on purpose.</li>
   <li>Adults only, so adults of all ages can enjoy the atmosphere.</li>
   <li>Tagline: "Rockledge's living room. Pull up a seat."</li>
+  <li>What is it: kava is a South Pacific plant, a relative of black pepper, whose root is ground and mixed with water and shared from a bowl; kratom is a Southeast Asian tree in the coffee family whose leaves are chewed or brewed as tea. The bar serves both as drinks; guests new to them are told to ask the staff. The pages make no health claims and give no dosage advice; keep it that way.</li>
 </ul>
 
 <h2>Placeholders still to fill</h2>
