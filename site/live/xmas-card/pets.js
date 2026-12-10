@@ -1,23 +1,10 @@
-// The pets and the armchair: an ordinary orange cat and an ordinary brown
-// dog, drawn by every scene set in the living room. The cat curls, opens an
+// The pets: an ordinary orange cat and an ordinary brown dog, drawn flat
+// (indoors.js puts them in the world). The cat curls, opens an
 // eye, stretches, leaps, sits and bats; the dog lies or sits, turns its head
 // to follow something, wags, and can look worried.
 "use strict";
 
 const Pets = {
-  armchair(ctx, x, ground) {
-    const G = ground;
-    ctx.fillStyle = "#6a8caf";
-    ctx.fillRect(x - 40, G - 60, 90, 40); ctx.fillRect(x + 34, G - 110, 22, 90);
-    ctx.fillRect(x - 40, G - 20, 8, 20); ctx.fillRect(x + 42, G - 20, 8, 20);
-  },
-
-  // The armchair with the cat curled on it asleep.
-  armchairWithCat(ctx, x, ground, t, { twitch = 0 } = {}) {
-    Pets.armchair(ctx, x, ground);
-    Pets.cat(ctx, x, ground - 60, t, { pose: "curled", twitch });
-  },
-
   // The cat, its feet (or its curled belly) at (x, y), facing left unless
   // `facing` is 1. `eye` 0..1 is how open its eye is (0 asleep); `twitch`
   // flicks an ear; `paw` 0..1 raises a front paw to bat.
@@ -74,12 +61,14 @@ const Pets = {
   // (facing right, head turned to `look`, a world point, if given). `wag`
   // 0..1 is how hard the tail goes; `worried` knits its brow and drops its
   // ears and tail.
-  dog(ctx, x, ground, t, { pose = "lying", up = 0, look = null, wag = 0, worried = 0 } = {}) {
+  // `rug` draws his rug under him, lying; `hook`, a colour, hangs an
+  // ornament from his ear.
+  dog(ctx, x, ground, t, { pose = "lying", up = 0, look = null, wag = 0, worried = 0, rug = true, hook = null } = {}) {
     const G = ground, fur = "#c79a5b", ear = "#8a6330";
     ctx.fillStyle = fur;
     let hx, hy, tail;
     if (pose === "lying") {
-      ctx.fillStyle = "#b5523b"; ctx.fillRect(x - 50, G - 4, 100, 4);
+      if (rug) { ctx.fillStyle = "#b5523b"; ctx.fillRect(x - 50, G - 4, 100, 4); }
       ctx.fillStyle = fur; ctx.beginPath(); ctx.ellipse(x, G - 16, 30, 13, 0, 0, 7); ctx.fill();
       hx = x - 30; hy = G - 22 - 16 * up; tail = { x: x + 28, y: G - 18, a: -0.6 };
     } else {
@@ -103,6 +92,10 @@ const Pets = {
       ctx.beginPath(); ctx.moveTo(0, -7 + 2 * worried); ctx.lineTo(8, -9 - 2 * worried); ctx.stroke();
     }
     ctx.fillStyle = ear; ctx.beginPath(); ctx.ellipse(-6, 2 + 4 * worried, 5, 10, -0.3 + 0.5 * worried, 0, 7); ctx.fill();
+    if (hook) {
+      ctx.strokeStyle = "#c9b458"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-5, 10 + 4 * worried); ctx.lineTo(-5, 16 + 4 * worried); ctx.stroke();
+      ctx.fillStyle = hook; ctx.beginPath(); ctx.arc(-5, 21 + 4 * worried, 5, 0, 7); ctx.fill();
+    }
     ctx.restore();
     const w = wag * Math.sin(t * 18) * 0.6;
     ctx.strokeStyle = fur; ctx.lineWidth = 5; ctx.lineCap = "round";
