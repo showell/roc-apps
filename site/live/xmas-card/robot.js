@@ -73,7 +73,20 @@ const Robot = {
 
   turnScale: (pose) => Math.max(0.45, pose.turn == null ? 1 : pose.turn),
   // Falling forward, his front would sink into the floor; this keeps him on it.
-  lyingLift: (pose) => 18 * Math.abs(Math.sin(pose.tilt)),
+  // How far to lift him so the lowest point of him (feet, the corners of
+  // his torso and head, as tilted) just touches the ground: lying flat
+  // either way, he rests on it rather than floating or sinking.
+  lyingLift(pose) {
+    if (!pose.tilt) return 0;
+    const S = Robot.size, hx = -pose.lean * 20, hy = -pose.hip;
+    const ux = Math.sin(pose.lean), uy = -Math.cos(pose.lean), px = -uy, py = ux;
+    const pts = [[0, 0]];
+    for (const [along, half] of [[0, S.width / 2], [S.torso, S.width / 2], [S.torso + S.neck + S.headH, S.headW / 2]]) {
+      for (const sgn of [-1, 1]) pts.push([hx + ux * along + px * half * sgn, hy + uy * along + py * half * sgn]);
+    }
+    const c = Math.cos(pose.tilt), s = Math.sin(pose.tilt);
+    return Math.max(0, ...pts.map(([x, y]) => x * s + y * c));
+  },
 
   frame(ctx, pose, ground) {
     ctx.translate(pose.x, ground - Robot.lyingLift(pose));
@@ -162,7 +175,7 @@ const Robot = {
   hand(ctx, p, pose) {
     ctx.fillStyle = pose.mitts ? "#d63a2f" : Robot.trim;
     ctx.beginPath();
-    if (pose.mitts) ctx.roundRect(p.x - 7, p.y - 8, 14, 16, 6); else ctx.arc(p.x, p.y, 5, 0, 7);
+    if (pose.mitts) ctx.roundRect(p.x - 7, p.y - 8, 14, 16, 6); else ctx.arc(p.x, p.y, pose.palm ? 9 : 5, 0, 7);
     ctx.fill();
   },
 
@@ -195,7 +208,11 @@ const Robot = {
       ctx.beginPath(); ctx.arc(8, -14, 8, 0, 7); ctx.moveTo(0, -15); ctx.lineTo(-10, -17); ctx.stroke();
       ctx.beginPath(); ctx.arc(8, -7, 4, 0.2, Math.PI - 0.2); ctx.stroke();
     }
-    if (pose.mood === "aha") {
+    if (pose.blink) {
+      // A blink: the lid down over the eye.
+      ctx.fillStyle = (pose.paint || Robot.paint); ctx.beginPath(); ctx.arc(7, -14, 7, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#1c2430"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(1, -14); ctx.lineTo(13, -14); ctx.stroke();
+    } else if (pose.mood === "aha") {
       // Aha: the eye wide, the brow high.
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(7, -14, 8, 0, 7); ctx.fill(); ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.fillStyle = "#1c2430"; ctx.beginPath(); ctx.arc(8, -14, 2.2, 0, 7); ctx.fill();
@@ -216,6 +233,7 @@ const Robot = {
     ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5;
     ctx.beginPath();
     if (pose.wife) { /* her smile is drawn with her glasses */ }
+    else if (pose.smile) { ctx.moveTo(3, -7); ctx.quadraticCurveTo(8, -1, 13, -7); }
     else if (pose.mood === "strain") { for (let i = 0; i < 4; i++) { ctx.moveTo(2 + i * 3, -7); ctx.lineTo(2 + i * 3, -3); } ctx.moveTo(1, -5); ctx.lineTo(13, -5); }
     else { ctx.moveTo(3, -5); ctx.lineTo(12, -5); }
     ctx.stroke();

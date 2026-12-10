@@ -191,7 +191,7 @@ const Scene1 = {
       const sit = M.smooth(p(K.realize - 0.8, K.realize - 0.4)), stand = M.smooth(p(K.realize - 0.4, K.realize));
       pose.x = M.lerp(1842, 1500, fly); pose.mood = "cross"; pose.steam = 0.6 * (1 - stand);
       // Flat on his back, then up to sitting, then standing.
-      pose.tilt = M.lerp(M.lerp(-1.35 * M.easeIn(Math.min(1, fly * 1.2)), -0.15, sit), 0, stand);
+      pose.tilt = M.lerp(M.lerp((-Math.PI / 2) * M.easeIn(Math.min(1, fly * 1.2)), -0.15, sit), 0, stand);
       pose.hip = M.lerp(M.lerp(M.lerp(52, 30, Math.min(1, fly * 1.5)), 14, sit), 52, stand);
       const lift = Math.sin(Math.PI * Math.min(1, fly)) * 10 + Math.sin(stand * Math.PI) * 8;
       pose.feet = [{ dx: M.lerp(M.lerp(-7, 18, fly), -7, stand), lift }, { dx: M.lerp(M.lerp(7, 30, fly), 7, stand), lift }];
@@ -210,12 +210,13 @@ const Scene1 = {
       const r = t - K.realize;
       s.look = r < 1.9 ? "heap" : "tree";
       pose.headTilt = s.look === "heap" ? 0.3 * M.smooth(Math.min(1, r / 0.4)) : -0.1;
-      if (r > 3.0 && r < 5.0) s.idea = (r - 3.0) / 2.0;
-      if (r > 5.0 && r < 5.8) { pose.bang = true; pose.mood = "aha"; pose.headTilt = -0.15; }
-      if (r > 5.8) {
-        const u = M.smooth(p(K.realize + 5.8, K.realize + 6.1));
-        pose.hands = [null, { local: true, x: M.lerp(6, 18, u), y: -pose.hip + M.lerp(8, -66, u) }];
-        pose.headTilt = 0.45 * u; pose.hip = 52 - 4 * u; pose.lean = 0.12 * u;
+      if (r > 3.0 && r < 6.0) { s.idea = (r - 3.0) / 3.0; pose.headTilt = -0.3; }
+      if (r > 6.0 && r < 6.8) { pose.bang = true; pose.mood = "aha"; pose.headTilt = -0.15; }
+      if (r > 6.8) {
+        // Palm flat over his eye, and his head drops into it.
+        const u = M.smooth(p(K.realize + 6.8, K.realize + 7.2));
+        pose.hands = [null, { local: true, x: M.lerp(6, 18, u), y: -pose.hip + M.lerp(8, -57, u) }];
+        pose.headTilt = 0.6 * u; pose.palm = u > 0.5; pose.hip = 52 - 4 * u; pose.lean = 0.12 * u;
         pose.mood = "glum"; pose.droop = u;
       }
     } else if (t < K.rebag) {
@@ -228,48 +229,71 @@ const Scene1 = {
         if (t < K.fetch + 0.45) reachFor({ x: heapAt.x, y: G - 8 }, 1);
         else { s.netInHand = true; const w = M.smooth(p(K.fetch + 0.45, K.fetch + 0.8)); pose.hip = M.lerp(36, 52, w); pose.lean = M.lerp(0.6, 0, w); pose.hands = [null, { local: true, x: M.lerp(30, 24, w), y: M.lerp(-20, -64, w) }]; }
       } else {
-        pose.facing = 1; pose.x = M.lerp(1580, 1690, M.smooth(p(K.fetch + 0.8, K.rebag))); walking(pose.x, 32, 9); pose.mood = "cross";
+        pose.facing = 1; pose.x = M.lerp(1580, 1750, M.smooth(p(K.fetch + 0.8, K.rebag))); walking(pose.x, 32, 9); pose.mood = "cross";
+        // He arrives at a dash: a puff of snow kicked up behind him.
+        s.springs.push({ t: K.fetch + 0.8, x: 1500 });
         s.netInHand = true; pose.hands = [null, { local: true, x: 24, y: -64 }];
       }
     } else if (t < K.slide) {
-      // Frustration on frustration: beside the tree, he hugs its branches
-      // shut and works the netting on from the trunk up; a tier whips back
-      // out and knocks him flat on his back, stars. (The cut holds on that.)
-      // Then up, and the long squeeze that gets it all in.
-      const r = t - K.rebag;
-      const c = r < 1.2 ? 0.45 * M.smooth(r / 1.2)
-        : r < 1.45 ? M.lerp(0.45, 0.2, M.easeOut((r - 1.2) / 0.25))
-        : r < 3.4 ? 0.2
-        : M.lerp(0.2, 1, M.smooth(p(K.rebag + 3.4, K.slide - 0.2)));
-      s.net = c; s.open = 1; s.level = false;
+      // Re-bagging. Beside the tree he hugs its branches in and works the
+      // netting up it: the tree narrows, the netting crawls two-thirds up.
+      // Almost: a thumbs-up to us with a smile, and a beat of stillness.
+      // SPROING: the branches burst out past full width, shoving him back a
+      // stumble; the netting flies off the tree on an arc and drops over
+      // HIM, cinched tight. Bagged like the tree was: two stiff hops, and he
+      // tips over like a log; one eye blinks through the mesh. (The cut
+      // holds on that.) Then he wriggles out and the long squeeze gets it on.
+      const r = t - K.rebag, R = 3.2, F = R + 0.1;
+      s.level = false;
+      let c, open = 1;
+      if (r < 2.0) { const u = M.smooth(r / 2.0); c = 0.66 * u; open = M.lerp(1, 0.72, u); }
+      else if (r < R) { c = 0.66; open = 0.72; }
+      else if (r < F) { c = 0.66; open = M.lerp(0.72, 1.15, (r - R) / 0.25); }
+      else if (r < 7.2) { const v = r - R; c = 0; open = v < 0.25 ? M.lerp(0.72, 1.15, v / 0.25) : 1 + 0.15 * Math.exp(-(v - 0.25) * 8) * Math.cos((v - 0.25) * 18); }
+      else { c = M.smooth(p(K.rebag + 7.6, K.slide - 0.2)); }
+      s.net = c; s.open = open;
       s.base = { x: 1680, y: M.lerp(Scene1.lyingY(1), Scene1.lyingY(Tree.wrapped), c) };
-      const front = s.base.x + c * Tree.length * 0.97;
-      pose.facing = -1; pose.mood = "strain"; pose.steam = M.clamp(r / 1.2, 0, 1) * 0.8;
-      // Turning to the tree as he arrives.
-      pose.turn = Math.max(0.45, Math.min(1, r / 0.2));
-      const hug = (x) => {
-        pose.x = x + 30; pose.hip = 44; pose.lean = 0.3; walking(pose.x, 22, 6);
-        pose.hands = [{ x: x + 2, y: s.base.y - 46 }, { x: x - 4, y: s.base.y + 6 }];
-      };
-      if (r < 1.2 || r > 3.4) {
-        hug(Math.min(front, 1840));
-        if (r > 3.4) pose.steam = 0.6;
+      const front = s.base.x + c * Tree.length * 0.97, hugX = Math.min(Math.max(s.base.x + 0.66 * Tree.length * 0.97, s.base.x + 40), 1840);
+      pose.facing = -1; pose.turn = Math.max(0.45, Math.min(1, r / 0.2));
+      pose.x = Math.min(Math.max(front, s.base.x + 40), 1840) + 30; walking(pose.x, 22, 6);
+      const hug = () => { pose.hip = 44; pose.lean = 0.3; pose.hands = [{ x: pose.x - 28, y: s.base.y - 46 }, { x: pose.x - 34, y: s.base.y + 6 }]; };
+      if (r < R) {
+        hug(); pose.mood = "strain"; pose.steam = M.clamp(r / 1.5, 0, 1) * 0.6;
+        if (r < 0.6) { s.netInHand = true; s.netShrink = 1 - r / 0.6; }
+        if (r > 2.0) {
+          // Almost! Up a little, a smile, and a thumbs-up to us; then still.
+          const w = M.smooth(M.clamp((r - 2.0) / 0.25, 0, 1));
+          pose.mood = "calm"; pose.steam = 0; pose.smile = true; pose.lean = M.lerp(0.3, 0.1, w); pose.hip = M.lerp(44, 50, w);
+          pose.hands[1] = { x: M.lerp(pose.x - 34, pose.x - 10, w), y: M.lerp(s.base.y + 6, G - 120, w) };
+        }
+      } else if (r < 7.2) {
+        const v = r - R;
+        // The burst shoves him back a stumble, feet off the ground.
+        const shove = M.easeOut(M.clamp(v / 0.4, 0, 1));
+        pose.x = hugX + 30 - 300 * shove;
+        s.springs.push({ t: K.rebag + R, x: hugX });
+        if (v < 0.4) {
+          const air = Math.sin(Math.PI * shove) * 14;
+          pose.feet = pose.feet.map((f) => ({ dx: f.dx, lift: f.lift + air })); pose.lean = -0.35 * Math.sin(Math.PI * shove);
+        }
+        if (v < 0.6) s.say = { text: "SPROING!", x: s.base.x + 60, y: G - 160, big: true };
+        // The netting's flight from the tree to him, then bagged.
+        s.bagged = M.clamp((r - F) / 0.35, 0, 1);
+        s.bagFrom = { top: { x: s.base.x + 0.33 * Tree.length, y: G - 90 }, bot: { x: s.base.x + 0.1 * Tree.length, y: G - 20 } };
+        pose.hands = [{ local: true, x: -6, y: -pose.hip + 12 }, { local: true, x: 8, y: -pose.hip + 12 }];
+        pose.mood = v > 0.8 ? "glum" : "puzzled";
+        // Two stiff hops, then over like a log.
+        for (const h0 of [0.9, 1.35]) {
+          const hop = Math.max(0, Math.sin(Math.PI * M.clamp((v - h0) / 0.25, 0, 1)));
+          pose.hip += 10 * hop; pose.feet = pose.feet.map((f) => ({ dx: f.dx * 0.3, lift: f.lift + 10 * hop }));
+        }
+        if (v > 0.8) pose.feet = pose.feet.map((f) => ({ dx: f.dx * 0.3, lift: f.lift }));
+        const fall = M.easeIn(M.clamp((v - 1.8) / 0.4, 0, 1));
+        pose.tilt = (-Math.PI / 2) * fall;
+        pose.blink = (v > 2.7 && v < 2.82) || (v > 3.3 && v < 3.42);
       } else {
-        // The whip, and down he goes, then up again.
-        const k = r - 1.2, fly = M.easeOut(M.clamp(k / 0.4, 0, 1));
-        const sit = M.smooth(M.clamp((r - 3.0) / 0.2, 0, 1)), stand = M.smooth(M.clamp((r - 3.2) / 0.2, 0, 1));
-        const x0 = Math.min(M.lerp(0, 0.45, 1) * Tree.length * 0.97 + s.base.x, 1840) + 30;
-        // Spun round by the swat and thrown back, away from the door, flat on
-        // his back in the open snow.
-        pose.facing = 1; pose.x = x0 - 120 * fly; pose.mood = "cross";
-        pose.tilt = M.lerp(M.lerp(-1.35 * M.easeIn(Math.min(1, fly * 1.2)), -0.15, sit), 0, stand);
-        pose.hip = M.lerp(M.lerp(M.lerp(44, 30, fly), 14, sit), 52, stand);
-        const lift = Math.sin(Math.PI * fly) * 10;
-        pose.feet = [{ dx: M.lerp(-7, 18, fly), lift }, { dx: M.lerp(7, 30, fly), lift }];
-        const fl = M.smooth(M.clamp(k / 0.2, 0, 1));
-        pose.hands = [{ local: true, x: M.lerp(M.lerp(22, -10, fl), 0, stand), y: M.lerp(M.lerp(-70, -150, fl), -pose.hip + 6, stand) }, { local: true, x: M.lerp(M.lerp(26, 4, fl), 6, stand), y: M.lerp(M.lerp(-30, -150, fl), -pose.hip + 6, stand) }];
-        s.stars = k > 0.4 && r < 3.0;
-        if (k < 0.6) s.springs.push({ t: K.rebag + 1.2, x: front });
+        s.bagged = 0;
+        hug(); pose.mood = "strain"; pose.steam = 0.6;
       }
     } else if (t < K.snipInside) {
       // In it slides, easy as you like; he ducks under the lintel after it.
@@ -555,7 +579,7 @@ const Scene1 = {
       const u = ((story - K.snip) * 15) / (K.spring - K.snip);
       const behind = story < K.snip ? 0 : story < K.spring ? M.smooth(M.clamp((u - 13.2) / 0.7, 0, 1)) : story < K.toTrunk ? 1 - M.smooth(M.progress(story, K.sit, K.getUp)) : 0;
       off[0] += -0.39 * 0.5 * behind; off[2] += 0.92 * 0.5 * behind;
-      const east = story < K.bounce ? 0 : story < K.realize ? M.smooth(M.progress(story, K.bounce, K.bounce + 0.45)) : story < K.fetch ? 1 : 1 - M.smooth(M.progress(story, K.fetch, K.fetch + 1.6));
+      const east = story < K.bounce ? 0 : story < K.realize ? M.smooth(M.progress(story, K.bounce, K.bounce + 0.45)) : story < K.fetch ? 1 : 0; // the cut to the scoop hides the move
       off[0] += 1.2 * east;
       // For the re-bag, beside the tree on the camera's (west) side.
       const west = story < K.rebag - 0.6 || story >= K.slide ? 0 : M.smooth(M.clamp((story - K.rebag + 0.6) / 0.6, 0, 1));
@@ -624,10 +648,17 @@ const Scene1 = {
     // He's one figure, at the depth of his middle.
     prims.push({ d: cam.depth(rline.at(s.pose.x, G - 60)), draw: (ctx) => {
       ctx.save(); use(ctx, Tr);
-      Scene1.shadow(ctx, s.pose.x, 30);
+      // Lying, the shadow is under his torso, and long.
+      if (Math.abs(s.pose.tilt) > 0.5) Scene1.shadow(ctx, Robot.localToWorld(s.pose, G, { x: 0, y: -s.pose.hip - 30 }).x, 75);
+      else Scene1.shadow(ctx, s.pose.x, 30);
       Robot.draw(ctx, s.pose, G);
       if (s.tool) Scene1.tool(ctx, s.tool);
-      if (s.netInHand) Scene1.netting(ctx, Robot.handAt(s.pose, G, 1), false);
+      if (s.netInHand) {
+        // Going onto the tree: the bunch in his hand slides to its butt as it shrinks.
+        const hand = Robot.handAt(s.pose, G, 1), k = s.netShrink == null ? 0 : 1 - s.netShrink;
+        Scene1.netting(ctx, { x: Motion.lerp(hand.x, s.base.x, k), y: Motion.lerp(hand.y, s.base.y, k) }, false, s.netShrink == null ? 1 : s.netShrink);
+      }
+      if (s.bagged) Scene1.bag(ctx, s.pose, s.bagged, s.bagFrom);
       if (s.strand) Scene1.strandOf(ctx, s.strand);
       for (const sp of s.springs) Scene1.puff(ctx, s.story - sp.t, sp.x);
       if (s.stars) Scene1.stars(ctx, s.t, s.pose);
@@ -635,7 +666,8 @@ const Scene1 = {
       ctx.restore();
       if (s.idea != null) {
         const hx = s.pose.x, hy = GROUND - 170;
-        Scene1.idea(ctx, Tr.a * hx + Tr.c * hy + Tr.e, Tr.b * hx + Tr.d * hy + Tr.f, s.idea);
+        const sx = Tr.a * hx + Tr.c * hy + Tr.e, door = cam.project([(World.DOOR.x0 + World.DOOR.x1) / 2, 1, World.DOOR.z]);
+        Scene1.idea(ctx, sx, Tr.b * hx + Tr.d * hy + Tr.f, s.idea, !!door && door.x < sx);
       }
       if (s.say) {
         const x = Tr.a * s.say.x + Tr.c * s.say.y + Tr.e, y = Tr.b * s.say.x + Tr.d * s.say.y + Tr.f;
@@ -687,7 +719,8 @@ const Scene1 = {
     if (s.heap) Scene1.netting(ctx, s.heap);
     // The dark hall through the doorway, behind whatever goes in.
     if (!inside) { ctx.fillStyle = "#2a1d15"; ctx.fillRect(Scene1.door.x - 8, Scene1.door.top - 10, 60, GROUND - Scene1.door.top + 10); }
-    Scene1.shadow(ctx, s.pose.x, 34);
+    if (Math.abs(s.pose.tilt) > 0.5) Scene1.shadow(ctx, Robot.localToWorld(s.pose, G, { x: 0, y: -s.pose.hip - 30 }).x, 75);
+    else Scene1.shadow(ctx, s.pose.x, 34);
     Scene1.shadow(ctx, (s.base.x + s.tip.x) / 2, Math.abs(s.tip.x - s.base.x) / 2 + 10);
     // Order: his far limbs, the tree (on his far side), his body, his near
     // arm gripping over it; or all of him first when he's behind the tree.
@@ -798,7 +831,9 @@ const Scene1 = {
   },
 
   // The netting, cut off and crumpled in a heap (or bunched in his hand).
-  netting(ctx, at, shadow = true) {
+  netting(ctx, at, shadow = true, size = 1) {
+    if (size <= 0.02) return;
+    ctx.save(); ctx.translate(at.x, at.y); ctx.scale(size, size); ctx.translate(-at.x, -at.y);
     // Crumpled empty netting: loops and tangles of the dark green mesh it
     // had on the tree, cream twine through it, nothing inside, a shadow
     // under it on the ground.
@@ -819,25 +854,80 @@ const Scene1 = {
       const x0 = at.x + (Motion.random(38, i) - 0.5) * 60, x1 = x0 + (Motion.random(39, i) - 0.5) * 30;
       ctx.beginPath(); ctx.moveTo(x0, at.y - 2); ctx.lineTo(x1, at.y - 12 - Motion.random(40, i) * 10); ctx.stroke();
     }
+    ctx.restore();
+  },
+
+  // The netting over him: the same fine mesh as on the tree (a lighter
+  // green, cream twine through it), cinched into a narrow bundle from over
+  // his head to his knees, arms pinned, with a window at his face where
+  // only a few fine strands cross and one eye peeks out. While `u` < 1 it's
+  // still flying from `from` (the tree's netted middle, {top, bot}) onto
+  // him, on an arc.
+  bag(ctx, pose, u, from) {
+    const G = GROUND, M = Motion, J = Robot.joints(pose, G), w = (p) => Robot.localToWorld(pose, G, p);
+    const fwd = { x: Math.cos(pose.lean), y: Math.sin(pose.lean) };
+    const at = (b, up, out) => w({ x: b.x + J.up.x * up + fwd.x * out, y: b.y + J.up.y * up + fwd.y * out });
+    let t = at(J.neck, 40, 0), k = w(J.legs[1].joint);
+    let wt = 14, wk = 18;
+    if (u < 1 && from) {
+      const e = M.smooth(u), arc = 80 * Math.sin(Math.PI * u);
+      t = { x: M.lerp(from.top.x, t.x, e), y: M.lerp(from.top.y, t.y, e) - arc };
+      k = { x: M.lerp(from.bot.x, k.x, e), y: M.lerp(from.bot.y, k.y, e) - arc };
+      wt = M.lerp(30, wt, e); wk = M.lerp(34, wk, e);
+    }
+    // The tube's sides, square to its own axis (it lies down with him).
+    const ax = k.x - t.x, ay = k.y - t.y, n = Math.hypot(ax, ay) || 1, nx = -ay / n, ny = ax / n;
+    const tube = () => { ctx.moveTo(t.x + nx * wt, t.y + ny * wt); ctx.lineTo(t.x - nx * wt, t.y - ny * wt); ctx.lineTo(k.x - nx * wk, k.y - ny * wk); ctx.lineTo(k.x + nx * wk, k.y + ny * wk); ctx.closePath(); };
+    const hc = at(J.neck, 14, 16);
+    // Diagonal strands both ways across the tube's box; the clip keeps
+    // them to the tube (or the face window).
+    const x0 = Math.min(t.x, k.x) - 70, x1 = Math.max(t.x, k.x) + 70, y0 = Math.min(t.y, k.y) - 70, y1 = Math.max(t.y, k.y) + 70, h = y1 - y0;
+    const mesh = (color, width, step) => {
+      ctx.strokeStyle = color; ctx.lineWidth = width;
+      for (let x = x0 - h; x < x1 + h; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x + h, y1); ctx.moveTo(x + h, y0); ctx.lineTo(x, y1); ctx.stroke();
+      }
+    };
+    ctx.save();
+    // The tube, less a window at his face (once it's on him).
+    ctx.beginPath(); tube();
+    if (u >= 1) ctx.ellipse(hc.x, hc.y, 13, 12, 0, 0, 7);
+    ctx.fillStyle = "rgba(63,143,74,0.22)"; ctx.fill("evenodd");
+    ctx.clip("evenodd");
+    mesh("#3f8f4a", 1.6, 12);
+    mesh("#efe6cc", 1.0, 24);
+    ctx.restore();
+    if (u >= 1) {
+      // Over his face, only a few fine strands.
+      ctx.save(); ctx.beginPath(); ctx.ellipse(hc.x, hc.y, 13, 12, 0, 0, 7); ctx.clip();
+      ctx.globalAlpha = 0.6; mesh("#efe6cc", 0.8, 14); ctx.restore();
+    }
+    // The cinch at the top: the knot of twine.
+    ctx.fillStyle = "#efe6cc"; ctx.beginPath(); ctx.arc(t.x, t.y - 3, 4, 0, 7); ctx.fill();
   },
 
   // The idea, in a big thought bubble above him (at x, y on screen, kept
   // on screen): first the open tree going at the doorway and bumping the
   // frame, then the wrapped bundle, netting criss-crossed, sliding right
   // through. `u` 0..1 runs the two.
-  idea(ctx, x, y, u) {
-    const W = 960, rx = 175, ry = 120;
+  idea(ctx, x, y, u, flip = false) {
+    const W = 960, rx = 215, ry = 145;
     const cx = Math.min(W - rx - 20, Math.max(rx + 20, x - 60)), cy = Math.max(ry + 16, y - ry - 70);
     const M_lerp = Motion.lerp;
     ctx.save();
     ctx.fillStyle = "#fff"; ctx.strokeStyle = "#8aa0b4"; ctx.lineWidth = 3;
-    for (const [k, r] of [[0.25, 9], [0.5, 14]]) { ctx.beginPath(); ctx.arc(M_lerp(x, cx, k), M_lerp(y - 10, cy + ry, k), r, 0, 7); ctx.fill(); ctx.stroke(); }
     ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.fill(); ctx.stroke();
+    // The trail: from his head to the bubble's nearest edge, on top of it.
+    const ang = Math.atan2(y - 10 - cy, x - cx), ex = cx + Math.cos(ang) * rx, ey = cy + Math.sin(ang) * ry;
+    for (const [k, r] of [[0.15, 5], [0.4, 8], [0.7, 12]]) { ctx.beginPath(); ctx.arc(M_lerp(x, ex, k), M_lerp(y - 10, ey, k), r, 0, 7); ctx.fill(); ctx.stroke(); }
     ctx.beginPath(); ctx.ellipse(cx, cy, rx - 6, ry - 6, 0, 0, 7); ctx.clip();
+    // Drawn the way the shot sees it: the door on the side it's really on.
+    if (flip) { ctx.translate(cx, 0); ctx.scale(-1, 1); ctx.translate(-cx, 0); }
+    let bumpAt = null;
     // The house front and its door, the doorway dark.
     const g = cy + 70, dx = cx + 60;
     ctx.fillStyle = "#eef3f7"; ctx.fillRect(cx - rx, g, rx * 2, ry);
-    ctx.fillStyle = "#e8d6b0"; ctx.fillRect(dx - 70, cy - ry, 200, g - cy + ry);
+    ctx.fillStyle = "#e8d6b0"; ctx.fillRect(cx - rx, cy - ry, rx * 2, g - cy + ry);
     ctx.fillStyle = "#2a1d15"; ctx.fillRect(dx - 18, g - 90, 36, 90);
     ctx.fillStyle = "#fffaf0"; ctx.fillRect(dx - 24, g - 96, 6, 96); ctx.fillRect(dx + 18, g - 96, 6, 96); ctx.fillRect(dx - 24, g - 96, 48, 6);
     const tri = (tipX, half, len, netted) => {
@@ -853,15 +943,17 @@ const Scene1 = {
       // The open tree: in it goes, and stops dead at the frame, wobbling.
       const v = Math.min(1, u / 0.3), bump = u > 0.3 ? Math.sin((u - 0.3) * 60) * 3 * (1 - (u - 0.3) / 0.2) : 0;
       tri(dx - 150 + 150 * v + bump - (u > 0.3 ? 0 : 0), 56, 120, false);
-      if (u > 0.3) { ctx.fillStyle = "#c0392b"; ctx.font = "bold 22px sans-serif"; ctx.fillText("bump!", dx - 120, cy - 40); }
+      if (u > 0.3) bumpAt = { x: flip ? 2 * cx - (dx - 70) : dx - 70, y: cy - 40 };
     } else {
       // The wrapped bundle: straight through.
-      const v = Math.min(1, (u - 0.5) / 0.4);
-      tri(dx - 120 + 200 * v, 14, 120, true);
+      // All the way through, and gone inside.
+      const v = Math.min(1, (u - 0.5) / 0.45);
+      tri(dx - 120 + 300 * v, 14, 120, true);
     }
     // Inside the house, past the door, it's out of sight.
-    ctx.fillStyle = "#e8d6b0"; ctx.fillRect(dx + 24, cy - ry, 110, g - cy + ry);
+    ctx.fillStyle = "#e8d6b0"; ctx.fillRect(dx + 24, cy - ry, cx + rx - dx, g - cy + ry);
     ctx.restore();
+    if (bumpAt) { ctx.fillStyle = "#c0392b"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center"; ctx.fillText("bump!", bumpAt.x, bumpAt.y); ctx.textAlign = "left"; }
   },
 
   // A strand of netting pulled out from the bundle: a thick green mesh band.
