@@ -78,6 +78,7 @@ const Indoors = (() => {
 
   const BOX = [17.0, 21.5]; // the ornament box, on the floor
   const DOG_RUG = [16.1, 23.2], DOG_SCOOT = [15.3, 22.4], DOG_SIT = [16.5, 22.2];
+  const DOG_WATCH = [16.9, 23.7]; // where he sits while the cat is at the tree
   const CHAIR = [14.25, 24.2]; // the cat's armchair, the seat 0.45 up
   const L = norm2(sub2(DOG_RUG, S2)); // the way the tree first leans: at the dog
 
@@ -406,13 +407,26 @@ const Indoors = (() => {
   const BACK = [[10.0, 24.75], [11.0, 23.1], [12.6, 23.1], [12.6, 18.4], [13.9, 18.0]];
   const IN_OVEN = [8.3, 0.42, 25.2], ON_COUNTER = [10.0, 0.97, 25.65];
   const WIFE = { paint: "#a9d8c8", trim: "#4a7a6a", dark: "#86b5a5", wife: true };
-  const FALLS = [123.5, 126.0, 134.9, 135.5, 136.1, 138.3, 139.0, 140.0]; // the cat knocks each off
+  // The ornaments the cat knocks off, in order (CARD.indoors.knocks says
+  // when each leaves its branch); the last lands on the dog's ear. The
+  // yellow one high up stays on the tree.
+  const KNOCKED = [6, 5, 0, 2, 8, 3, 4];
+  // Where the cat sits to knock ornament i off: on the branch beside it
+  // and below it, a paw's reach to the left of it as the living room's
+  // cameras see the tree (SIDE is their right), facing it, side on to
+  // them, so the swipe ends on it.
+  const SIDE = [0.86, -0.51];
+  function knockSpot(tree, i) {
+    const o = onTree(tree, ORN[i].f, ORN[i].ang, 0.92);
+    return { w: [o.q[0] - SIDE[0] * 0.22, o.q[1] - 0.21, o.q[2] - SIDE[1] * 0.22], dir: SIDE, orn: o.q };
+  }
   function afterCall(t, K, s) {
     const p = (a, b) => M.progress(t, a, b), bump = (c, w) => Math.max(0, 1 - Math.abs(t - c) / w);
     const tree = { base: [S[0], 0.3, S[2]], axis: [0, 1, 0], net: 0, open: 1, orns: [] };
     s.tree = tree; s.books = 2; s.shards = []; s.falls = [];
     // The tree sways while the cat climbs, and wobbles at the top.
-    const sway = (t > K.climb && t < K.climb + 4 ? 0.035 * Math.sin(t * 7) : 0) + (t > FALLS[7] && t < FALLS[7] + 1.6 ? 0.07 * Math.sin((t - FALLS[7]) * 9) * (1 - (t - FALLS[7]) / 1.6) : 0);
+    const KL = K.knocks[K.knocks.length - 1];
+    const sway = (t > K.climb && t < K.climb + 3 ? 0.035 * Math.sin(t * 7) : 0) + (t > KL && t < KL + 1.6 ? 0.07 * Math.sin((t - KL) * 9) * (1 - (t - KL) / 1.6) : 0);
     tree.axis = upAxis(sway, [1, 0]);
     // He: the box to the table, off to the kitchen, and the turkey.
     let he, wife;
@@ -449,12 +463,11 @@ const Indoors = (() => {
     s.cat = cat(t, K, tree);
     // The ornaments: on the tree until the cat knocks each off; then
     // falling, then in pieces on the floor (the last onto the dog's ear).
-    const on = [0, 1, 2, 3, 4, 5, 6, 8];
-    const dogHead = [DOG_SIT[0] + 0.15, 0.6, DOG_SIT[1] + 0.1];
-    on.forEach((i, k) => {
-      const tf = FALLS[k], o = onTree(tree, ORN[i].f, ORN[i].ang, 0.92);
+    const dogHead = [DOG_WATCH[0] + 0.1, 0.62, DOG_WATCH[1]];
+    [0, 1, 2, 3, 4, 5, 6, 8].forEach((i) => {
+      const k = KNOCKED.indexOf(i), tf = k < 0 ? Infinity : K.knocks[k], o = onTree(tree, ORN[i].f, ORN[i].ang, 0.92);
       if (t < tf) { tree.orns.push(i); return; }
-      const out = norm2([o.q[0] - o.c[0], o.q[2] - o.c[2]]), last = k === on.length - 1;
+      const out = norm2([o.q[0] - o.c[0], o.q[2] - o.c[2]]), last = k === KNOCKED.length - 1;
       const land = last ? dogHead : [o.q[0] + out[0] * 0.35, 0.03, o.q[2] + out[1] * 0.35];
       const f = M.clamp((t - tf) / 0.45, 0, 1);
       if (f < 1) s.falls.push({ w: [0, 1, 2].map((j) => M.lerp(o.q[j], land[j], j === 1 ? M.easeIn(f) : f)), c: ORN[i].c });
@@ -463,12 +476,16 @@ const Indoors = (() => {
     });
     // The dog: sat watching, worried; he flinches at each one that falls;
     // the last lands on his ear and hangs there. Then among the wreckage.
-    const flinch = FALLS.reduce((a, tf) => Math.max(a, bump(tf + 0.45, 0.3)), 0);
-    const toWreck = M.smooth(p(K.fakeNap - 1.6, K.fakeNap - 0.6));
-    const wreck = [17.0, 22.75], moving = toWreck > 0.02 && toWreck < 0.98;
-    s.dog = { kind: "dog", p: lerp2(add2(DOG_SIT, norm2(sub2(DOG_SIT, S2)), 0.12 * flinch), wreck, toWreck), y: 0, dir: moving ? norm2(sub2(wreck, DOG_SIT)) : norm2(sub2(S2, DOG_SIT)),
-      opts: { pose: moving ? "trot" : toWreck >= 0.98 ? "stand" : "sit", u: t * 2.6, worried: t > K.climb ? 1 : 0, tilt: toWreck >= 0.98 ? 0.3 : 0, hook: t > FALLS[7] + 0.45 ? ORN[8].c : null } };
-    s.dogLook = s.cat.w;
+    const flinch = K.knocks.reduce((a, tf) => Math.max(a, bump(tf + 0.45, 0.3)), 0);
+    // He goes over to watch the tree while the house is quiet (in the cutaway).
+    const toWatch = M.smooth(p(K.goes + 1.5, K.goes + 3.0)), toWreck = M.smooth(p(K.fakeNap - 1.6, K.fakeNap - 0.6));
+    const wreck = [17.1, 23.45], moving = (toWatch > 0.02 && toWatch < 0.98) || (toWreck > 0.02 && toWreck < 0.98);
+    const from = toWatch < 0.98 ? DOG_SIT : DOG_WATCH, to = toWatch < 0.98 ? DOG_WATCH : wreck, k = toWatch < 0.98 ? toWatch : toWreck;
+    const atWreck = toWreck >= 0.98, WRECK_FACE = [0.7, 0.71]; // among it, side on to the closing two-shot
+    s.dog = { kind: "dog", p: lerp2(add2(from, norm2(sub2(from, S2)), 0.12 * flinch), to, k), y: 0, dir: moving ? norm2(sub2(to, from)) : atWreck ? WRECK_FACE : norm2(sub2(S2, from)),
+      opts: { pose: moving ? "trot" : toWreck >= 0.98 ? "stand" : "sit", u: t * 2.6, worried: t > K.climb ? 1 : 0, tilt: toWreck >= 0.98 ? 0.3 : 0, hook: t > KL + 0.45 ? ORN[KNOCKED[KNOCKED.length - 1]].c : null } };
+    // He looks up at the cat, until he's among the wreckage: then down at it.
+    s.dogLook = toWreck > 0.98 ? [17.4, 0.05, 23.9] : s.cat.w;
   }
 
   function kitchen(t, K, s, p, bump) {
@@ -494,8 +511,11 @@ const Indoors = (() => {
     } else if (t < K.clang) {
       // Heave: he pulls, it doesn't budge.
       const tug = Math.max(0, Math.sin((t - K.heave) * 5));
-      he = stand(t, [OVEN_SPOT[0], OVEN_SPOT[1] - 0.15 - 0.06 * tug], [0, 1], { mitts: true, mood: "strain", steam: 0.6, hip: 42 - 3 * tug, lean: 0.35 - 0.3 * tug });
-      he.pose.feet = [{ dx: -24, lift: 0 }, { dx: 10, lift: 0 }];
+      // It builds: more steam, a grunt on each big tug, and at the end a
+      // foot up against the oven for the last heaves.
+      he = stand(t, [OVEN_SPOT[0], OVEN_SPOT[1] - 0.15 - 0.06 * tug], [0, 1], { mitts: true, mood: "strain", steam: M.lerp(0.4, 1, p(K.heave, K.clang)), hip: 42 - 3 * tug, lean: 0.35 - 0.3 * tug });
+      he.pose.feet = t > K.clang - 4 ? [{ dx: -24, lift: 0 }, { dx: 24, lift: 22 }] : [{ dx: -24, lift: 0 }, { dx: 10, lift: 0 }];
+      if (tug > 0.9 && t > K.heave + 2 && t < K.clang - 1.4) s.say.push({ text: "hnngh", w: [OVEN_SPOT[0], 1.7, OVEN_SPOT[1]] });
       he.pose.hands = [toPx(he.a, IN_OVEN), toPx(he.a, [IN_OVEN[0] + 0.1, IN_OVEN[1], IN_OVEN[2]])];
       if (t > K.clang - 1.4) s.say.push({ text: "Hnnngh!", w: [OVEN_SPOT[0], 1.75, OVEN_SPOT[1]] });
     } else if (t < K.wipe) {
@@ -568,35 +588,80 @@ const Indoors = (() => {
       const c = onChair({ pose: "sit", to: "crouch", k: M.smooth(p(K.leapUp - 0.9, K.leapUp - 0.5)), eye: 1 });
       c.dir = toTree; return c;
     }
-    let w, pose = "sit", dir = toTree, rot = 0, u = 0;
-    let f = t < K.climb ? 0.2 : M.lerp(0.2, 0.55, M.smooth(p(K.climb, K.climb + 3.4)));
-    if (t > FALLS[7] - 3.5) f = M.lerp(0.55, 0.82, M.smooth(p(FALLS[7] - 3.5, FALLS[7] - 2.2)));
-    const climbing = (t > K.climb && t < K.climb + 3.4) || (t > FALLS[7] - 3.5 && t < FALLS[7] - 2.2);
-    if (t < K.climb) {
-      u = p(K.leapUp, K.climb); const a = [CHAIR[0], 0.45, CHAIR[1]], b = at(0.2);
-      w = [M.lerp(a[0], b[0], u), M.lerp(a[1], b[1], u) + 0.6 * Math.sin(Math.PI * u), M.lerp(a[2], b[2], u)]; pose = "leap";
+    let w, pose = "sit", dir = toTree, rot = 0, u = 0, paw = 0, swipe = 0, nod = 0;
+    const kt = K.knocks, last = kt.length - 1, spots = KNOCKED.map((i) => knockSpot(tree, i));
+    const LAND = onTree(tree, 0.1, ORN[KNOCKED[0]].ang - 0.25, 0.85).q, TOP = onTree(tree, 0.74, ACAT, 0.8).q;
+    const hopTo = (a, b, u0, arc) => [M.lerp(a[0], b[0], u0), M.lerp(a[1], b[1], u0) + arc * Math.sin(Math.PI * u0), M.lerp(a[2], b[2], u0)];
+    const climbEnd = K.climb + 3.0, DASH0 = [17.55, 0, 24.6];
+    // Off the chair, a bounding run, then the leap: gathered, the hind legs
+    // drive, a high arc, and it lands low on the trunk, grabs on, and swings
+    // up onto it to climb.
+    const FLOOR0 = [14.95, 0, 24.35], RUN1 = [16.45, 0, 24.45], LEAP = 0.9;
+    const xz = (q) => [q[0], q[2]], leapDir = norm2(sub2(xz(LAND), xz(RUN1)));
+    let to = null, k = 0;
+    if (t < K.leapUp + 0.45) {
+      const v = p(K.leapUp, K.leapUp + 0.45);
+      w = hopTo([CHAIR[0], 0.45, CHAIR[1]], FLOOR0, M.smooth(v), 0.15); pose = "leap"; u = 0.3 + 0.65 * v; dir = norm2(sub2(xz(FLOOR0), CHAIR));
+    } else if (t < K.pounce) {
+      const v = p(K.leapUp + 0.45, K.pounce);
+      w = hopTo(FLOOR0, RUN1, v, 0); w[1] = 0.05 * Math.abs(Math.sin(t * 3.2 * Math.PI)); pose = "leap"; u = 0.2 + 0.6 * ((t * 3.2) % 1); dir = norm2(sub2(xz(RUN1), xz(FLOOR0)));
+      if (t > K.pounce - 0.25) u = 0.6 * (1 - p(K.pounce - 0.25, K.pounce)); // gathering for the leap
+    } else if (t < K.pounce + LEAP) {
+      u = p(K.pounce, K.pounce + LEAP);
+      w = hopTo(RUN1, LAND, M.smooth(M.clamp((u - 0.15) / 0.75, 0, 1)), 1.0); pose = "leap"; dir = leapDir;
+    } else if (t < K.climb) {
+      const g = M.smooth(p(K.pounce + LEAP, K.climb));
+      w = LAND; pose = "leap"; u = 1; to = "reachUp"; k = g; rot = -1.1 * g; dir = norm2([M.lerp(leapDir[0], SIDE[0], g), M.lerp(leapDir[1], SIDE[1], g)]);
+    } else if (t < climbEnd) {
+      // Up the trunk to the first ornament, in bounds.
+      w = hopTo(LAND, spots[0].w, M.smooth(p(K.climb, climbEnd)), 0); pose = "climb"; rot = -1.1; u = (t - K.climb) * 1.4; dir = spots[0].dir;
+    } else if (t < kt[last] + 0.7) {
+      // Ornament by ornament: a hop along the branches to sit beside the
+      // next; the head turns to it; the paw goes up and is held; the swipe,
+      // and it drops from under the paw; the head follows it down.
+      let k = 0;
+      while (k < last && t >= kt[k + 1] - 1.25) k++;
+      const sp = spots[k], d = t - kt[k];
+      dir = sp.dir;
+      if (k > 0 && d < -0.8) {
+        const v = p(kt[k] - 1.25, kt[k] - 0.8), prev = spots[k - 1].w;
+        w = hopTo(prev, sp.w, M.smooth(v), 0.18); pose = "leap"; u = v;
+        const hd = norm2(sub2([sp.w[0], sp.w[2]], [prev[0], prev[2]])); if (len2(sub2([sp.w[0], sp.w[2]], [prev[0], prev[2]])) > 0.05) dir = hd;
+      } else {
+        w = sp.w;
+        const back = 1 - M.smooth(p(kt[k] + 0.3, kt[k] + 0.6));
+        paw = M.smooth(p(kt[k] - 0.75, kt[k] - 0.6)) * back;
+        swipe = M.smooth(p(kt[k] - 0.14, kt[k])) * back;
+        nod = 0.4 * M.smooth(p(kt[k] - 0.85, kt[k] - 0.65)) + 0.4 * M.smooth(p(kt[k], kt[k] + 0.35)) * (1 - M.smooth(p(kt[k] + 0.6, kt[k] + 0.9)));
+      }
     } else if (t < K.catDown) {
-      w = at(f);
-      if (climbing) { pose = "climb"; rot = -1.1; u = t * 2.2; }
+      // Up to the top, to sit there looking down on the wreckage.
+      const v = p(kt[last] + 0.7, kt[last] + 1.3);
+      w = hopTo(spots[last].w, TOP, M.smooth(v), 0.15); pose = v < 1 ? "leap" : "sit"; u = v; nod = v < 1 ? 0 : 0.35;
     } else if (t < K.catDown + 0.5) {
-      u = p(K.catDown, K.catDown + 0.5); const a = at(f), b = [17.0, 0, 22.9];
-      w = [M.lerp(a[0], b[0], u), M.lerp(a[1], b[1], u) + 0.3 * Math.sin(Math.PI * u), M.lerp(a[2], b[2], u)]; pose = "leap"; dir = norm2(sub2(CHAIR, S2));
+      // Down the far side of the tree, so the dash runs behind the dog.
+      u = p(K.catDown, K.catDown + 0.5); const b = DASH0;
+      w = hopTo(TOP, b, u, 0.3); pose = "leap"; dir = norm2(sub2(CHAIR, S2));
     } else if (t < K.catDown + 1.7) {
       // The dash back: bounding, then up onto the armchair.
-      const v = M.smooth(p(K.catDown + 0.5, K.catDown + 1.7)), a = [17.0, 0, 22.9], b = [CHAIR[0], 0.45, CHAIR[1]];
+      const v = M.smooth(p(K.catDown + 0.5, K.catDown + 1.7)), a = DASH0, b = [CHAIR[0], 0.45, CHAIR[1]];
       const hop = M.clamp((v - 0.78) / 0.22, 0, 1);
       w = [M.lerp(a[0], b[0], v), hop > 0 ? M.lerp(0, 0.45, hop) + 0.3 * Math.sin(Math.PI * hop) : 0, M.lerp(a[2], b[2], v)];
       pose = "leap"; u = hop > 0 ? hop : 0.2 + 0.6 * ((t * 3.2) % 1); dir = norm2(sub2(CHAIR, S2));
     } else {
-      // The fake nap: down it settles, smug; one eye cracks open; the tail
-      // tip flicks.
-      const since = t - (K.catDown + 1.7);
-      return onChair({ pose: "curled", smug: M.smooth(M.clamp(since / 0.6, 0, 1)), eye: t > K.fakeNap + 0.4 ? 0.35 : 0,
-        flick: Math.pow(Math.max(0, Math.sin(t * 4.2)), 6), look: 0.6 });
+      // The fake nap: down it settles, smug, eyes shut. The tail tip lifts,
+      // slowly, deliberately, and goes down; then one eye opens to a slit,
+      // watching, and shuts again; later the tail lifts once more.
+      const since = t - (K.catDown + 1.7), F = K.fakeNap, rise = (a, b) => M.smooth(p(a, b));
+      const lift = rise(F + 0.3, F + 1.0) * (1 - rise(F + 1.2, F + 1.8)) + rise(F + 3.4, F + 4.1) * (1 - rise(F + 4.6, F + 5.2));
+      const eye = 0.15 * rise(F + 1.3, F + 1.45) * (1 - rise(F + 2.1, F + 2.25));
+      return onChair({ pose: "curled", smug: M.smooth(M.clamp(since / 0.6, 0, 1)), eye, flick: lift, look: 0.6 });
     }
-    const paw = FALLS.reduce((a, tf) => Math.max(a, Math.max(0, 1 - Math.abs(t - tf + 0.1) / 0.25)), 0);
     const twitch = t > K.catDown - 0.6 && t < K.catDown ? 1 : 0;
-    return { kind: "cat", p: [w[0], w[2]], y: w[1], dir, bias: 0.9, opts: { pose, eye: 1, paw: pose === "sit" ? paw : 0, twitch, u, rot }, w };
+    // On the tree it sorts in front of it; on the floor it sorts by depth,
+    // so the dash goes behind the dog.
+    const onFloor = t < K.pounce || t > K.catDown + 0.3;
+    return { kind: "cat", p: [w[0], w[2]], y: w[1], dir, bias: onFloor ? 0 : 0.9, opts: { pose, eye: 1, paw, swipe, nod, twitch, u, rot, to, k }, w };
   }
 
   // ---- Drawing ----
