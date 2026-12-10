@@ -17,7 +17,7 @@
 
 const Pets = (() => {
   const M = Motion;
-  const CAT = { fur: "#4b5058", far: "#3b3f46", belly: "#5b616a", line: "#666c76", light: "rgba(196,206,220,0.55)", pink: "#e9a3ad", eye: "#c9d85a" };
+  const CAT = { fur: "#4b5058", far: "#3b3f46", belly: "#5b616a", line: "#2c3036", light: "rgba(196,206,220,0.55)", pink: "#e9a3ad", eye: "#c9d85a" };
   const DOG = { fur: "#c79a5b", far: "#a47940", line: "#7a5428", light: "rgba(255,238,200,0.5)", chest: "#e2c28c", ear: "#7d5528", dark: "#5a3d1a" };
   const pt = (x, y) => ({ x, y });
   const add = (a, b) => pt(a.x + b.x, a.y + b.y);
@@ -94,13 +94,16 @@ const Pets = (() => {
   }
   function limb(ctx, pts, ws, fill, line, lw) { if (line) capsules(ctx, pts, ws, lw, line); capsules(ctx, pts, ws, 0, fill); }
   // A paw: a small oval ahead of the leg's end, lying flat unless the leg
-  // above it is steep and tipped.
-  function paw(ctx, from, at, len, ht, fill, line, lw) {
+  // above it is steep and tipped. `mitt` (`w`, the leg's width there): one
+  // rounded mitt grown out of the leg, the seam between them filled over,
+  // so it doesn't read as a second oval (a hoof).
+  function paw(ctx, from, at, len, ht, fill, line, lw, mitt = 0) {
     let a = Math.atan2(at.y - from.y, at.x - from.x) - Math.PI / 2;
     if (Math.abs(a) > 0.9) a = 0;
-    const c = add(at, turn(pt(len * 0.28, -ht * 0.35), a));
+    const c = add(at, turn(pt(len * (mitt ? 0.18 : 0.28), -ht * (mitt ? 0.42 : 0.35)), a));
     ctx.beginPath(); ctx.ellipse(c.x, c.y, len / 2, ht / 2, a, 0, 7);
     ctx.fillStyle = fill; ctx.fill(); if (line) { ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.stroke(); }
+    if (mitt) { ctx.beginPath(); ctx.arc(at.x, at.y, mitt * 0.5, 0, 7); ctx.fill(); }
   }
   // A tail: a cubic curve, tapering from w0 to a third of it.
   function tail(ctx, [p0, c1, c2, p3], w0, fill, line, lw) {
@@ -144,11 +147,11 @@ const Pets = (() => {
       const fr = add(P.S, D.fRoot), hr = add(P.H, D.hRoot);
       // Hind: the gaskin and foot first, then the thigh over its top.
       limb(ctx, [P.knee[i], P.hock[i], P.hind[i]], [D.w.knee, D.w.hock, D.w.foot], fill, C.line, D.lw);
-      paw(ctx, P.hock[i], P.hind[i], D.paw[0], D.paw[1], fill, C.line, D.lw);
+      paw(ctx, P.hock[i], P.hind[i], D.paw[0], D.paw[1], fill, C.line, D.lw, D.mitt ? D.w.foot : 0);
       blob(ctx, [[hr, D.w.thigh], [P.knee[i], D.w.knee / 2 + 0.6]], fill, C.line, D.lw);
       return () => {
         limb(ctx, [fr, P.elbow[i], P.wrist[i], P.front[i]], [D.w.arm, D.w.elbow, D.w.wrist, D.w.foot], fill, C.line, D.lw);
-        paw(ctx, P.wrist[i], P.front[i], D.paw[0], D.paw[1], fill, C.line, D.lw);
+        paw(ctx, P.wrist[i], P.front[i], D.paw[0], D.paw[1], fill, C.line, D.lw, D.mitt ? D.w.foot : 0);
       };
     };
     legs(0, C.far)();
@@ -163,7 +166,7 @@ const Pets = (() => {
 
   // ---- The cat ----
   const CAT_D = { fRoot: pt(1, 3), hRoot: pt(1, 1.5), arm: [7.5, 8], pastern: pt(0.6, 2.6), thigh: [8.5, 7.5], deep: 0.95, tuck: 0.72,
-    nape: pt(-5, -3), throat: pt(1, 5), lw: 0.55, paw: [3.6, 2.2],
+    nape: pt(-5, -3), throat: pt(1, 5), lw: 0.55, paw: [4.2, 2.9], mitt: true,
     w: { arm: 4.8, elbow: 3.4, wrist: 2.2, foot: 2.1, thigh: 6.8, knee: 3.4, hock: 2.2, tail: 3.8 } };
   // A pose: hips H and shoulders S (radii rH, rS), the head and its turn
   // (`nod`, radians, chin down positive), paws [far, near] front and hind,
@@ -194,9 +197,22 @@ const Pets = (() => {
     push: { H: pt(-10, -17), S: pt(9, -28), rH: 8.5, rS: 7.8, head: pt(17, -38), nod: -0.35,
       front: [pt(15, -20), pt(13, -19)], hind: [pt(-25, 0), pt(-27, 0)], hock: [pt(-21, -5), pt(-23, -5)],
       tail: [pt(-18, -18), pt(-28, -14), pt(-38, -13), pt(-46, -16)], ears: 0.45 },
-    air: { H: pt(-15, -20), S: pt(14, -22), rH: 7.8, rS: 7.2, head: pt(25, -27), nod: -0.1,
-      front: [pt(33, -19), pt(31, -17)], hind: [pt(-33, -17), pt(-35, -15)], hock: [pt(-27, -18), pt(-29, -16)],
-      tail: [pt(-22, -21), pt(-34, -21), pt(-44, -23), pt(-53, -27)], ears: 0.6 },
+    air: { H: pt(-15, -18), S: pt(14, -25), rH: 7.8, rS: 7.2, head: pt(25, -31), nod: -0.2,
+      front: [pt(30, -25), pt(28, -22)], hind: [pt(-33, -13), pt(-35, -11)], hock: [pt(-27, -15), pt(-29, -13)],
+      tail: [pt(-22, -19), pt(-34, -17), pt(-44, -18), pt(-53, -22)], ears: 0.6 },
+    // Coming down: the forelegs reaching for the landing, the hind legs
+    // swinging forward under the body, the tail up for balance.
+    reach: { H: pt(-13, -21), S: pt(12, -16), rH: 8.2, rS: 7.6, head: pt(22, -20), nod: 0.2,
+      front: [pt(29, -4), pt(26, -2)], hind: [pt(-16, -13), pt(-18, -11)], hock: [pt(-20, -18), pt(-22, -16)],
+      tail: [pt(-21, -23), pt(-31, -28), pt(-39, -34), pt(-44, -41)], ears: 0.3 },
+    // The run: a gallop, gathered (all four paws together under the body)
+    // and extended (front reaching, hind driving back).
+    gallopIn: { H: pt(-11, -16), S: pt(9, -17), rH: 8.5, rS: 8, head: pt(20, -23), nod: -0.05,
+      front: [pt(1, -1), pt(3, -3)], hind: [pt(5, -3), pt(3, -1)], hock: [pt(-5, -7), pt(-7, -5)],
+      tail: [pt(-20, -17), pt(-30, -18), pt(-39, -21), pt(-46, -26)], ears: 0.3 },
+    gallopOut: { H: pt(-14, -18), S: pt(13, -18), rH: 8, rS: 7.6, head: pt(24, -23), nod: 0.05,
+      front: [pt(27, -4), pt(25, -1)], hind: [pt(-30, -3), pt(-28, -1)], hock: [pt(-24, -8), pt(-22, -6)],
+      tail: [pt(-21, -19), pt(-32, -19), pt(-42, -20), pt(-50, -23)], ears: 0.4 },
     land: { H: pt(-11, -19), S: pt(9, -12), rH: 8.8, rS: 8.5, head: pt(19, -16), nod: 0.1,
       front: [pt(16, 0), pt(13, 0)], hind: [pt(-3, -9), pt(-5, -8)], hock: [pt(-11, -12), pt(-13, -11)],
       tail: [pt(-19, -20), pt(-30, -26), pt(-37, -34), pt(-40, -42)], ears: 0.2 },
@@ -277,7 +293,8 @@ const Pets = (() => {
     let P;
     if (pose === "walk") P = full(gait(CAT_POSES.stand, u, 6, 3), D);
     else if (pose === "climb") P = mix(full(CAT_POSES.reachUp, D), full(CAT_POSES.pullUp, D), (1 - Math.cos(2 * Math.PI * u)) / 2);
-    else if (pose === "leap") P = keyed([[0, CAT_POSES.gather], [0.22, CAT_POSES.push], [0.4, CAT_POSES.air], [0.72, CAT_POSES.air], [0.9, CAT_POSES.land], [1, CAT_POSES.land]], u, D);
+    else if (pose === "gallop") P = mix(full(CAT_POSES.gallopIn, D), full(CAT_POSES.gallopOut, D), 0.5 - 0.5 * Math.cos(2 * Math.PI * u));
+    else if (pose === "leap") P = keyed([[0, CAT_POSES.gather], [0.12, CAT_POSES.gather], [0.3, CAT_POSES.push], [0.4, CAT_POSES.push], [0.55, CAT_POSES.air], [0.78, CAT_POSES.reach], [0.92, CAT_POSES.land], [1, CAT_POSES.land]], u, D);
     else P = full(CAT_POSES[pose] || CAT_POSES.stand, D);
     if (to && CAT_POSES[to]) P = mix(P, full(CAT_POSES[to], D), k);
     if (pose === "crouch" || to === "crouch") P = { ...P, H: pt(P.H.x, P.H.y + Math.sin(t * 18) * 0.8 * (to ? k : 1)) }; // the wiggle before a spring
@@ -297,7 +314,9 @@ const Pets = (() => {
     ctx.ellipse(bm.x, bm.y, Math.hypot(P.S.x - P.H.x, P.S.y - P.H.y) / 2.8, 1.8, a, 0, 7); ctx.fill();
     near();
     if (pose === "climb") for (const q of P.front) { ctx.strokeStyle = "#e8e8e8"; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(q.x + 1.6, q.y - 0.4); ctx.lineTo(q.x + 2.8, q.y + 1); ctx.stroke(); }
-    catHead(ctx, P.head, P.nod + nod, P.ears, eye || 1, twitch, t, look);
+    // Tipped up a trunk, the head turns most of the way back upright, so
+    // the ears stay up and the face looks up the trunk.
+    catHead(ctx, P.head, P.nod + nod - rot * 0.7 - (rot ? 0.15 : 0), P.ears, eye || 1, twitch, t, look);
     void body;
     ctx.restore();
   }
@@ -333,8 +352,8 @@ const Pets = (() => {
       tail: [pt(-30, -44), pt(-40, -42), pt(-45, -34), pt(-46, -25)], ears: 0 },
     // Sitting: the haunch a big round mass on the floor, the hock tucked
     // under it and the hind foot flat forward; the front legs straight down.
-    sit: { H: pt(-10, -13), S: pt(10, -41), rH: 13, rS: 12, head: pt(19, -62), nod: 0,
-      front: [pt(16, 0), pt(12.5, 0)], hind: [pt(6, 0), pt(3, 0)], hock: [pt(-8, -1.8), pt(-11, -1.8)], knee: [pt(7, -11), pt(4, -11)],
+    sit: { H: pt(-10, -13), S: pt(13, -37), rH: 13, rS: 12, head: pt(24, -53), nod: 0.05,
+      front: [pt(18, 0), pt(14.5, 0)], wrist: [pt(17, -6), pt(13.5, -6)], elbow: [pt(15.5, -19), pt(12, -19)], hind: [pt(6, 0), pt(3, 0)], hock: [pt(-8, -1.8), pt(-11, -1.8)], knee: [pt(7, -11), pt(4, -11)],
       tail: [pt(-21, -6), pt(-30, -2), pt(-39, -1), pt(-47, -3)], ears: 0 },
     // Lying: the forearms flat along the floor, the hind legs folded under.
     lie: { H: pt(-18, -12), S: pt(14, -14), rH: 12, rS: 12, head: pt(30, -31), nod: 0,
@@ -360,19 +379,26 @@ const Pets = (() => {
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(3.6, -2.6, 2.4, 2.2, 0, 0, 7); ctx.fill();
       ctx.fillStyle = "#2a1a0c"; ctx.beginPath(); ctx.arc(4.4, -2.4, 1.6, 0, 7); ctx.fill();
     }
-    if (worried) { ctx.strokeStyle = DOG.dark; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(1, -6 + 1.5 * worried); ctx.lineTo(7, -7.5 - 1.5 * worried); ctx.stroke(); }
-    // The floppy ear, hanging from the back of the skull; it swings back when worried.
-    ctx.save(); ctx.translate(-3, -6); ctx.rotate(0.25 + 0.5 * worried + Math.sin(t * 3) * 0.04);
-    ctx.fillStyle = DOG.ear; ctx.beginPath(); ctx.moveTo(-3, 0); ctx.quadraticCurveTo(-7, 9, -3, 15); ctx.quadraticCurveTo(3, 13, 4, 1); ctx.closePath(); ctx.fill();
+    if (worried) { ctx.strokeStyle = DOG.dark; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(1.5, -5 + 1.0 * worried); ctx.lineTo(5.5, -6.5 - 0.6 * worried); ctx.stroke(); } // inside the skull's outline
+    // The floppy ear, hanging down the side of the head from behind the eye,
+    // by its weight whichever way the head turns (so it never lies flat
+    // back like a cap); worried, it swings back a little, still hanging.
+    ctx.save(); ctx.translate(-3.6, -2.2); ctx.rotate(0.3 + 0.25 * worried - 0.85 * nod + Math.sin(t * 3) * 0.04);
+    ctx.fillStyle = DOG.ear; ctx.beginPath(); ctx.moveTo(-1.5, 0); ctx.quadraticCurveTo(-6.5, 8, -3, 14); ctx.quadraticCurveTo(3, 12.5, 2.5, 0.5); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = DOG.line; ctx.lineWidth = DOG_D.lw; ctx.stroke();
     // The ornament hooked on the ear's tip hangs straight down, however
     // the ear and head are turned.
-    const tip = hook ? ctx.getTransform().transformPoint(new DOMPoint(-2.5, 14)) : null;
+    const tip = hook ? ctx.getTransform().transformPoint(new DOMPoint(-2.5, 13.5)) : null;
     ctx.restore();
     if (hook) {
+      // The wire hook through the ear's tip, a short string, the cap, the ball.
       ctx.save(); const m = ctx.getTransform(), q = m.inverse().transformPoint(tip); ctx.translate(q.x, q.y); ctx.rotate(-nod);
-      ctx.strokeStyle = "#c9b458"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 4); ctx.stroke();
-      ctx.fillStyle = hook; ctx.beginPath(); ctx.arc(0, 8, 3.6, 0, 7); ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.beginPath(); ctx.arc(-1.2, 6.8, 1.1, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#c9b458"; ctx.lineWidth = 0.6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(0.8, -0.2, 0.9, Math.PI, 2.2 * Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -0.2); ctx.lineTo(0, 3.2); ctx.stroke();
+      ctx.fillStyle = "#c9b458"; ctx.fillRect(-1.1, 3, 2.2, 1.3);
+      ctx.fillStyle = hook; ctx.beginPath(); ctx.arc(0, 6.9, 3.1, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.beginPath(); ctx.arc(-1.0, 5.9, 0.9, 0, 7); ctx.fill();
       ctx.restore();
     }
     ctx.restore();
@@ -381,9 +407,10 @@ const Pets = (() => {
   // The dog. Options: `pose` stand, trot (with `u` its phase), sit, lying
   // (head up by `up` 0..1, else resting on his paws), sleep; `look` a point
   // (same pixels) the head turns to; `tilt` a head tilt (radians);
-  // `wag` 0..1; `worried` 0..1 knits the brow, drops the ears and tucks the
-  // tail; `hook`, a colour, an ornament hanging from his ear.
-  function dog(ctx, x, ground, t, { pose = "lying", up = 0, look = null, wag = 0, worried = 0, hook = null, u = 0, tilt = 0, facing = 1 } = {}) {
+  // `wag` 0..1; `thump` 0..1, the tail beating on the floor; `worried` 0..1
+  // knits the brow, drops the ears and tucks the tail; `hook`, a colour, an
+  // ornament hanging from his ear.
+  function dog(ctx, x, ground, t, { pose = "lying", up = 0, look = null, wag = 0, worried = 0, hook = null, u = 0, tilt = 0, facing = 1, thump = 0 } = {}) {
     ctx.save(); ctx.translate(x, ground); ctx.scale(facing, 1);
     const D = DOG_D;
     let P;
@@ -400,8 +427,9 @@ const Pets = (() => {
     else P = full(DOG_POSES[pose] || DOG_POSES.sit, D);
     // The tail: wagging; tucked down when worried, if it isn't on the floor.
     const free = pose === "stand" || pose === "trot" ? 1 : 0;
-    const w = wag * Math.sin(t * 18), tl = P.tail.map((q, i) => {
-      const a = P.tail[0], dx = q.x - a.x, dy = q.y - a.y, ang = (w * 0.45 - worried * 0.55 * free) * (i / 3), c = Math.cos(ang), s = Math.sin(ang);
+    // `thump`: lying, the tail lifts off the floor and drops back, a beat.
+    const w = wag * Math.sin(t * 18), th = thump * 0.55 * Math.abs(Math.sin(t * 9)), tl = P.tail.map((q, i) => {
+      const a = P.tail[0], dx = q.x - a.x, dy = q.y - a.y, ang = (w * 0.45 + th - worried * 0.55 * free) * (i / 3), c = Math.cos(ang), s = Math.sin(ang);
       return pt(a.x + dx * c - dy * s, a.y + dx * s + dy * c);
     });
     const { near } = bodyAndLegs(ctx, P, D, DOG, tl);

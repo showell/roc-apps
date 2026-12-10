@@ -81,6 +81,10 @@ const Indoors = (() => {
   const DOG_WATCH = [16.9, 23.7]; // where he sits while the cat is at the tree
   const CHAIR = [14.25, 24.2]; // the cat's armchair, the seat 0.45 up
   const L = norm2(sub2(DOG_RUG, S2)); // the way the tree first leans: at the dog
+  // The sleeping dog's head (on his rug, facing the corner), and where he
+  // stops on the way in to scratch it.
+  const DOG_HEAD = (() => { const f = norm2(sub2(S2, DOG_RUG)); return [DOG_RUG[0] + f[0] * 0.34, 0.13, DOG_RUG[1] + f[1] * 0.34]; })();
+  const PAST_DOG = [DOG_HEAD[0] + 0.38, DOG_HEAD[2] - 0.08];
 
   // Where everything is at second t.
   function at(t) {
@@ -98,12 +102,37 @@ const Indoors = (() => {
       return s;
     }
     if (t < K.dragEnd) {
-      // Backing in, facing the trunk, pulling it by the trunk.
-      he = walk(t, K.start, K.dragEnd, A, B, { face: [-d[0], -d[1]], stride: 24, lift: 6 });
-      he.pose.lean = 0.25; he.pose.hands = [{ local: true, x: 30, y: -42 }, { local: true, x: 34, y: -38 }]; he.pose.armSwing = 0;
+      // Backing in, facing the trunk, pulling it by the trunk; a stop on the
+      // way past the sleeping dog for a fond scratch on his head.
+      const [s0, s1] = K.scratch, d1 = norm2(sub2(PAST_DOG, A)), d2 = norm2(sub2(B, PAST_DOG));
+      const pulling = (w) => { w.pose.lean = 0.25; w.pose.hands = [{ local: true, x: 30, y: -42 }, { local: true, x: 34, y: -38 }]; w.pose.armSwing = 0; };
+      let dt = d1;
+      if (t < s0) { he = walk(t, K.start, s0, A, PAST_DOG, { face: [-d1[0], -d1[1]], stride: 24, lift: 6 }); pulling(he); }
+      else if (t < s1) {
+        // He turns to the dog, bends, and scratches his head.
+        const toDog = norm2(sub2([DOG_HEAD[0], DOG_HEAD[2]], PAST_DOG)), k = M.clamp((t - s0) / 0.25, 0, 1), back = M.clamp((s1 - t) / 0.25, 0, 1);
+        he = stand(t, PAST_DOG, k < 0.5 ? [-d1[0], -d1[1]] : back < 0.5 ? [-d2[0], -d2[1]] : toDog, { smile: true });
+        he.pose.turn = Math.max(0.45, Math.min(Math.abs(Math.cos(Math.PI * k)), Math.abs(Math.cos(Math.PI * back))));
+        const bend = M.smooth(p(s0 + 0.15, s0 + 0.45)) * (1 - M.smooth(p(s1 - 0.35, s1 - 0.1)));
+        he.pose.hip = M.lerp(52, 28, bend); he.pose.lean = 0.55 * bend;
+        if (bend > 0.3) he.pose.feet = [{ dx: -18, lift: 0 }, { dx: 12, lift: 0 }];
+        if (k >= 0.5 && back >= 0.5) {
+          const sc = 0.035 * Math.sin(t * 26) * M.smooth(p(s0 + 0.4, s0 + 0.5));
+          const H = [DOG_HEAD[0] + toDog[0] * sc, M.lerp(0.6, DOG_HEAD[1] + 0.09, bend), DOG_HEAD[2] + toDog[1] * sc];
+          he.pose.hands = [{ local: true, x: 8, y: -46 }, toPx(he.a, H)];
+        } else pulling(he);
+      } else {
+        he = walk(t, s1, K.dragEnd, PAST_DOG, B, { face: [-d2[0], -d2[1]], stride: 24, lift: 6 }); pulling(he);
+        // The bundle keeps trailing back along the way in (clear of the
+        // dog), easing onto the line it lies on in the corner.
+        dt = norm2(lerp2(d1, d, M.smooth(p(s1, K.dragEnd))));
+      }
       he.whistle = true;
-      const b = add2(he.a.p, d, -0.35);
-      tree = { base: [b[0], 0.42, b[1]], axis: [-d[0] * 0.99, -0.12, -d[1] * 0.99], net: 1, open: 1 };
+      const b = add2(he.a.p, dt, -0.35);
+      if (t >= s0 && t < s1) { const b1 = add2(PAST_DOG, d1, -0.35); b[0] = b1[0]; b[1] = b1[1]; }
+      tree = { base: [b[0], 0.42, b[1]], axis: [-dt[0] * 0.99, -0.12, -dt[1] * 0.99], net: 1, open: 1 };
+      // Asleep, his tail thumps on the floor while he's scratched.
+      s.dog.opts.thump = M.smooth(p(s0 + 0.5, s0 + 0.7)) * (1 - M.smooth(p(s1 + 0.1, s1 + 0.4)));
     } else if (t < K.stand) {
       const open = t < K.spring ? Tree.wrapped : Scene1.spring(t - K.spring), y = (G - Scene1.lyingY(open)) / 100;
       tree = { base: [lying[0], y, lying[1]], axis: [-d[0], -0.05, -d[1]], net: t < K.spring ? 1 : 0, open: t < K.spring ? 1 : open };
@@ -142,7 +171,7 @@ const Indoors = (() => {
     // How the tree leans: at the dog, pushed back, at him again; the book
     // puts it right, then it leans the other way; the second book holds.
     let lean = 0;
-    if (t >= K.lean1) lean = 0.36 * M.smooth(p(K.lean1, K.push));
+    if (t >= K.lean1) lean = 0.36 * M.smooth(p(K.lean1, K.lean1 + 0.8));
     if (t >= K.push) lean = 0.36 * (1 - M.smooth(p(K.push, K.letGo2)));
     if (t >= K.lean2) lean = 0.36 * M.easeIn(p(K.lean2, K.glare));
     if (t >= K.wedge) lean = 0.36 * (1 - M.smooth(p(K.wedge + 0.1, K.wedge + 0.4)));
@@ -161,6 +190,9 @@ const Indoors = (() => {
     const trotting = scoot > 0.02 && scoot < 0.98;
     s.dog.dir = trotting ? norm2(sub2(DOG_SCOOT, DOG_RUG)) : norm2(sub2(S2, s.dog.p));
     s.dog.opts = trotting ? { pose: "trot", u: t * 2.6, worried: 1 } : { pose: "lying", up: 1, worried: t > K.lean1 && t < K.decorate ? 1 : 0, tilt: t > K.lean2 && t < K.books ? 0.3 : 0 };
+    // Wagged at, he hangs his head, ears back, until it's plain it was the tree.
+    const shame = M.smooth(p(K.wag + 0.3, K.wag + 0.7)) * (1 - M.smooth(p(K.sees + 0.3, K.sees + 0.8)));
+    if (shame > 0 && !trotting) { s.dog.opts.tilt = 0.45 * shame; s.dog.opts.worried = 1; }
     let he;
     const T0 = add2(lying, d, -2.2), F0 = add2(S2, d, -1.0);
     if (t < K.raise) {
@@ -182,13 +214,36 @@ const Indoors = (() => {
       const tr = Math.sin(t * 40) * 0.02;
       handsTo(he, [S[0] + tr, 0.32, S[2]], [S[0], 0.28 + tr, S[2]]);
       tree.depthBehind = true;
-    } else if (t < K.lean1) {
-      he = walk(t, K.letGo, K.lean1, add2(S2, d, -0.55), F0, { face: d });
+    } else if (t < K.showDog) {
+      he = walk(t, K.letGo, K.showDog, add2(S2, d, -0.55), F0, { face: d });
       he.pose.hip = M.lerp(30, 52, M.smooth(p(K.letGo, K.letGo + 0.3))); he.pose.smile = true;
+    } else if (t < K.sees) {
+      // Done: he turns to show the dog, thumbs up, his back to the tree. It
+      // leans at the dog, who scoots off his rug; he sees only the dog
+      // bolting, and wags a finger at him.
+      const toDog = norm2(sub2(DOG_SCOOT, F0)), k = M.clamp((t - K.showDog) / 0.25, 0, 1);
+      he = stand(t, F0, k < 0.5 ? d : toDog, { smile: t < K.lean1 + 0.5 });
+      he.pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * k)));
+      if (t < K.lean1 + 0.5) {
+        const w = M.smooth(p(K.showDog + 0.2, K.showDog + 0.45));
+        he.pose.hands[1] = { local: true, x: M.lerp(-6, 24, w), y: M.lerp(-30, -he.pose.hip - 40, w) }; he.pose.thumb = w > 0.6;
+      } else if (t < K.wag) {
+        he.pose.mood = "puzzled"; he.pose.headTilt = -0.15;
+      } else {
+        he.pose.mood = "cross"; hipsHands(he.pose);
+        const u = M.smooth(p(K.wag, K.wag + 0.2));
+        he.pose.hands[1] = { local: true, x: M.lerp(-6, 26, u), y: M.lerp(-he.pose.hip - 2, -he.pose.hip - 46, u) };
+        he.pose.finger = u > 0.6 ? 0.45 * Math.sin((t - K.wag) * 16) : null;
+        if (t > K.wag + 0.25 && t < K.sees - 0.2) s.say.push({ text: "tsk tsk!", w: [F0[0] + toDog[0] * 0.5, 1.2, F0[1] + toDog[1] * 0.5] });
+      }
     } else if (t < K.push) {
-      he = stand(t, F0, d, { mood: "puzzled" });
-      const u = M.smooth(p(K.lean1 + 0.2, K.lean1 + 0.4));
+      // Then he turns, and sees it was the tree.
+      const toDog = norm2(sub2(DOG_SCOOT, F0)), k = M.clamp((t - K.sees) / 0.25, 0, 1);
+      he = stand(t, F0, k < 0.5 ? toDog : d, { mood: "puzzled" });
+      he.pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * k)));
+      const u = M.smooth(p(K.sees + 0.2, K.sees + 0.35));
       he.pose.hands = [{ local: true, x: 10, y: -50 - 70 * u }, { local: true, x: 16, y: -50 - 70 * u }];
+      he.pose.bang = t > K.sees + 0.2;
     } else if (t < K.letGo2) {
       he = walk(t, K.push, K.push + 0.25, F0, add2(S2, d, -0.7), { face: d });
       he.pose.mood = "strain"; he.pose.lean = 0.3;
@@ -264,6 +319,25 @@ const Indoors = (() => {
     return he;
   }
 
+  // The magnetic gag: the order they snap onto him (the red one low by his
+  // chest, in close-up; the purple by his head; the blue by his belly), how
+  // long each feels the pull first (slow, quicker, quickest), and the
+  // snap's flight, a few frames.
+  const SNAP = [0, 3, 2], PULL = [1.15, 0.4, 0.18], SNAP_FLY = 0.06;
+  // An ornament hanging on its branch: the hook on the branch `top`, the
+  // string down to the ball's centre `c`. A `pull` (from the magnetic gag)
+  // leans it toward a world point on him, stretches the string a little,
+  // and trembles it.
+  const HANG = 0.11;
+  function hangAt(T, i, pull, t) {
+    const o = onTree(T, ORN[i].f, ORN[i].ang, 0.92), top = [o.q[0], o.q[1] + HANG, o.q[2]];
+    if (!pull) return { o, top, c: o.q };
+    const v = [0, 1, 2].map((k) => pull.to[k] - top[k]), n = Math.hypot(...v) || 1;
+    const d = [0, 1, 2].map((k) => M.lerp(k === 1 ? -1 : 0, v[k] / n, pull.lean)), dn = Math.hypot(...d) || 1, L = HANG * (1 + 0.35 * pull.lean);
+    const j = (k) => pull.shake * Math.sin(t * (61 + 17 * k) + k * 2.1);
+    return { o, top, c: [0, 1, 2].map((k) => top[k] + (d[k] / dn) * L + j(k)) };
+  }
+
   // Decorating, the magnetic gag, arm's length, the one on his back.
   function decorating(t, K, s, tree) {
     const p = (a, b) => M.progress(t, a, b);
@@ -276,7 +350,7 @@ const Indoors = (() => {
     // Each ornament: hung (on the tree from `on`), flying, stuck on him, in hand.
     const hang = {}; // i -> second it goes on the tree
     K.hang.forEach((h, k) => { hang[k] = h + 0.95; });
-    hang[5] = K.leap - 0.05;
+    hang[5] = K.magnetic + 0.6;
     const rehang = { 0: K.armHang[0] + 0.55, 2: K.armHang[1] + 0.55, 3: K.armHang[2] + 0.55, 6: K.armHang[3] + 0.55, 7: K.armHang[4] + 0.55, 8: K.armHang[5] + 0.55 };
     const stuck = [0, 2, 3], spots = ["chest", "belly", "head"];
     let he, holding = null, lookAt = null;
@@ -309,21 +383,28 @@ const Indoors = (() => {
     } else if (t < K.magnetic) {
       const k = Math.min(4, Math.floor((t - K.hang[0]) / 1.2));
       he = cycle(k, K.hang[k], 0.45, 1.2, "plain");
-    } else if (t < K.leap) {
+    } else if (t < K.snaps[0]) {
+      // Leaning in close to hang the orange one, and held there while the
+      // purple one by his head feels the pull.
       he = cycle(5, K.magnetic, 0.3, 0.6 * 1.2 / 0.95, "close");
     } else if (t < K.arms) {
-      // Clink, clink, clink: three leap off the tree and stick to him. He
-      // looks down at them, peels them off, and gets it.
-      const st = standFor(tree, 5, 0.3);
-      he = stand(t, st.p, st.face, { lean: 0.6 * (1 - M.smooth(p(K.leap + 0.2, K.leap + 0.5))), mood: "puzzled" });
-      if (t > K.leap + 0.35) he.pose.headTilt = 0.45;
+      // SNAP, snap, snap: three leap off the tree and stick to him. The
+      // first knocks him upright; each jolts him. He looks down at them,
+      // peels them off, and gets it.
+      const st = standFor(tree, 5, 0.3), j0 = t - K.snaps[0];
+      const lean = j0 < 0.1 ? M.lerp(0.6, -0.2, j0 / 0.1) : M.lerp(-0.2, 0, M.smooth(p(K.snaps[0] + 0.1, K.snaps[0] + 0.4)));
+      he = stand(t, st.p, st.face, { lean, mood: "puzzled" });
+      const jolt = K.snaps.reduce((a, s0) => Math.max(a, t >= s0 ? 1 - M.clamp((t - s0) / 0.2, 0, 1) : 0), 0);
+      he.pose.hip = 52 - 4 * jolt;
+      he.pose.headTilt = j0 < 0.35 ? -0.35 * (1 - j0 / 0.35) : 0; // knocked back
+      if (t > K.snaps[2] + 0.15) he.pose.headTilt = 0.45 * M.smooth(p(K.snaps[2] + 0.15, K.snaps[2] + 0.35));
       if (t > K.peel) {
         const k = Math.min(2, Math.floor((t - K.peel) / 0.33)), v = ((t - K.peel) % 0.33) / 0.33;
         const sp = Robot.spot(he.pose, G, spots[k]);
         he.pose.hands = [null, { x: M.lerp(sp.x, sp.x + 30, Math.max(0, v - 0.5) * 2), y: sp.y }];
       }
       // He gets it: a tap on his chest, the penny drops, a look at us.
-      if (t > K.getsIt) { he.pose.bang = t < K.getsIt + 0.5; he.pose.mood = "aha"; he.pose.headTilt = 0; s.say.push({ text: "...magnetic.", w: [he.a.p[0], 1.75, he.a.p[1]] }); }
+      if (t > K.getsIt) { he.pose.bang = t < K.getsIt + 0.5; he.pose.mood = "aha"; he.pose.headTilt = 0; s.say.push({ text: "...magnetic.", box: true, w: [he.a.p[0] - he.a.dir[0] * 0.25, 1.3, he.a.p[1] - he.a.dir[1] * 0.25] }); }
     } else if (t < K.admire2) {
       const order = [0, 2, 3, 6, 7, 8], k = Math.min(5, Math.floor((t - K.armHang[0]) / 0.7));
       if (t < K.armHang[0]) { he = stand(t, standFor(tree, 5, 0.3).p, standFor(tree, 5, 0.3).face); }
@@ -355,16 +436,34 @@ const Indoors = (() => {
     } else he = stand(t, [17.0, 21.95], [0, -1]);
     // The ornaments, each where it is.
     he.items = [];
+    tree.pull = {};
+    // Through the gag he's between the camera and the tree, close to it.
+    if (t >= K.magnetic && t < K.arms) tree.depthBehind = true;
     for (let i = 0; i < ORN.length; i++) {
-      const firstOn = hang[i], again = rehang[i], k = stuck.indexOf(i);
-      const leapAt = k >= 0 ? K.leap + 0.1 * k : null, peelAt = k >= 0 ? K.peel + 0.33 * k + 0.16 : null;
-      const onT = (firstOn != null && t >= firstOn && (leapAt == null || t < leapAt)) || (again != null && t >= again && (i !== 7 || t < K.onBack));
-      if (onT) { tree.orns.push(i); continue; }
-      if (leapAt != null && t >= leapAt && t < peelAt) {
-        const f = M.clamp((t - leapAt) / 0.25, 0, 1);
-        if (f < 1) s.flying.push({ i, from: onTree(tree, ORN[i].f, ORN[i].ang, 0.95).q, spot: spots[k], f });
-        else he.items.push({ kind: "orn", c: ORN[i].c, spot: spots[k] });
-        if (f > 0.9 && t < leapAt + 0.5) s.say.push({ text: "clink!", w: [he.a.p[0], 1.5 + 0.15 * k, he.a.p[1]] });
+      const firstOn = hang[i], again = rehang[i], k = stuck.indexOf(i), n = SNAP.indexOf(i);
+      const snapAt = n >= 0 ? K.snaps[n] : null, peelAt = k >= 0 ? K.peel + 0.33 * k + 0.16 : null;
+      const onT = (firstOn != null && t >= firstOn && (snapAt == null || t < snapAt)) || (again != null && t >= again && (i !== 7 || t < K.onBack));
+      if (onT) {
+        tree.orns.push(i);
+        // The pull: a tremble, then a lean toward him on its string, held.
+        if (snapAt != null && t >= snapAt - PULL[n]) {
+          const u = (t - (snapAt - PULL[n])) / PULL[n];
+          tree.pull[i] = { to: toWorld(he.a, Robot.spot(he.pose, G, spots[k])), lean: 0.5 * M.smooth(M.clamp((u - 0.35) / 0.35, 0, 1)) + 0.06 * Math.max(0, u - 0.7) / 0.3,
+            shake: 0.003 + 0.005 * u };
+        }
+        continue;
+      }
+      if (snapAt != null && t >= snapAt && t < peelAt) {
+        const f = M.clamp((t - snapAt) / SNAP_FLY, 0, 1);
+        if (f < 1) {
+          const to = toWorld(he.a, Robot.spot(he.pose, G, spots[k]));
+          s.flying.push({ i, from: hangAt(tree, i, { to, lean: 0.56, shake: 0 }, t).c, spot: spots[k], f, snap: true });
+        } else he.items.push({ kind: "orn", c: ORN[i].c, spot: spots[k] });
+        if (f >= 1 && t < snapAt + (n ? 0.45 : 0.7)) {
+          // The word between him and the branch it came from.
+          const to = toWorld(he.a, Robot.spot(he.pose, G, spots[k])), o = onTree(tree, ORN[i].f, ORN[i].ang, 0.92).q;
+          s.say.push({ text: n ? "clink!" : "CLINK!", big: !n, w: [M.lerp(to[0], o[0], 0.6), to[1] + 0.12, M.lerp(to[2], o[2], 0.6)] });
+        }
         continue;
       }
       if (i === 7 && t >= K.onBack) {
@@ -379,7 +478,19 @@ const Indoors = (() => {
     // The dog's head follows the ornament in his hand (or the last hung).
     if (holding) s.dogLook = toWorld(he.a, Robot.handAt(he.pose, G, 1));
     else if (lookAt) s.dogLook = lookAt;
-    if (t >= K.peel && t < K.arms) he.items.push({ kind: "orn", c: "#c0392b", hand: 0 });
+    // Each one he peels off goes into his far hand, held up in front of
+    // him (one ball per ornament, never one on him and one in hand).
+    if (t >= K.peel && t < K.arms) {
+      const held = stuck.filter((i, k) => t >= K.peel + 0.33 * k + 0.16);
+      if (held.length) {
+        he.pose.hands[0] = { local: true, x: 16, y: -he.pose.hip - 22 };
+        held.forEach((i, k) => he.items.push({ kind: "orn", c: ORN[i].c, hand: 0, off: [(k - 1) * 9, -k * 4] }));
+      }
+    }
+    // The impact: a white flash on the cut to him, and the frame shakes at
+    // each snap.
+    s.flash = t >= K.snaps[0] + SNAP_FLY ? 1 - M.clamp((t - K.snaps[0] - SNAP_FLY) / 0.1, 0, 1) : 0;
+    s.shake = K.snaps.reduce((a, s0, n) => Math.max(a, t >= s0 + SNAP_FLY ? [10, 6, 5][n] * (1 - M.clamp((t - s0 - SNAP_FLY) / 0.3, 0, 1)) : 0), 0);
     return he;
   }
 
@@ -408,9 +519,17 @@ const Indoors = (() => {
   const IN_OVEN = [8.3, 0.42, 25.2], ON_COUNTER = [10.0, 0.97, 25.65];
   const WIFE = { paint: "#a9d8c8", trim: "#4a7a6a", dark: "#86b5a5", wife: true };
   // The ornaments the cat knocks off, in order (CARD.indoors.knocks says
-  // when each leaves its branch); the last lands on the dog's ear. The
-  // yellow one high up stays on the tree.
-  const KNOCKED = [6, 5, 0, 2, 8, 3, 4];
+  // when each leaves its branch); the last lands on the dog's ear.
+  const KNOCKED = [6, 5, 0, 2, 8, 3, 1, 4];
+  // Where the dog sits among the wreckage at the end, side on to the
+  // closing two-shot (near enough the armchair that the cat on it reads in
+  // the same shot), and the pieces of three that skitter there: between
+  // his front paws, under his chest, by his haunch.
+  const WRECK = [16.6, 23.3], WRECK_FACE = [0.76, 0.65];
+  const SKITTER = (() => {
+    const P = add2(WRECK, WRECK_FACE, 0.17), n = [WRECK_FACE[1], -WRECK_FACE[0]];
+    return { 5: add2(add2(P, WRECK_FACE, 0.04), n, 0.08), 2: add2(add2(P, WRECK_FACE, -0.14), n, 0.12), 3: add2(add2(WRECK, WRECK_FACE, -0.3), n, 0.14) };
+  })();
   // Where the cat sits to knock ornament i off: on the branch beside it
   // and below it, a paw's reach to the left of it as the living room's
   // cameras see the tree (SIDE is their right), facing it, side on to
@@ -471,21 +590,25 @@ const Indoors = (() => {
       const land = last ? dogHead : [o.q[0] + out[0] * 0.35, 0.03, o.q[2] + out[1] * 0.35];
       const f = M.clamp((t - tf) / 0.45, 0, 1);
       if (f < 1) s.falls.push({ w: [0, 1, 2].map((j) => M.lerp(o.q[j], land[j], j === 1 ? M.easeIn(f) : f)), c: ORN[i].c });
-      else if (!last) s.shards.push({ w: land, c: ORN[i].c });
+      else if (!last) {
+        // Some pieces skitter across the floor to where the dog will sit.
+        const to = SKITTER[i], g = to ? M.easeOut(M.clamp((t - tf - 0.45) / 0.35, 0, 1)) : 0;
+        s.shards.push({ w: to ? [M.lerp(land[0], to[0], g), 0.03, M.lerp(land[2], to[1], g)] : land, c: ORN[i].c, i });
+      }
       if (f >= 1 && t < tf + 0.8 && k < 2) s.say.push({ text: "tink!", w: [land[0], 0.3, land[2]] });
     });
     // The dog: sat watching, worried; he flinches at each one that falls;
     // the last lands on his ear and hangs there. Then among the wreckage.
     const flinch = K.knocks.reduce((a, tf) => Math.max(a, bump(tf + 0.45, 0.3)), 0);
     // He goes over to watch the tree while the house is quiet (in the cutaway).
-    const toWatch = M.smooth(p(K.goes + 1.5, K.goes + 3.0)), toWreck = M.smooth(p(K.fakeNap - 1.6, K.fakeNap - 0.6));
-    const wreck = [17.1, 23.45], moving = (toWatch > 0.02 && toWatch < 0.98) || (toWreck > 0.02 && toWreck < 0.98);
+    const toWatch = M.smooth(p(K.call + 0.1, K.call + 1.4)), toWreck = M.smooth(p(K.fakeNap - 1.6, K.fakeNap - 0.6));
+    const wreck = WRECK, moving = (toWatch > 0.02 && toWatch < 0.98) || (toWreck > 0.02 && toWreck < 0.98);
     const from = toWatch < 0.98 ? DOG_SIT : DOG_WATCH, to = toWatch < 0.98 ? DOG_WATCH : wreck, k = toWatch < 0.98 ? toWatch : toWreck;
-    const atWreck = toWreck >= 0.98, WRECK_FACE = [0.7, 0.71]; // among it, side on to the closing two-shot
+    const atWreck = toWreck >= 0.98;
     s.dog = { kind: "dog", p: lerp2(add2(from, norm2(sub2(from, S2)), 0.12 * flinch), to, k), y: 0, dir: moving ? norm2(sub2(to, from)) : atWreck ? WRECK_FACE : norm2(sub2(S2, from)),
-      opts: { pose: moving ? "trot" : toWreck >= 0.98 ? "stand" : "sit", u: t * 2.6, worried: t > K.climb ? 1 : 0, tilt: toWreck >= 0.98 ? 0.3 : 0, hook: t > KL + 0.45 ? ORN[KNOCKED[KNOCKED.length - 1]].c : null } };
+      opts: { pose: moving ? "trot" : "sit", u: t * 2.6, worried: t > K.climb ? 1 : 0, tilt: atWreck ? 0.1 + 0.5 * M.smooth(p(K.fakeNap + 5.5, K.fakeNap + 6.3)) : 0, hook: t > KL + 0.45 ? ORN[KNOCKED[KNOCKED.length - 1]].c : null } };
     // He looks up at the cat, until he's among the wreckage: then down at it.
-    s.dogLook = toWreck > 0.98 ? [17.4, 0.05, 23.9] : s.cat.w;
+    s.dogLook = toWreck > 0.98 ? [SKITTER[5][0], 0.03, SKITTER[5][1]] : s.cat.w;
   }
 
   function kitchen(t, K, s, p, bump) {
@@ -592,7 +715,7 @@ const Indoors = (() => {
     const kt = K.knocks, last = kt.length - 1, spots = KNOCKED.map((i) => knockSpot(tree, i));
     const LAND = onTree(tree, 0.1, ORN[KNOCKED[0]].ang - 0.25, 0.85).q, TOP = onTree(tree, 0.74, ACAT, 0.8).q;
     const hopTo = (a, b, u0, arc) => [M.lerp(a[0], b[0], u0), M.lerp(a[1], b[1], u0) + arc * Math.sin(Math.PI * u0), M.lerp(a[2], b[2], u0)];
-    const climbEnd = K.climb + 3.0, DASH0 = [17.55, 0, 24.6];
+    const climbEnd = K.climb + 3.0, DASH0 = [17.5, 0, 22.75], DASH1 = [15.0, 0, 23.0];
     // Off the chair, a bounding run, then the leap: gathered, the hind legs
     // drive, a high arc, and it lands low on the trunk, grabs on, and swings
     // up onto it to climb.
@@ -604,11 +727,12 @@ const Indoors = (() => {
       w = hopTo([CHAIR[0], 0.45, CHAIR[1]], FLOOR0, M.smooth(v), 0.15); pose = "leap"; u = 0.3 + 0.65 * v; dir = norm2(sub2(xz(FLOOR0), CHAIR));
     } else if (t < K.pounce) {
       const v = p(K.leapUp + 0.45, K.pounce);
-      w = hopTo(FLOOR0, RUN1, v, 0); w[1] = 0.05 * Math.abs(Math.sin(t * 3.2 * Math.PI)); pose = "leap"; u = 0.2 + 0.6 * ((t * 3.2) % 1); dir = norm2(sub2(xz(RUN1), xz(FLOOR0)));
-      if (t > K.pounce - 0.25) u = 0.6 * (1 - p(K.pounce - 0.25, K.pounce)); // gathering for the leap
+      // A gallop, three strides, timed to be gathered at the pounce; up off
+      // the floor when stretched out.
+      u = 3 * v; w = hopTo(FLOOR0, RUN1, v, 0); w[1] = 0.06 * (0.5 - 0.5 * Math.cos(2 * Math.PI * u)); pose = "gallop"; dir = norm2(sub2(xz(RUN1), xz(FLOOR0)));
     } else if (t < K.pounce + LEAP) {
       u = p(K.pounce, K.pounce + LEAP);
-      w = hopTo(RUN1, LAND, M.smooth(M.clamp((u - 0.15) / 0.75, 0, 1)), 1.0); pose = "leap"; dir = leapDir;
+      w = hopTo(RUN1, LAND, M.smooth(M.clamp((u - 0.25) / 0.67, 0, 1)), 1.0); pose = "leap"; dir = leapDir;
     } else if (t < K.climb) {
       const g = M.smooth(p(K.pounce + LEAP, K.climb));
       w = LAND; pose = "leap"; u = 1; to = "reachUp"; k = g; rot = -1.1 * g; dir = norm2([M.lerp(leapDir[0], SIDE[0], g), M.lerp(leapDir[1], SIDE[1], g)]);
@@ -639,22 +763,29 @@ const Indoors = (() => {
       const v = p(kt[last] + 0.7, kt[last] + 1.3);
       w = hopTo(spots[last].w, TOP, M.smooth(v), 0.15); pose = v < 1 ? "leap" : "sit"; u = v; nod = v < 1 ? 0 : 0.35;
     } else if (t < K.catDown + 0.5) {
-      // Down the far side of the tree, so the dash runs behind the dog.
-      u = p(K.catDown, K.catDown + 0.5); const b = DASH0;
-      w = hopTo(TOP, b, u, 0.3); pose = "leap"; dir = norm2(sub2(CHAIR, S2));
+      // Down the near side of the tree, onto the clear floor in front of
+      // the dog.
+      u = p(K.catDown, K.catDown + 0.5);
+      w = hopTo(TOP, DASH0, u, 0.3); pose = "leap"; dir = norm2(sub2(xz(DASH0), xz(TOP)));
     } else if (t < K.catDown + 1.7) {
-      // The dash back: bounding, then up onto the armchair.
-      const v = M.smooth(p(K.catDown + 0.5, K.catDown + 1.7)), a = DASH0, b = [CHAIR[0], 0.45, CHAIR[1]];
-      const hop = M.clamp((v - 0.78) / 0.22, 0, 1);
-      w = [M.lerp(a[0], b[0], v), hop > 0 ? M.lerp(0, 0.45, hop) + 0.3 * Math.sin(Math.PI * hop) : 0, M.lerp(a[2], b[2], v)];
-      pose = "leap"; u = hop > 0 ? hop : 0.2 + 0.6 * ((t * 3.2) % 1); dir = norm2(sub2(CHAIR, S2));
+      // The dash back: a gallop across the floor in front of him, then a
+      // spring up onto the armchair.
+      const b = [CHAIR[0], 0.45, CHAIR[1]];
+      if (t < K.catDown + 1.35) {
+        const v = p(K.catDown + 0.5, K.catDown + 1.35);
+        u = 3 * v; w = hopTo(DASH0, DASH1, v, 0); w[1] = 0.06 * (0.5 - 0.5 * Math.cos(2 * Math.PI * u)); pose = "gallop"; dir = norm2(sub2(xz(DASH1), xz(DASH0)));
+      } else {
+        u = p(K.catDown + 1.35, K.catDown + 1.7); w = hopTo(DASH1, b, M.smooth(u), 0.3); pose = "leap"; dir = norm2(sub2(CHAIR, xz(DASH1)));
+      }
     } else {
       // The fake nap: down it settles, smug, eyes shut. The tail tip lifts,
       // slowly, deliberately, and goes down; then one eye opens to a slit,
       // watching, and shuts again; later the tail lifts once more.
       const since = t - (K.catDown + 1.7), F = K.fakeNap, rise = (a, b) => M.smooth(p(a, b));
-      const lift = rise(F + 0.3, F + 1.0) * (1 - rise(F + 1.2, F + 1.8)) + rise(F + 3.4, F + 4.1) * (1 - rise(F + 4.6, F + 5.2));
-      const eye = 0.15 * rise(F + 1.3, F + 1.45) * (1 - rise(F + 2.1, F + 2.25));
+      // Close on it again (155.3): the slit once more, watching us; then,
+      // back in the two-shot, the tail lifts as the cut ends.
+      const lift = rise(F + 0.3, F + 1.0) * (1 - rise(F + 1.2, F + 1.8)) + rise(F + 5.6, F + 6.3) * (1 - rise(F + 7.0, F + 7.6));
+      const eye = 0.15 * (rise(F + 1.3, F + 1.45) * (1 - rise(F + 2.1, F + 2.25)) + rise(F + 4.2, F + 4.35) * (1 - rise(F + 5.1, F + 5.25)));
       return onChair({ pose: "curled", smug: M.smooth(M.clamp(since / 0.6, 0, 1)), eye, flick: lift, look: 0.6 });
     }
     const twitch = t > K.catDown - 0.6 && t < K.catDown ? 1 : 0;
@@ -666,11 +797,49 @@ const Indoors = (() => {
 
   // ---- Drawing ----
 
-  // An ornament: a shiny ball and its cap, `r` pixels.
-  function ball(ctx, x, y, r, c) {
+  // An ornament: a shiny ball and its cap, `r` pixels, the cap turned
+  // `ang` from straight up.
+  function ball(ctx, x, y, r, c, ang = 0) {
     ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.3, 0, 7); ctx.fill();
-    ctx.fillStyle = "#c9b458"; ctx.fillRect(x - r * 0.3, y - r * 1.2, r * 0.6, r * 0.35);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.fillStyle = "#c9b458"; ctx.fillRect(-r * 0.3, -r * 1.2, r * 0.6, r * 0.35);
+    ctx.restore();
+  }
+  // An ornament hanging from its hook (screen points: the ball's centre q,
+  // the hook `top`): the string, then the ball, its cap toward the hook.
+  function hung(ctx, q, top, r, c) {
+    const ux = top.x - q.x, uy = top.y - q.y, n = Math.hypot(ux, uy) || 1, ang = Math.atan2(ux / n, -uy / n);
+    if (n > r * 1.25) {
+      ctx.strokeStyle = "#8a7a3a"; ctx.lineWidth = Math.max(0.8, r * 0.07); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(q.x + (ux / n) * r * 1.2, q.y + (uy / n) * r * 1.2); ctx.lineTo(top.x, top.y); ctx.stroke();
+      // The hook, a little curl over the branch.
+      ctx.beginPath(); ctx.arc(top.x + r * 0.12, top.y, r * 0.12, Math.PI, 2 * Math.PI); ctx.stroke();
+    }
+    ball(ctx, q.x, q.y, r, c, ang);
+  }
+
+  // Seen close, the branch an ornament hangs from: a twig through the hook
+  // and two off it, with needles, so the tree reads as a fir and not a
+  // green wall. Sized by the ball's radius `r` in pixels.
+  function sprig(ctx, top, r, seed) {
+    const rnd = (k) => Motion.random(71 + seed, k);
+    const twigs = [[-3.2, 0.35, 2.8, -0.25], [-1.6, 0.1, -0.2, -1.5], [0.6, -0.15, 2.2, -1.2], [-2.4, 0.3, -1.0, 1.1]];
+    ctx.lineCap = "round";
+    twigs.forEach(([x0, y0, x1, y1], j) => {
+      const a = { x: top.x + x0 * r, y: top.y + y0 * r }, b = { x: top.x + x1 * r, y: top.y + y1 * r };
+      const L = Math.hypot(b.x - a.x, b.y - a.y), dx = (b.x - a.x) / L, dy = (b.y - a.y) / L;
+      for (let s = 0; s <= L; s += r * 0.16) {
+        const px = a.x + dx * s, py = a.y + dy * s, len = r * (0.55 + 0.25 * rnd(j * 40 + s)) * (1 - 0.4 * (s / L));
+        for (const side of [-1, 1]) {
+          const ang = side * (0.9 + 0.3 * rnd(j * 50 + s + side)), nx = dx * Math.cos(ang) - dy * Math.sin(ang), ny = dx * Math.sin(ang) + dy * Math.cos(ang);
+          ctx.strokeStyle = (s / (r * 0.16) + side) % 3 ? "#1f5a29" : "#3f8f4a"; ctx.lineWidth = Math.max(1, r * 0.07);
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + nx * len, py + ny * len); ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = "#5a3b1e"; ctx.lineWidth = Math.max(1.2, r * 0.09);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    });
   }
 
   // The roast turkey on its pan, `r` pixels across the middle.
@@ -681,12 +850,28 @@ const Indoors = (() => {
     ctx.strokeStyle = "#a0571f"; ctx.lineWidth = Math.max(2, r * 0.28); ctx.lineCap = "round";
     for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + sg * r * 0.5, y - r * 0.1); ctx.lineTo(x + sg * r * 1.05, y - r * 0.55); ctx.stroke(); ctx.fillStyle = "#fffaf0"; ctx.beginPath(); ctx.arc(x + sg * r * 1.1, y - r * 0.6, r * 0.16, 0, 7); ctx.fill(); }
   }
-  // A broken ornament on the floor: two curved shards.
-  function shards(ctx, x, y, r, c) {
-    ctx.fillStyle = c;
-    ctx.beginPath(); ctx.ellipse(x - r * 0.6, y, r * 0.7, r * 0.35, 0.3, Math.PI, 2 * Math.PI); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(x + r * 0.7, y + r * 0.1, r * 0.55, r * 0.3, -0.4, 0, Math.PI); ctx.fill();
-    ctx.fillStyle = "#c9b458"; ctx.fillRect(x + r * 1.2, y - r * 0.2, r * 0.4, r * 0.25);
+  // A broken ornament on the floor: angular pieces of thin coloured glass,
+  // flattened on the floor, each with a pale edge and a glint, and the
+  // metal cap lying askew with its wire loop. `seed` varies the pieces.
+  function shards(ctx, x, y, r, c, seed = 0) {
+    const rnd = (k) => Motion.random(91 + seed, k);
+    const pieces = [[-1.0, 0.05, 0.75], [0.15, -0.1, 0.6], [0.9, 0.15, 0.5], [-0.35, 0.3, 0.35]];
+    ctx.lineJoin = "round";
+    pieces.forEach(([px, py, s], j) => {
+      const cx = x + px * r, cy = y + py * r * 0.5, n = 3 + (j % 2), a0 = rnd(j) * 6;
+      const pts = Array.from({ length: n }, (_, k) => { const a = a0 + (k / n) * Math.PI * 2 + (rnd(j * 9 + k) - 0.5) * 0.9, d = s * r * (0.6 + 0.5 * rnd(j * 7 + k)); return [cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.45]; });
+      ctx.fillStyle = c; ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = Math.max(0.8, r * 0.06);
+      ctx.beginPath(); pts.forEach((q, k) => (k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // The glint: a bright sliver along one edge.
+      ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = Math.max(1, r * 0.09); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(M.lerp(pts[0][0], pts[1][0], 0.25), M.lerp(pts[0][1], pts[1][1], 0.25)); ctx.lineTo(M.lerp(pts[0][0], pts[1][0], 0.7), M.lerp(pts[0][1], pts[1][1], 0.7)); ctx.stroke();
+    });
+    // The cap, on its side, and its wire loop.
+    ctx.save(); ctx.translate(x + r * 0.45, y - r * 0.12); ctx.rotate(0.5 + rnd(30));
+    ctx.fillStyle = "#c9b458"; ctx.strokeStyle = "#8a7a3a"; ctx.lineWidth = Math.max(0.6, r * 0.05);
+    ctx.fillRect(-r * 0.28, -r * 0.16, r * 0.56, r * 0.32); ctx.strokeRect(-r * 0.28, -r * 0.16, r * 0.56, r * 0.32);
+    ctx.beginPath(); ctx.arc(r * 0.4, 0, r * 0.13, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    ctx.restore();
   }
 
   function robotPrim(prims, cam, he, s) {
@@ -700,7 +885,8 @@ const Indoors = (() => {
       for (const it of he.items || []) {
         if (it.kind === "orn") {
           const q = it.spot ? Robot.spot(pose, G, it.spot) : Robot.handAt(pose, G, it.hand);
-          ball(ctx, q.x, q.y + (it.hand != null ? 8 : 0), 7, it.c);
+          const o = it.off || [0, 0];
+          ball(ctx, q.x + o[0], q.y + o[1] + (it.hand != null ? 8 : 0), 7, it.c);
         } else if (it.kind === "turkey") {
           const q = Robot.handAt(pose, G, 1); turkey(ctx, q.x - 4, q.y - 6, 20);
         } else if (it.kind === "towel") {
@@ -715,6 +901,26 @@ const Indoors = (() => {
     } });
   }
 
+  // A branch's edge of needles, in a figure's own plane (centimetres):
+  // across x-28..x+20, from just under the foot line `gy` up to about 9 cm.
+  function needles(ctx, x, gy) {
+    // Two fir twigs, from behind her toward the tree, needles both sides.
+    const rnd = (k) => Motion.random(37, k);
+    ctx.lineCap = "round";
+    [[-20, 2.5, 6, 0.5], [-4, 3.5, 15, 1.5]].forEach(([x0, y0, x1, y1], j) => {
+      const ax = x + x0, ay = gy + y0, bx = x + x1, by = gy + y1, L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L;
+      for (let s = 0; s <= L; s += 1.3) {
+        const px = ax + dx * s, py = ay + dy * s, len = (4.5 + 2.5 * rnd(j * 40 + s)) * (1 - 0.35 * (s / L));
+        for (const side of [-1, 1]) {
+          const ang = side * (0.95 + 0.3 * rnd(j * 50 + s + side)) - (side < 0 ? 0.25 : 0), nx = dx * Math.cos(ang) - dy * Math.sin(ang), ny = dx * Math.sin(ang) + dy * Math.cos(ang);
+          ctx.strokeStyle = (Math.round(s / 1.3) + side + j) % 3 ? "#1f5a29" : "#3f8f4a"; ctx.lineWidth = 0.8;
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + nx * len, py + ny * len); ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = "#5a3b1e"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    });
+  }
+
   function petPrim(prims, cam, pet, s) {
     const a = actor(pet.p, pet.dir);
     const Tr = World.stageTransform(cam, lineOf(a), a.X0, true);
@@ -722,10 +928,24 @@ const Indoors = (() => {
     const at = [pet.p[0], pet.y + 0.2, pet.p[1]];
     const opts = { ...pet.opts };
     if (pet.kind === "dog" && s.dogLook && opts.pose !== "sleep") opts.look = toPx(a, s.dogLook);
+    // A soft dark shadow under it, on the floor or the armchair's seat,
+    // fading as it leaps clear; none while it climbs the tree.
+    const base = pet.y >= 0.4 && len2(sub2(pet.p, CHAIR)) < 0.35 ? 0.45 : 0, up = pet.y - base;
+    const shade = (pet.bias || 0) > 0.5 ? 0 : 0.3 * M.clamp(1 - up / 0.8, 0, 1);
+    const rx = pet.kind === "dog" ? (opts.pose === "sleep" || opts.pose === "lying" ? 46 : 36) : opts.pose === "curled" ? 22 : 24;
     prims.push({ d: cam.depth(at) - (pet.bias || 0), at, draw: (ctx) => {
       ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f);
+      if (shade > 0.01) {
+        const gy = G - base * 100 + 1, g = ctx.createRadialGradient(a.X0, gy, 0, a.X0, gy, rx);
+        g.addColorStop(0, `rgba(40,25,12,${shade})`); g.addColorStop(0.6, `rgba(40,25,12,${shade * 0.7})`); g.addColorStop(1, "rgba(40,25,12,0)");
+        ctx.save(); ctx.translate(a.X0, gy); ctx.scale(1, 0.16); ctx.translate(-a.X0, -gy);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(a.X0, gy, rx * (1 - 0.3 * M.clamp(up / 0.8, 0, 1)), 0, 7); ctx.fill(); ctx.restore();
+      }
       if (pet.kind === "cat") Pets.cat(ctx, a.X0, G - pet.y * 100, s.t, { facing: 1, ...opts });
       else Pets.dog(ctx, a.X0, G - pet.y * 100, s.t, opts);
+      // Up in the tree (not on the trunk), a row of needles in front of her
+      // feet and haunch, so she sits in the branches, not pasted on them.
+      if (pet.kind === "cat" && (pet.bias || 0) > 0.5 && opts.pose !== "climb") needles(ctx, a.X0, G - pet.y * 100);
       ctx.restore();
     } });
   }
@@ -736,11 +956,14 @@ const Indoors = (() => {
     const heAt = [s.he.a.p[0], 0.6, s.he.a.p[1]];
     World.treeFigures(list, cam, T.base, tip, { door: false, net: T.net, open: T.open, depth: T.depthBehind ? cam.depth(heAt) + 0.05 : null });
     const main = list[list.length - 1];
-    const balls = (T.orns || []).map((i) => onTree(T, ORN[i].f, ORN[i].ang, 0.92)).map((o, k) => ({ ...o, color: ORN[T.orns[k]].c }))
-      .filter((o) => (o.q[0] - o.c[0]) * (cam.C[0] - o.q[0]) + (o.q[1] - o.c[1]) * (cam.C[1] - o.q[1]) + (o.q[2] - o.c[2]) * (cam.C[2] - o.q[2]) > 0);
+    const facing = ({ o }) => (o.q[0] - o.c[0]) * (cam.C[0] - o.q[0]) + (o.q[1] - o.c[1]) * (cam.C[1] - o.q[1]) + (o.q[2] - o.c[2]) * (cam.C[2] - o.q[2]) > 0;
+    const balls = (T.orns || []).map((i) => ({ ...hangAt(T, i, T.pull && T.pull[i], s.t), color: ORN[i].c })).filter(facing);
+    // The branches the ornaments hang from (there whether or not one hangs).
+    const hooks = ORN.map((_, i) => ({ ...hangAt(T, i, null, s.t), i })).filter(facing);
     prims.push({ d: main.d, at: [T.base[0], 0.8, T.base[2]], draw: (ctx) => {
       for (const part of list) part.draw(ctx);
-      for (const o of balls) { const q = cam.project(o.q); if (q) ball(ctx, q.x, q.y, Math.max(2.5, (cam.F * 0.06) / cam.view(o.q)[2]), o.color); }
+      for (const h of hooks) { const top = cam.project(h.top), r = (cam.F * 0.06) / cam.view(h.c)[2]; if (top && r > 12) { ctx.globalAlpha = Math.min(1, (r - 12) / 6); sprig(ctx, top, r, h.i); ctx.globalAlpha = 1; } }
+      for (const h of balls) { const q = cam.project(h.c), top = cam.project(h.top); if (q && top) hung(ctx, q, top, Math.max(2.5, (cam.F * 0.06) / cam.view(h.c)[2]), h.color); }
     } });
     // The stand, and the books under its feet.
     const parts = [World.box("stand", S[0] - 0.22, S[0] + 0.22, S[2] - 0.22, S[2] + 0.22, 0.02 + 0.04 * Math.min(1, s.books), 0.3, "#b03a2e", { top: "#2f7a3a" })];
@@ -786,15 +1009,31 @@ const Indoors = (() => {
     if (s.wife) robotPrim(prims, cam, s.wife, s);
     kitchenPrims(prims, cam, s);
     for (const f of s.falls || []) prims.push({ d: cam.depth(f.w) - 0.3, at: f.w, draw: (ctx) => { const q = cam.project(f.w); if (q) ball(ctx, q.x, q.y, Math.max(3, (cam.F * 0.06) / cam.view(f.w)[2]), f.c); } });
-    for (const f of s.shards || []) prims.push({ d: cam.depth(f.w) + 0.3, at: f.w, draw: (ctx) => { const q = cam.project(f.w); if (q) shards(ctx, q.x, q.y, Math.max(3, (cam.F * 0.06) / cam.view(f.w)[2]), f.c); } });
+    for (const f of s.shards || []) prims.push({ d: cam.depth(f.w) + 0.3, at: f.w, draw: (ctx) => { const q = cam.project(f.w); if (q) shards(ctx, q.x, q.y, Math.max(3, (cam.F * 0.075) / cam.view(f.w)[2]), f.c, f.i); } });
     treePrim(prims, cam, s);
     petPrim(prims, cam, s.cat, s);
     petPrim(prims, cam, s.dog, s);
     if (s.box) boxPrim(prims, cam, s);
     for (const f of s.flying) {
-      const to = toWorld(s.he.a, Robot.spot(s.he.pose, G, f.spot)), e = M.easeIn(f.f);
-      const w = [0, 1, 2].map((k) => M.lerp(f.from[k], to[k], e) + (k === 1 ? 0.25 * Math.sin(Math.PI * f.f) : 0));
-      prims.push({ d: cam.depth(w) - 0.2, at: w, draw: (ctx) => { const q = cam.project(w); if (q) ball(ctx, q.x, q.y, Math.max(3, (cam.F * 0.06) / cam.view(w)[2]), ORN[f.i].c); } });
+      // A snap goes straight, in a few frames, speed lines behind it.
+      const to = toWorld(s.he.a, Robot.spot(s.he.pose, G, f.spot)), e = f.snap ? f.f : M.easeIn(f.f), arc = f.snap ? 0 : 0.25;
+      const w = [0, 1, 2].map((k) => M.lerp(f.from[k], to[k], e) + (k === 1 ? arc * Math.sin(Math.PI * f.f) : 0));
+      prims.push({ d: cam.depth(w) - 0.2, at: w, draw: (ctx) => {
+        const q = cam.project(w); if (!q) return;
+        const r = Math.max(3, (cam.F * 0.06) / cam.view(w)[2]);
+        if (f.snap) {
+          const q0 = cam.project(f.from);
+          if (q0) {
+            const dx = q.x - q0.x, dy = q.y - q0.y, n = Math.hypot(dx, dy) || 1;
+            ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineCap = "round";
+            for (const off of [-0.6, 0, 0.6]) {
+              ctx.lineWidth = Math.max(1.5, r * (off ? 0.12 : 0.2));
+              ctx.beginPath(); ctx.moveTo(q.x - dx - (dy / n) * r * off, q.y - dy + (dx / n) * r * off); ctx.lineTo(q.x - (dx / n) * r * 1.1 - (dy / n) * r * off, q.y - (dy / n) * r * 1.1 + (dx / n) * r * off); ctx.stroke();
+            }
+          }
+        }
+        ball(ctx, q.x, q.y, r, ORN[f.i].c);
+      } });
     }
   }
 
@@ -811,7 +1050,13 @@ const Indoors = (() => {
         continue;
       }
       const q = cam.project(say.w); if (!q) continue;
-      ctx.font = say.big ? "bold 34px sans-serif" : "bold italic 22px sans-serif";
+      ctx.font = say.big ? "bold 34px sans-serif" : say.box ? "bold italic 28px sans-serif" : "bold italic 22px sans-serif";
+      if (say.box) {
+        // A caption: on a white card, so nothing behind it cuts the letters.
+        const w = ctx.measureText(say.text).width + 20;
+        ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.strokeStyle = "#333"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(q.x - w / 2, q.y - 28, w, 38, 10); ctx.fill(); ctx.stroke();
+      }
       ctx.fillStyle = say.big ? "#c0392b" : "#333"; ctx.fillText(say.text, q.x, q.y);
     }
     ctx.textAlign = "left";
@@ -827,6 +1072,8 @@ const Indoors = (() => {
 
   return {
     at,
+    // For the tools: the ornaments, where they sit, and the plane's pixels.
+    ORN, onTree, standFor, toWorld,
     draw(ctx, s, W, H) {
       const shot = Scene1.shotAt(s.story);
       if (Scene1.showMap) {
@@ -834,7 +1081,17 @@ const Indoors = (() => {
         const flat = CARD.shots.flatMap((sh) => (sh.panes ? sh.panes.map((p) => ({ ...p, name: sh.name + ": " + p.name })) : [sh]));
         return World.drawMap(ctx, s, W, H, flat, shot.panes ? flat.find((f) => f.name.startsWith(shot.name)) : shot, { robot: [s.he.a.p[0], 0, s.he.a.p[1]], base: T.base, tip });
       }
-      if (!shot.panes) return paint(ctx, s, Scene1.eased(shot, s.story), W, H);
+      if (!shot.panes) {
+        // An impact shakes the frame (drawn a little large so no edge shows)
+        // and may flash it white.
+        if (s.shake) {
+          const k = s.shake, dx = k * Math.sin(s.story * 97), dy = k * Math.cos(s.story * 83);
+          ctx.save(); ctx.translate(W / 2 + dx, H / 2 + dy); ctx.scale(1.03, 1.03); ctx.translate(-W / 2, -H / 2);
+          paint(ctx, s, Scene1.eased(shot, s.story), W, H); ctx.restore();
+        } else paint(ctx, s, Scene1.eased(shot, s.story), W, H);
+        if (s.flash) { ctx.fillStyle = `rgba(255,255,255,${0.6 * s.flash})`; ctx.fillRect(0, 0, W, H); }
+        return;
+      }
       // A split screen: under it (if given) the shot it comes from, then
       // each pane, its rect easing from `rect` to `rectTo` over `rectFor`
       // seconds, its camera easing toward its own camTo over `camFor`.
