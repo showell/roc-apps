@@ -1,0 +1,152 @@
+-- budget: steps=20000000 read_bytes=50000000
+-- This script publishes the Christmas card, a canvas cartoon in plain
+-- JavaScript from the xmas_card repo (repos:xmas_card), to
+-- site/live/xmas-card/. The page is unlisted: no card on the landing page
+-- links it.
+--
+--   cd <roc-apps checkout> && shale site/publish_xmas_card.shale
+--   cd <roc-apps checkout> && shale site/publish_xmas_card.shale dry=1
+--
+-- The page needs no build: its files are copied as they are in the
+-- repository. The script refuses that checkout when it has changes of any
+-- kind or its HEAD is on no branch of GitHub's, so what is published is
+-- always a commit anyone can fetch. It copies the page's files, index.html
+-- and the .js files beside it (the repository's README, LICENSE, script.md
+-- and tools/ stay behind), over site/live/xmas-card/ whole, and writes a
+-- PROVENANCE: the time, the xmas_card commit, and each file's size.
+--
+-- Then it checks the folder holds exactly those files and that no `src`,
+-- `href`, `fetch` or `import` URL in them starts with `/` or names a network
+-- scheme. A failed check stops before git, leaving site/live/ changed and
+-- uncommitted. The folder is committed alone, with its PROVENANCE in the
+-- message, and pushed with git_push. site/deploy.shale takes it to prod
+-- with the rest.
+--
+-- Option, for a proof that touches no staging:
+--
+--   dry=1    copy into build:roc-apps/publish_xmas_card.dry/ (replaced each
+--            run, left for reading), write the PROVENANCE and check, then
+--            stop before git
+
+const CARD = "repos:xmas_card"
+const REPO_URL = "https://github.com/showell/xmas_card"
+const DRY = arg("dry", 0) == 1
+const LIVE = "site/live/xmas-card"
+const DRY_DIR = "build:roc-apps/publish_xmas_card.dry"
+const STAGING = "http://localhost:9200/"
+
+-- Stops the publish when xmas_card has a change of any kind.
+function refuse_changes()
+  if not git_is_clean(CARD) then
+    for s in git_status(CARD) do print(s.code .. " " .. s.path) end
+    fail("publish_xmas_card: xmas_card has changes; commit and push them first")
+  end
+  return nil
+end
+
+-- The xmas_card commit to publish, its full hash: clean, and on a branch of
+-- origin.
+function card_commit()
+  if not exists(CARD .. "/index.html") then fail("publish_xmas_card: no xmas_card checkout at " .. CARD) end
+  refuse_changes()
+  git_fetch(CARD)
+  local head = trim(must(run({"git", "rev-parse", "HEAD"}, {cwd = CARD, timeout_ms = 10000, tail = 2})).out)
+  local on = must(run({"git", "branch", "-r", "--contains", head}, {cwd = CARD, timeout_ms = 10000, tail = 20}))
+  if trim(on.out) == "" then fail("publish_xmas_card: xmas_card's HEAD " .. sub(head, 1, 7) .. " is on no branch of origin; push it first") end
+  return head
+end
+
+-- The page's files at the top of the checkout: index.html and every .js
+-- file, sorted.
+function page_files()
+  local names = {"index.html"}
+  for e in walk_all(CARD, {kind = "file"}) do
+    local name = sub(e.path, #CARD + 2, #e.path)
+    if ends_with(name, ".js") and not contains(name, "/") then push(names, name) end
+  end
+  sort(names)
+  return names
+end
+
+-- Every file below `dir`, by its name under it, sorted.
+function files_under(dir)
+  local names = {}
+  for e in walk_all(dir, {kind = "file"}) do push(names, sub(e.path, #dir + 2, #e.path)) end
+  sort(names)
+  return names
+end
+
+function provenance(head, files, dir)
+  local stamp = trim(must(run({"date", "-u", "+%Y-%m-%dT%H:%M:%SZ"}, {timeout_ms = 5000, tail = 2})).out)
+  local text = "published " .. stamp .. "\n"
+  text = text .. "xmas_card " .. sub(head, 1, 8) .. " " .. REPO_URL .. "/commit/" .. head .. "\n"
+  for f in files do text = text .. stat(dir .. "/" .. f).size .. " bytes  " .. f .. "\n" end
+  return text
+end
+
+-- One check's line; a failed one stops the publish.
+function check_line(name, ok, detail)
+  local verdict = "PASS"
+  if not ok then verdict = "FAIL" end
+  print(verdict .. "  " .. name .. ": " .. detail)
+  if not ok then fail("publish_xmas_card: the check of " .. name .. " failed; the copy is changed and not committed") end
+  return nil
+end
+
+function check_published(dir, files)
+  local want = {"PROVENANCE"}
+  for f in files do push(want, f) end
+  sort(want)
+  local found = files_under(dir)
+  check_line("files", join(found, " ") == join(want, " "), dir .. " holds " .. join(found, " ") .. "; expected " .. join(want, " "))
+
+  local bad = 0
+  for f in files do
+    bad = bad + #re_find_all(read(dir .. "/" .. f), [=[(?:src|href)\s*=\s*["']?(?:/|[a-z]+://)|fetch\(\s*["'`](?:/|[a-z]+://)|import\s*\(?\s*["'](?:/|[a-z]+://)]=])
+  end
+  check_line("relative URLs", bad == 0, bad .. " src, href, fetch or import URLs start with / or name a network scheme")
+  return nil
+end
+
+function main()
+  local head = card_commit()
+  print("xmas_card " .. sub(head, 1, 8) .. ", clean and on origin")
+  if not DRY then
+    local staged = run({"git", "diff", "--cached", "--quiet"}, {timeout_ms = 10000, tail = 5})
+    if staged.code ~= 0 then fail("publish_xmas_card: roc-apps' index already holds staged changes; commit or unstage them first") end
+  end
+
+  local dir = LIVE
+  if DRY then
+    if exists(DRY_DIR) then remove_tree(DRY_DIR) end
+    dir = DRY_DIR
+  end
+  if exists(dir) then remove_tree(dir) end
+  mkdir(dir)
+  local files = page_files()
+  for f in files do copy(CARD .. "/" .. f, dir .. "/" .. f) end
+  local text = provenance(head, files, dir)
+  create(dir .. "/PROVENANCE", text)
+  print(trim(text))
+
+  check_published(dir, files)
+
+  if DRY then
+    print("dry run: nothing committed; the copy is at " .. DRY_DIR)
+    return nil
+  end
+
+  must(run({"git", "add", "-A", "--", dir}, {timeout_ms = 30000, tail = 5}))
+  local same = run({"git", "diff", "--cached", "--quiet", "--", dir}, {timeout_ms = 10000, tail = 5})
+  if same.code == 0 then
+    print("staging already has this page; nothing to publish")
+    return nil
+  end
+  local msg = "site: publish xmas-card (the Christmas card, unlisted) to staging\n\n" .. text .. "\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+  must(run({"git", "commit", "-q", "-F", "-", "--", dir}, {timeout_ms = 60000, tail = 10, stdin = msg}))
+  git_push(".")
+  print("published xmas-card to staging: " .. STAGING .. "xmas-card/")
+  return nil
+end
+
+main()

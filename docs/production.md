@@ -105,7 +105,9 @@ Apps"):
   (`ops/Caddyfile`);
 - **staging** is `site/live/`, tracked, which `site/publish.shale`,
   `site/publish_screensavers.shale`, `site/publish_safari_walk.shale`,
-  `site/publish_markdown.shale` and `site/publish_roc_js.shale` write. The
+  `site/publish_markdown.shale`, `site/publish_roc_js.shale` and
+  `site/publish_xmas_card.shale` write. The Christmas card's sources are in
+  xmas_card, plain JavaScript with no build. The
   screensavers' sources are in roc-screensaver, Safari Walk's in
   safari-walk, the markdown playground's (`markdown/` and `user_uploads/`,
   roc-markdown's `TESTING.md`, "What the box publishes") in roc-markdown,
