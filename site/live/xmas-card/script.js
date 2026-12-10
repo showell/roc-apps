@@ -77,7 +77,9 @@ const CARD = {
     { start: 13.1, name: "close on the unwrapping", pos: [9.9, 1.3, 7.6], at: [8.5, 0.5, 10.8], fov: 60 },
     { start: 15.0, name: "the snag, closer", pos: [10.3, 1.1, 9.0], at: [9.2, 0.75, 11.1], fov: 58 },
     { start: 16.2, name: "close on the unwrapping, again", pos: [9.9, 1.3, 7.6], at: [8.5, 0.5, 10.8], fov: 60 },
-    { start: 18.7, name: "the scissors, closer", pos: [10.3, 1.0, 9.1], at: [9.3, 0.65, 11.1], fov: 54 },
+    // The dog at a safe distance, tilting his head at it all.
+    { start: 17.7, name: "the dog watches", pos: [13.4, 0.75, 11.3], at: [11.55, 0.5, 13.85], fov: 56 },
+    { start: 18.5, name: "the scissors, closer", pos: [10.3, 1.0, 9.1], at: [9.3, 0.65, 11.1], fov: 54 },
     { start: 20.3, name: "close on the unwrapping, last", pos: [9.9, 1.3, 7.6], at: [8.5, 0.5, 10.8], fov: 60 },
     // The dog bolts back in at the door.
     { start: 23.9, name: "the dog bolts", pos: [10.2, 1.1, 11.0], at: [12.3, 0.45, 15.4], fov: 52 },
@@ -111,17 +113,16 @@ const CARD = {
     { start: 68.4, name: "standing it up", pos: [18.5, 1.7, 17.4], at: [17.6, 1.0, 23.4], fov: 66 },
     // Always blamed: the tree leans at the dog, who scoots; he wags a finger
     // at the dog, whose ears droop; then he sees it was the tree.
-    { start: 73.75, name: "tsk tsk: at the dog", pos: [16.75, 1.2, 19.8], at: [16.6, 0.6, 23.0], fov: 72 },
+    { start: 72.75, name: "tsk tsk: at the dog", pos: [16.75, 1.2, 19.8], at: [16.6, 0.6, 23.0], fov: 72 },
     { start: 75.15, name: "standing it up, again", pos: [18.5, 1.7, 17.4], at: [17.6, 1.0, 23.4], fov: 66 },
     { start: 77.5, name: "to the bookshelf", pos: [14.2, 1.6, 19.5], at: [19.0, 0.9, 20.5], fov: 72 },
     { start: 80.1, name: "the wedge", pos: [17.9, 0.9, 21.7], at: [18.2, 0.35, 24.0], fov: 62 },
     { start: 81.7, name: "it leans the other way", pos: [16.0, 1.5, 19.4], at: [18.4, 1.0, 23.8], fov: 60 },
     { start: 85.9, name: "decorating", pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
-    { start: 93.4, name: "magnetic, close", pos: [16.6, 1.3, 21.4], at: [18.0, 1.0, 23.4], fov: 50 },
     // The magnetic gag: close on the purple one by his head as it trembles
     // and leans toward him; SNAP onto his head; then from the side for the
     // next two, quicker, and his reactions.
-    { start: 93.8, name: "the pull, extreme close", pos: [18.3, 0.74, 22.55], at: [18.2, 0.7, 23.6], fov: 40, camTo: { fov: 33 }, camFor: 1.15 },
+    { start: 93.45, name: "the pull, extreme close", pos: [18.3, 0.74, 22.55], at: [18.1, 0.72, 23.6], fov: 56, camTo: { fov: 44 }, camFor: 1.5 },
     { start: 95.01, name: "clink: from the side", pos: [19.6, 1.1, 22.3], at: [18.05, 0.88, 23.8], fov: 48 },
     { start: 97.9, name: "arm's length", pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
     { start: 103.4, name: "clink, on his back", pos: [19.3, 1.2, 23.0], at: [16.4, 0.9, 23.2], fov: 44 },
@@ -188,7 +189,7 @@ const CARD = {
     doorShut: 62.1, start: 62.6, scratch: [64.3, 65.7], dragEnd: 66.4, snip: 67.0, spring: 67.2, thumb: 67.7,
     stand: 68.4, raise: 69.4, upright: 71.4, letGo: 72.1, showDog: 72.6, lean1: 72.9, wag: 73.9, sees: 75.1, push: 75.5, letGo2: 76.1, lean2: 76.4, glare: 77.1,
     books: 77.5, shelf: 79.1, back: 79.7, wedge: 81.1, admire: 81.7, lean3: 82.5, facepalm: 83.3, book2: 83.9, holds: 84.5, tiptoe: 84.9,
-    decorate: 85.9, hang: [86.9, 88.1, 89.3, 90.5, 91.7], magnetic: 92.9, pull: 93.8, snaps: [94.95, 95.55, 95.8], peel: 96.2, getsIt: 97.15,
+    decorate: 85.9, hang: [86.9, 88.1, 89.3, 90.5, 91.7], magnetic: 92.9, pull: 93.45, snaps: [94.95, 95.5, 96.0], peel: 96.35, getsIt: 97.25,
     arms: 97.9, armHang: [98.1, 98.8, 99.5, 100.2, 100.9, 101.6], admire2: 102.3, turnAway: 103.1, onBack: 103.5,
     call: 104.9, setBox: 107.3, goes: 107.9, atOven: 114.9, split: 115.9, ovenOpen: 121.1, steam: 121.5, leapUp: 121.0, pounce: 122.4, climb: 123.6,
     knocks: [129.1, 131.1, 136.5, 138.1, 141.5, 143.1, 144.5, 146.3],
