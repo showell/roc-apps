@@ -18,8 +18,8 @@ const FloorPlan = (() => {
     "cab": [2.0, 13.2],
     "tailgate": [3.1, 9.9],
     "path": [12.2, 13.6],
-    "greet": [9.4, 11.8],
-    "watch": [10.4, 12.6],
+    "greet": [7.1, 12.05],        // where the dog meets him, beside the bundle's base end, within his pat's reach of `lawn spot`
+    "watch": [10.22, 12.66],      // where the dog bounds off to (1.15): 3.2 m, a gallop as long as the old trot, so nothing after moves
     "doorstep": [12.6, 15.3],
     "doorside": [13.9, 15.5],
     "bag tip": [12.6, 11.6],
@@ -53,14 +53,15 @@ const FloorPlan = (() => {
     "push spot": [12.6, 14.0],      // he holds the tip here; the base, 2 m ahead, meets the door line
     "charge spot": [12.6, 12.5],    // 1.5 m back from `push spot`, where the charge starts
     "cab door": [1.5, 13.2],        // outside the driver's door, where he steps down (1.4)
-    "hall in": [12.6, 17.3],        // where 2.30's carry stops: the bundle's tip (1 m behind him) clear of the doorway
+    "hall in": [12.6, 17.3],
+    "hopped clear": [13.4, 14.7], // where his two stiff hops take him (2.23), 1 m from `bag base`: clear of the open tree's branches, so C sees him topple and wriggle        // where 2.30's carry stops: the bundle's tip (1 m behind him) clear of the doorway
     // Added for scenes 3 to 8 (lane1-notes.md, "Scenes 3 to 8").
     // These three lie 2 cm south-east of the line to the stand, so his push
     // on to the stand (3.4b) passes the dog at 0.47 m, not 0.449 (overlap).
     "rug approach": [14.92, 21.84], // 3.1 pushes the bundle up to the rug along the line to the stand
     "beside the rug": [15.75, 22.40], // where 3.1 stops, the bundle's base 2 m on toward the stand
     "tree tip end": [16.75, 23.07], // where 3.4b stops: the bundle's base is then at the stand
-    "hop spot": [16.15, 22.55],     // where he hops clear of the spring (3.7): west, across D's lens from the heap he snipped, not in front of it
+    "hop spot": [15.6, 22.3],      // where he hops clear of the spring (3.7): south-west of the dog's rug, so neither D nor G sees him in front of the dog
     "at the stand": [17.75, 23.35], // kneeling at the stand: the screws, the books
     "tree front": [17.5, 22.55],    // where he decorates, within a lean of the box and the branches
     "behind him": [17.1, 22.4],     // where the dog lies down, between him and the box (3.11); clear of his path when he slinks back to the rug
@@ -80,12 +81,13 @@ const FloorPlan = (() => {
     "in front of the rug": [16.1, 22.3], // the cat's gallop to the tree passes south of the dog on his rug, so D in the corner never sees him behind the dog (6.6a)
     "tree foot": [17.45, 24.0],     // the cat's take-off, west of the tree
     "branch": [17.95, 24.0],        // the cat's branch, low on the tree's west side
+    "branch tip": [17.74, 23.82],   // out along a branch over the rug, where the cat creeps to look down at the dog (6.13b)
     "tree south": [17.8, 22.85],    // where the cat lands, leaping down south of the tree (7.3)
     "chair front": [15.0, 23.75],   // where the cat leaps back onto the armchair from
     "in front of the dog": [16.6, 22.75], // the cat's dash passes here, 0.65 m south of the cowering dog (7.3a)
     "arch side": [13.2, 17.8],      // in the hall, just short of the arch
     "in the arch": [14.3, 18.6],    // just through the arch, where he stops dead (7.5)
-    "by the armchair": [15.3, 24.05], // where he pats the cat, east of him, so D sees the cat past his side
+    "by the armchair": [15.24, 24.15], // where he pats the cat, east of him and within a pat's reach, so D sees the cat past his side
     "chair south": [14.4, 23.42],   // where the cat lands off the south arm, east of the side table
     "west wall": [13.85, 21.0],     // the cat's way along the living room's west wall
     "hall middle": [12.6, 18.6],    // where the cat stops in the hall, fled
@@ -104,7 +106,7 @@ const FloorPlan = (() => {
     "east of the dog": [17.9, 23.2],
     "south-east of the dog": [18.0, 21.95], // she turns west here, so she crosses in front of the dog and him only once the lick and the pet are done
     "south of him": [15.4, 22.1],
-    "at his back": [15.55, 22.65],  // where she plucks the pink off his back, south-west of him: left of him and the pink as D sees them
+    "at his back": [15.8, 22.85],   // where she plucks the pink off his back, south-west of him and within her reach of it: left of him and the pink as D sees them
     "at the tree": [18.55, 23.05],  // where she hangs the pink and the green
     "beside the dog, by the tree": [17.5, 23.6], // the end: him, the dog and her left to right as D sees them, the tree beyond
     // The cat's sill in the living room's front window (world.js's window

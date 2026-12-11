@@ -184,7 +184,7 @@ const Gestures = (() => {
     "6.12a": { pose: "sit", worried: 0.8, lookAt: "kitchen", letters: [{ at: 0.3, text: "whine...", kind: "voice" }] },
     "6.13": { g: "lift", look: "oven" },
     "6.13a": { worried: 1, backward: true },
-    "6.13b": { crouch: true },
+    "6.13b": { creep: true },
     "6.14": { g: "carryTurkey", tiptoe: true, letters: [{ at: 0.3, text: "tip... tip... tip...", kind: "grunt" }] },
     "6.15": { g: "reach", at: "oven", low: true },
     "6.15a": {},
@@ -208,7 +208,10 @@ const Gestures = (() => {
     "7.7": { eye: 0.5, look: 0.8 },
     "7.7b": { g: "look", look: "dog", bang: "!" },
     "7.8a": { g: "pickUp" },
-    "7.8": { g: "lecture", look: "dog" },
+    // Turned toward the dog's side of D's frame (east of him), so the finger
+    // wags at the dog on screen; facing the dog himself (north-east) turns his
+    // back to D.
+    "7.8": { g: "lecture", look: "east of the dog" },
     "7.9": { worried: 1 },
     // ---- scene 8 ----
     "8.1": { g: "idle" },
@@ -226,6 +229,7 @@ const Gestures = (() => {
     "8.9a": { pose: "sit", wag: 1, chew: true },
     "8.10": { g: "nod", look: "dog" },
     "8.11": { g: "smile" },
+    "8.17": { g: "look", look: "south-east of the dog" },
     "8.12": { g: "pat", on: "dog head", look: "dog" },
     "8.13": { stub: "the dog licks his hand", lookAt: "robot" },
     "8.14": { g: "pluck", look: "robot" },
@@ -244,7 +248,6 @@ const Gestures = (() => {
     "5.7": { text: "she pulls on the mitts", part: 1 },
     "6.1b": { text: "she slips off the mitts and holds them out" },
     "6.9": { text: "she pulls the mitts onto his hands", part: 1 },
-    "6.13b": { text: "the cat creeps out along the branch and looks down at the dog" },
     "8.9a": { text: "the dog gobbles the slice" },
     "8.13": { text: "the dog licks his hand" },
   };

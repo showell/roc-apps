@@ -242,7 +242,13 @@ const Poses = (() => {
       if (state(solved, "turkey", story) === "in his mitts") out.items.push({ kind: "turkey" });
       out.boxInHands = false;
     } else {
-      for (const name of Story.ornaments) if (state(solved, name, story) === "in her hand") out.items.push({ kind: "orn", name, hand: 1 });
+      // Her ornaments ride in her far hand, so the near one is free to
+      // reach (the pluck off his back); in a hang, the one she hangs next is
+      // in her near hand, the one that goes up to the hook. Two never share
+      // a hand, so each keeps its colour.
+      const b = now(solved, "wife", story).body, bg = b && Gestures.of(b.event);
+      const next = bg && bg.g === "hang" ? hungBy(solved, b.event).find((n) => state(solved, n, story) === "in her hand") : null;
+      for (const name of Story.ornaments) if (state(solved, name, story) === "in her hand") out.items.push({ kind: "orn", name, hand: name === next ? 1 : 0 });
       const mitts = state(solved, "mitts", story);
       if (mitts === "on her hands") pose.mitts = true;
       if (mitts === "in her hands") out.items.push({ kind: "mitts" });
@@ -331,7 +337,7 @@ const Poses = (() => {
       c.pose.hands[1] = local(M.lerp(14, -24, k), M.lerp(-c.pose.hip - 10, -c.pose.hip - 92, k));
       if (c.u > 0.6) {
         c.out.tool = null;
-        const v = (c.u - 0.6) / 0.4, from = toWorld(c.a, { x: c.a.X0 - 24, y: G - c.pose.hip - 92 }), to = toWorld(c.a, { x: c.a.X0 - 60, y: G });
+        const v = (c.u - 0.6) / 0.4, from = toWorld(c.a, { x: c.a.X0 - 24, y: G - c.pose.hip - 92 }), to = Stage.centreOf(Stage.bounds(c.solved, "scissors", c.e.end));
         c.out.extras.flying = { kind: "bent", w: [M.lerp(from[0], to[0], v), M.lerp(from[1], 0.05, v) + 0.5 * Math.sin(Math.PI * v), M.lerp(from[2], to[2], v)], spin: v * 9 };
       }
     },
@@ -556,7 +562,16 @@ const Poses = (() => {
     lookUp(c) { c.pose.headTilt = (c.pose.headTilt || 0) - 0.4 * bump(c.u, 0, 1.2); },
     unhook(c) { if (c.part.index === 0) return; const W = target(c.solved, "dog head", c.story); handTo(c, W, 1); c.pose.hip -= 16; c.pose.lean += 0.35; },
     give(c) { const W = target(c.solved, "dog head", c.story), k = ramp(c.u, 0, 0.7); handTo(c, [W[0], M.lerp(0.9, 0.08, k), W[2]], 1); c.pose.hip -= 22 * k; c.pose.lean += 0.45 * k; },
-    pluck(c) { if (c.part.index === 0) return; const R = pos(c.solved, "robot", c.story); handTo(c, [R[0], 1.0, R[1]], 1); },
+    // 8.14: her near hand to the ornament on his back, and it comes away in it.
+    pluck(c) {
+      if (c.part.index === 0) return;
+      // Where the art draws it on his back (his `back` spot), so her hand
+      // closes round the ball itself.
+      const R = person(c.solved, "robot", c.story, c.movie);
+      if (!R.pose || !R.a) return;
+      const W = toWorld(R.a, Robot.spot(R.pose, G, "back"));
+      handTo(c, [W[0], W[1] + 0.1 * ramp(c.part.local, 0.6, 1), W[2]], 1);
+    },
   };
 
   // ---- the dog ----
@@ -640,10 +655,11 @@ const Poses = (() => {
     let dist = 0, inTree = place === "in the tree" || place === "treetop";
     const layers = now(solved, "cat", story), body = layers.body, head = layers.head;
     if (body) {
-      const e = body.event, u = body.u, g = Gestures.of(e) || {};
+      const e = body.event, u = body.u, g = Gestures.of(e) || {}, law = partAt(e, u).law;
+      const walking = ["walk", "trot", "run", "gallop", "tiptoe"].includes(law);
       if (e.law === "leap") { opts = { pose: "leap", u, eye: 1 }; }
-      else if (e.law === "climb") { opts = { pose: "climb", u: (e.motion.at(u).height || 0) / 0.35, rot: -1.25, eye: 1 }; inTree = true; }
-      else if (["walk", "trot", "run", "gallop", "tiptoe"].includes(e.law)) {
+      else if (law === "climb") { opts = { pose: "climb", u: (e.motion.at(u).height || 0) / 0.35, rot: -1.25, eye: 1 }; inTree = true; }
+      else if (walking) {
         dist = walked(e, u);
         opts = g.gallop || e.law === "gallop" || e.law === "run" ? { pose: "gallop", u: dist / 0.6, eye: 1 } : { pose: "walk", u: dist / 0.35, eye: 1 };
       }
@@ -651,7 +667,9 @@ const Poses = (() => {
       if (g.stretch) { opts.pose = "stretch"; opts.to = "sit"; opts.k = ramp(u, 0.6, 1); }
       if (g.innocent) { opts = { pose: "sit", eye: 1, look: -0.5 * ramp(u, 0, 0.3) }; }
       if (g.smug) { opts.flick = Math.abs(Math.sin(movie * 3)); opts.nod = -0.2; }
-      if (g.crouch) { opts.pose = "crouch"; }
+      // A creep: low along the branch, then still, his head down over the edge.
+      if (g.creep) opts = walking ? { pose: "walk", u: dist / 0.5, eye: 1, nod: 0.3 } : { pose: "crouch", eye: 1, nod: 0.7 * ramp(partAt(e, u).local, 0, 0.4), twitch: 0.5 };
+      else if (g.crouch) { opts.pose = "crouch"; }
       if (g.stub) out.captions.push({ text: g.stub, id: e.id });
     }
     if (head) {
