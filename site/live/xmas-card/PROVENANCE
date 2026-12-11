@@ -1,13 +1,14 @@
-published 2026-12-11T14:23:07Z
-xmas_card 66431ce8 https://github.com/showell/xmas_card/commit/66431ce81af795e3e29127f87d04b8f683f78fe5
-1547 bytes  index.html
+published 2026-12-11T14:43:09Z
+xmas_card 1d390abf https://github.com/showell/xmas_card/commit/1d390abf7d4a4cbd09aa190264fac7311b6dd394
+10262 bytes  director.js
+1602 bytes  index.html
 89437 bytes  indoors.js
 3525 bytes  motion.js
 33597 bytes  pets.js
 1377 bytes  placeholder.js
-5228 bytes  player.js
+6714 bytes  player.js
 20466 bytes  robot.js
 75170 bytes  scene1.js
-24750 bytes  script.js
+44849 bytes  script.js
 5235 bytes  tree.js
 54457 bytes  world.js
