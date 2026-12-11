@@ -323,7 +323,9 @@ const Pets = (() => {
 
   // Curled up asleep: a round body, the head tucked at the front, the tail
   // wrapped round the front paws. `smug` settles it lower and wider, with a
-  // sly smile; `flick` lifts the tail tip; `eye` cracks one eye open.
+  // sly smile; `flick` lifts the tail tip; `eye` cracks one eye open. Asleep
+  // or faking it, the tail's tip curls up and back down, slowly (a 5 s
+  // round), a small movement that doesn't wake him.
   function curledCat(ctx, t, eye, twitch, flick, smug, look) {
     const sq = 1 + 0.1 * smug, breathe = Math.sin(t * 2.2) * 0.4, lw = CAT_D.lw;
     blob(ctx, [[pt(-6, -10 + 0.8 * smug), (11 + breathe) * sq], [pt(7, -8 + 0.6 * smug), 8.5 * sq], [pt(-14, -7), 7.5]], CAT.fur, CAT.line, lw);
@@ -332,7 +334,8 @@ const Pets = (() => {
     // The front paws tucked, then the tail round them, its tip lifting.
     ctx.fillStyle = CAT.fur; ctx.strokeStyle = CAT.line; ctx.lineWidth = lw;
     ctx.beginPath(); ctx.ellipse(15, -2.2, 3.6, 2.2, 0, 0, 7); ctx.fill(); ctx.stroke();
-    tail(ctx, [pt(-18, -6), pt(-22, 2), pt(6 + 2 * flick, 3), pt(19 + 1 * flick, -2 - 11 * flick)], 4.2, CAT.fur, CAT.line, lw);
+    const curl = 0.5 - 0.5 * Math.cos((t * 2 * Math.PI) / 5);
+    tail(ctx, [pt(-18, -6), pt(-22 - 3 * curl, 2 + 2.5 * curl), pt(6 + 2 * flick, 3 + 1.5 * curl), pt(19 + 1 * flick + 5 * curl, -2 - 11 * flick - 5 * curl)], 4.2, CAT.fur, CAT.line, lw);
     catHead(ctx, pt(14, -11 + 1.2 * smug), 0.35 - 0.1 * eye, 0.15, eye, twitch, t, look);
     if (smug > 0.3) {
       // A sly little smile under the muzzle.
@@ -435,6 +438,11 @@ const Pets = (() => {
     } else if (pose === "gallop") P = mix(full(DOG_POSES.gallopIn, D), full(DOG_POSES.gallopOut, D), 0.5 - 0.5 * Math.cos(2 * Math.PI * u));
     else if (pose === "lying") P = mix(full(DOG_POSES.sleep, D), full(DOG_POSES.lie, D), up);
     else P = full(DOG_POSES[pose] || DOG_POSES.sit, D);
+    // Awake and still, he breathes (the head rises and falls a little), his
+    // head drifts, and now and then he blinks.
+    const still = pose === "sit" || pose === "stand" || pose === "lying";
+    if (still) P = { ...P, head: pt(P.head.x, P.head.y + 0.6 * Math.sin(t * 2.1)) };
+    const blink = still && t % 3.7 < 0.13;
     // The tail: wagging; tucked down when worried, if it isn't on the floor.
     const free = pose === "stand" || pose === "trot" ? 1 : 0;
     // `thump`: lying, the tail lifts off the floor and drops back, a beat.
@@ -448,9 +456,9 @@ const Pets = (() => {
     ctx.fillStyle = DOG.chest; ctx.beginPath(); ctx.ellipse(ch.x, ch.y, P.rS * 0.42, P.rS * 0.62, a, 0, 7); ctx.fill();
     near();
     // The head turns toward `look`, and tilts.
-    let nod = P.nod + tilt;
+    let nod = P.nod + tilt + (still ? 0.04 * Math.sin(t * 0.9) : 0);
     if (look && pose !== "sleep") nod += M.clamp(Math.atan2(look.y - (ground + P.head.y), (look.x - x) * facing - P.head.x), -0.9, 0.7) * 0.8;
-    dogHead(ctx, P.head, nod, pose === "sleep", worried, hook, t, pose === "gallop" ? 1 : 0);
+    dogHead(ctx, P.head, nod, pose === "sleep" || blink, worried, hook, t, pose === "gallop" ? 1 : 0);
     ctx.restore();
     if (pose === "sleep") { ctx.fillStyle = "#99a"; ctx.font = "10px sans-serif"; ctx.fillText("z", x + 20 * facing, ground - 30 - (t * 6) % 10); }
   }
