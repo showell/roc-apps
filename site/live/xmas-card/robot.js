@@ -120,6 +120,39 @@ const Robot = {
     ctx.restore();
   },
 
+  // His magnetism control, on the near forearm (`dial` 0..1, how strong): a
+  // magnet, three level bars, a slider and an amber light. A point on the
+  // panel, `a` along the forearm from its middle and `o` up off it, in his
+  // own frame.
+  panelPoint(arm, a, o) {
+    const dx = arm.end.x - arm.joint.x, dy = arm.end.y - arm.joint.y, n = Math.hypot(dx, dy) || 1, v = { x: dx / n, y: dy / n };
+    const m = { x: (arm.joint.x + arm.end.x) / 2, y: (arm.joint.y + arm.end.y) / 2 };
+    return { x: m.x + v.x * a + v.y * o, y: m.y + v.y * a - v.x * o };
+  },
+  // Where his far hand takes the slider: just above its knob, so the bars
+  // and the light stay in view.
+  dialGrip(pose, ground) {
+    return Robot.panelPoint(Robot.joints(pose, ground).arms[1], 1 + 6 * pose.dial, 8.5);
+  },
+  dialPanel(ctx, arm, dial) {
+    const P = (a, o) => Robot.panelPoint(arm, a, o);
+    const ang = Math.atan2(arm.end.y - arm.joint.y, arm.end.x - arm.joint.x), c = P(0, 2);
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(ang);
+    ctx.fillStyle = "#2b3440"; ctx.strokeStyle = "#cfd8e2"; ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.roundRect(-10, -5, 20, 8, 1.5); ctx.fill(); ctx.stroke();
+    // The magnet: a red horseshoe, silver tips.
+    ctx.strokeStyle = "#d63a2f"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(-7, -1.6, 1.8, Math.PI * 0.5, Math.PI * 1.5, true); ctx.stroke();
+    ctx.fillStyle = "#e8eef4"; ctx.fillRect(-7.2, -4.2, 1.6, 1); ctx.fillRect(-7.2, 0.0, 1.6, 1);
+    // Three bars, lit by strength.
+    for (let k = 0; k < 3; k++) { ctx.fillStyle = dial > k / 3 + 0.05 ? "#f2b632" : "#4a5562"; ctx.fillRect(-4 + k * 1.8, -0.5 - k * 1.1, 1.3, 1.6 + k * 1.1); }
+    // The slider: its track, the knob at the strength.
+    ctx.fillStyle = "#11161c"; ctx.fillRect(1, -1.8, 7, 1.2);
+    ctx.fillStyle = "#e8eef4"; ctx.fillRect(1 + 6 * dial - 0.6, -3.2, 1.6, 4);
+    // The light: amber, bright with the strength.
+    ctx.fillStyle = `rgba(255,190,60,${0.15 + 0.85 * dial})`; ctx.beginPath(); ctx.arc(9, -3.2, 1.3, 0, 7); ctx.fill();
+    ctx.restore();
+  },
+
   // The body, head and near leg: after the far limbs, before a carried load.
   drawBody(ctx, pose, ground) {
     const S = Robot.size;
@@ -156,6 +189,17 @@ const Robot = {
     const arm = J.arms[1];
     Robot.limb(ctx, J.shoulder, arm.joint, arm.end, (pose.paint || Robot.paint), 9);
     Robot.hand(ctx, arm.end, pose);
+    // The magnetism panel on this forearm, and the far hand at its slider,
+    // drawn over it (the far arm itself stays behind).
+    if (pose.dial != null) {
+      // Pinching the slider's knob: finger and thumb down on either side of
+      // it, the hand just above.
+      Robot.dialPanel(ctx, arm, pose.dial);
+      const h = J.arms[0].end;
+      ctx.strokeStyle = Robot.trim; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+      for (const side of [-1.6, 1.6]) { const f = Robot.panelPoint(arm, 1 + 6 * pose.dial + side, 2.6); ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(f.x, f.y); ctx.stroke(); }
+      Robot.hand(ctx, h, pose);
+    }
     // A finger up, wagging (`finger`, its tilt in radians), for a telling-off.
     if (pose.finger != null) {
       ctx.save(); ctx.translate(arm.end.x, arm.end.y); ctx.rotate(pose.finger);
@@ -246,6 +290,63 @@ const Robot = {
     else { ctx.moveTo(3, -5); ctx.lineTo(12, -5); }
     ctx.stroke();
     ctx.restore();
+  },
+
+  // Seen from behind (the camera behind his facing): drawn square on to
+  // the camera, origin between his feet, y up negative. No face: the back
+  // of his head and its antenna, his back panel, both arms swinging,
+  // fists, the legs stepping (from `feet`), and steam off his head. Walking
+  // (`armSwing`, the stride's phase), his shoulders dip side to side and his
+  // upper body bobs; cross, his shoulders hunch up round his head.
+  backView(ctx, pose) {
+    const S = Robot.size, hip = pose.hip, paint = pose.paint || Robot.paint;
+    const ph = pose.armSwing || 0, hunch = pose.mood === "cross" ? 4 : 0;
+    const top = -hip - S.torso - 2.5 * Math.abs(ph), headTop = top - S.neck - S.headH + hunch;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    pose.feet.forEach((f, i) => {
+      const x = i ? 8 : -8, lift = f.lift;
+      ctx.strokeStyle = i ? paint : Robot.dark; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(x, -hip); ctx.lineTo(x * 1.1, -hip / 2 - lift * 0.6); ctx.lineTo(x, -lift - 3); ctx.stroke();
+      ctx.fillStyle = Robot.trim; ctx.fillRect(x - 7, -lift - 6, 14, 7);
+    });
+    // The upper body leans with the stride: the shoulder over the planted
+    // leg dips.
+    ctx.save(); ctx.translate(0, -hip); ctx.rotate(0.07 * ph); ctx.translate(0, hip);
+    // The arms swing with the stride, seen end on: the fist going back
+    // (toward us) rises and grows, the one going forward drops and shrinks.
+    for (const side of [-1, 1]) {
+      const back = ph * side, sh = { x: side * 18, y: top + 8 - hunch }, hand = { x: side * (23 + 2 * Math.abs(ph)), y: top + 48 - 9 * back };
+      ctx.strokeStyle = side < 0 ? Robot.dark : paint; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(sh.x, sh.y); ctx.lineTo(side * 22, top + 28 - 4 * back); ctx.lineTo(hand.x, hand.y); ctx.stroke();
+      ctx.fillStyle = Robot.trim; ctx.beginPath(); ctx.arc(hand.x, hand.y, 6 + 1.5 * back, 0, 7); ctx.fill();
+    }
+    // The torso from behind: a back panel with vents, the belt.
+    ctx.fillStyle = paint; ctx.strokeStyle = Robot.trim; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-S.width / 2, top, S.width, S.torso + 4, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = Robot.dark; ctx.fillRect(-9, top + 8, 18, 22);
+    ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5;
+    for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-6, top + 12 + k * 5); ctx.lineTo(6, top + 12 + k * 5); ctx.stroke(); }
+    ctx.fillStyle = Robot.trim; ctx.fillRect(-S.width / 2, -hip - 4, S.width, 6);
+    // The back of his head: plain, three vent slots across it, a bolt in
+    // each corner (nothing that could read as a face), the antenna on top.
+    ctx.fillStyle = Robot.trim; ctx.fillRect(-4, top - S.neck - 1 + hunch, 8, S.neck + 2 - hunch);
+    ctx.fillStyle = paint; ctx.strokeStyle = Robot.trim; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-S.headW / 2, headTop, S.headW, S.headH, 5); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 2.2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(-9, headTop + 9 + k * 4); ctx.lineTo(9, headTop + 9 + k * 4); ctx.stroke(); }
+    ctx.fillStyle = Robot.trim; for (const [x, y] of [[-11, 4], [11, 4], [-11, S.headH - 4], [11, S.headH - 4]]) ctx.fillRect(x - 1.5, headTop + y - 1.5, 3, 3);
+    ctx.beginPath(); ctx.moveTo(0, headTop); ctx.lineTo(0, headTop - 12); ctx.stroke();
+    const blink = pose.mood === "cross" && Math.sin(pose.time * 20) > 0;
+    ctx.fillStyle = blink ? "#ff3030" : pose.mood === "cross" ? "#902020" : "#f2c230";
+    ctx.beginPath(); ctx.arc(0, headTop - 12, 3, 0, 7); ctx.fill();
+    // Steam off the top of his head.
+    const n = Math.round((pose.steam || 0) * 6);
+    for (let i = 0; i < n; i++) {
+      const age = (pose.time * 1.6 + i / n) % 1, drift = (Motion.random(3, i) - 0.5) * 30 * age;
+      ctx.fillStyle = `rgba(235,240,245,${0.85 * (1 - age)})`;
+      ctx.beginPath(); ctx.arc(drift, headTop - 6 - age * 45, 4 + age * 9, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+    return { back: { x: 4, y: top + 22 } };
   },
 
   // Puffs of steam rising off his head, more of them the crosser he is.
