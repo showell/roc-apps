@@ -1,4 +1,4 @@
--- budget: steps=20000000 read_bytes=50000000
+-- budget: steps=40000000 read_bytes=50000000
 -- This script publishes the Christmas card, a canvas cartoon in plain
 -- JavaScript from the xmas_card repo (repos:xmas_card), to
 -- site/live/xmas-card/. The page is unlisted: no card on the landing page
@@ -10,9 +10,9 @@
 -- The page needs no build: its files are copied as they are in the
 -- repository. The script refuses that checkout when it has changes of any
 -- kind or its HEAD is on no branch of GitHub's, so what is published is
--- always a commit anyone can fetch. It copies the page's files, index.html
--- and the .js files beside it (the repository's README, LICENSE, script.md
--- and tools/ stay behind), over site/live/xmas-card/ whole, and writes a
+-- always a commit anyone can fetch. It copies the page's files (page_files
+-- says which; the repository's README, LICENSE, docs/ and both tools/
+-- folders stay behind) over site/live/xmas-card/ whole, and writes a
 -- PROVENANCE: the time, the xmas_card commit, and each file's size.
 --
 -- Then it checks the folder holds exactly those files and that no `src`,
@@ -56,13 +56,17 @@ function card_commit()
   return head
 end
 
--- The page's files at the top of the checkout: index.html and every .js
--- file, sorted.
+-- The page's files, sorted: index.html and old.html (the first card, kept
+-- playable), every .js file at the top of the checkout (the card's art
+-- modules, which v2 draws with), and every .js file under v2/ except its
+-- tools/ (the card itself: engine, story, art, player, director's mode).
 function page_files()
-  local names = {"index.html"}
+  local names = {"index.html", "old.html"}
   for e in walk_all(CARD, {kind = "file"}) do
     local name = sub(e.path, #CARD + 2, #e.path)
-    if ends_with(name, ".js") and not contains(name, "/") then push(names, name) end
+    local top = ends_with(name, ".js") and not contains(name, "/")
+    local card = starts_with(name, "v2/") and ends_with(name, ".js") and not starts_with(name, "v2/tools/")
+    if top or card then push(names, name) end
   end
   sort(names)
   return names
@@ -124,7 +128,11 @@ function main()
   if exists(dir) then remove_tree(dir) end
   mkdir(dir)
   local files = page_files()
-  for f in files do copy(CARD .. "/" .. f, dir .. "/" .. f) end
+  for f in files do
+    local parent = dirname(dir .. "/" .. f)
+    if not exists(parent) then mkdir(parent) end
+    copy(CARD .. "/" .. f, dir .. "/" .. f)
+  end
   local text = provenance(head, files, dir)
   create(dir .. "/PROVENANCE", text)
   print(trim(text))
