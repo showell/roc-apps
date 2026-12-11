@@ -119,12 +119,36 @@ Apps"):
 of what staging shows. It takes no argument: the droplet's ssh destination,
 `<user>@<IPv4>`, is the secret `keys:prod-ssh`, stored once with `shale
 --secrets`, which reaches ssh, rsync and scp only through Shale's
-`secret_args`, so no script, log or report on this box shows it. It
+`secret_args`, so no script, log or report on this box shows it. The
+essay server's address, `keys:essay-host`, reaches prod the same way
+(below, "Director feedback"). It
 refuses when the name does not resolve to that address or `site/live/` has
 uncommitted changes, copies `site/live/`
 with `rsync --delete`, proves every file's sha256, installs the site block
 when it changed, and checks the landing page over HTTPS. Its header lists
 every step.
+
+**Director feedback** is the one path that is not a file.
+`POST /animation_feedback` alone is proxied, with a 64 KiB body limit, to
+the essay server on the development box. The essay server checks the
+director key and records the post (essay-surface's README, "Director
+feedback"). Every other method and path stays with `file_server`. The
+Christmas card's director mode (`xmas-card/?director`) posts there from
+its own origin. The development box's address is the operator's too, so
+`ops/roc.lynrummy.com.caddy` holds the placeholder
+`__ESSAY_SURFACE_HOST_PORT__` in its place.
+
+- The secret `keys:essay-host` holds the address, `<IPv4>:<port>` (the
+  essay server's port is 9301). It is stored once with `shale --secrets`,
+  the name `essay-host`.
+- `site/deploy.shale` refuses to run when that secret is missing or out of
+  shape, when the block holds the placeholder other than once or holds any
+  IPv4 address, and when a tracked file holds the secret's value.
+- On prod, `sed` puts the address in, through `secret_args`. The deploy
+  compares and installs that text, and refuses it if the placeholder
+  survives.
+- The proxied hop runs from prod to the development box over the public
+  network, as plain HTTP.
 
 #### Adding a page to the portfolio
 

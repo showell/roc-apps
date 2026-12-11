@@ -51,6 +51,14 @@ push(site, "set -e\n"
     .. "# sudo cp made the .old root's, and /tmp is sticky, so only root removes it.\n"
     .. "rm -f " .. T .. " " .. T .. ".validate\n"
     .. "sudo rm -f " .. T .. ".old")
+-- The essay server's address as the deploy's sed puts it in, a made-up one.
+const ESSAY_P = "__ESSAY_SURFACE_HOST_PORT__"
+const ESSAY = "198.51.100.7:9301"
+push(site, "sed 's/" .. ESSAY_P .. "/" .. ESSAY .. "/' | cmp -s - " .. B)
+push(site, "set -e\n"
+    .. "sed 's/" .. ESSAY_P .. "/" .. ESSAY .. "/' " .. T .. " > " .. T .. ".new\n"
+    .. "mv -f " .. T .. ".new " .. T .. "\n"
+    .. "if grep -qF " .. ESSAY_P .. " " .. T .. "; then echo 'the placeholder survived the substitution'; exit 1; fi")
 
 -- ── roc-chat's tools/deploy.shale's commands ──
 const CHOME = "/var/lib/roc-chat"
@@ -134,6 +142,11 @@ local refused = {
   "sha256sum /etc/shadow", "sudo test -s /etc/shadow",
   "set -e\nsudo install -o root -g root -m 4755 " .. STAGE .. "/shale.new /opt/roc-chat/shale.new\nsudo mv -f /opt/roc-chat/shale.new /opt/roc-chat/shale\nrm -f " .. STAGE .. "/shale.new",
   "set -e\nsudo install -o root -g root -m 755 " .. STAGE .. "/roc-chat.new /usr/bin/sudo.new\nsudo mv -f /usr/bin/sudo.new /usr/bin/sudo\nrm -f " .. STAGE .. "/roc-chat.new",
+  "sed 's/" .. ESSAY_P .. "/" .. ESSAY .. "/' | cmp -s - " .. B .. "; id",
+  "sed 's/" .. ESSAY_P .. "/evil.example:80/' | cmp -s - " .. B,
+  "sed 's/" .. ESSAY_P .. "/" .. ESSAY .. "/' /etc/shadow",
+  "sed 's/" .. ESSAY_P .. "/" .. ESSAY .. "/;e id/' | cmp -s - " .. B,
+  "set -e\nsed 's/" .. ESSAY_P .. "/" .. ESSAY .. "/' " .. T .. " > /etc/passwd\nmv -f " .. T .. ".new " .. T .. "\nif grep -qF " .. ESSAY_P .. " " .. T .. "; then echo 'the placeholder survived the substitution'; exit 1; fi",
 }
 for cmd in refused do
   n = n + 1

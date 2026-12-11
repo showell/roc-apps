@@ -44,6 +44,25 @@ roc.lynrummy.com {
 		Referrer-Policy "strict-origin-when-cross-origin"
 		X-Frame-Options "SAMEORIGIN"
 	}
+	# Director feedback from the Christmas card's director mode (xmas-card/
+	# with ?director): POST /animation_feedback alone goes to the essay
+	# server on the development box, which checks the X-Director-Key header
+	# and records the body (essay-surface's README, "Director feedback").
+	# Every other method and path stays with file_server. The box's address
+	# is the operator's, so this file holds a placeholder for it, which
+	# site/deploy.shale replaces with the secret keys:essay-host
+	# (`<IPv4>:<port>`) on prod as it installs the file.
+	@animation_feedback {
+		method POST
+		path /animation_feedback
+	}
+	handle @animation_feedback {
+		request_body {
+			# 65536 bytes, the essay server's own cap.
+			max_size 64KiB
+		}
+		reverse_proxy __ESSAY_SURFACE_HOST_PORT__
+	}
 	file_server {
 		precompressed zstd gzip
 	}

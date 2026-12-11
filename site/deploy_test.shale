@@ -3,9 +3,10 @@
 -- under a mounts file of its own, whose `keys` mount is a planted secrets
 -- folder made here, and holds its stop to the step it must stop at: an
 -- argument given, no `keys` mount, no secret, a secret not `<user>@<IPv4>`,
--- and a well-formed secret whose address is not the name's (192.0.2.1,
+-- no keys:essay-host, a keys:essay-host not `<IPv4>:<port>`, and well-formed
+-- secrets whose address is not the name's (192.0.2.1 and 192.0.2.2,
 -- TEST-NET-1, which no host answers). None reaches ssh, which the child's
--- --verbose record would show, and none prints the planted address.
+-- --verbose record would show, and none prints a planted address.
 --
 --   cd <roc-apps checkout> && shale site/deploy_test.shale [bin=<shale path>]
 --
@@ -15,6 +16,7 @@
 
 const BIN = arg("bin", "")
 const PLANTED = "192.0.2.1"
+const PLANTED_ESSAY = "192.0.2.2"
 
 -- The deploy run under `mounts`, its mounts file, with `extra` words after
 -- the script: {code, out}.
@@ -40,7 +42,7 @@ function expect_stop(name, mounts, extra, want)
   if r.code == 0 then why = "it exited 0"
   elseif not contains(r.out, want) then why = "its output lacks `" .. want .. "`"
   elseif contains(r.out, "run ssh") or contains(r.out, "run rsync") or contains(r.out, "run scp") then why = "it reached prod's programs"
-  elseif contains(r.out, PLANTED) then why = "it printed the planted address" end
+  elseif contains(r.out, PLANTED) or contains(r.out, PLANTED_ESSAY) then why = "it printed a planted address" end
   if why ~= "" then
     print(r.out)
     fail("deploy_test: " .. name .. ": " .. why)
@@ -62,6 +64,10 @@ expect_stop("no secret", m, {}, "the secret `PROD`'s file keys:prod-ssh cannot b
 create(dir .. "/keys/prod-ssh", "not-an-address\n")
 expect_stop("a secret not <user>@<IPv4>", m, {}, "keys:prod-ssh is not `<user>@<IPv4>`")
 replace(dir .. "/keys/prod-ssh", "deploy@" .. PLANTED .. "\n")
+expect_stop("no essay-host secret", m, {}, "the secret `ESSAY`'s file keys:essay-host cannot be read: FileNotFound")
+create(dir .. "/keys/essay-host", PLANTED_ESSAY .. "\n")
+expect_stop("an essay-host not <IPv4>:<port>", m, {}, "keys:essay-host is not `<IPv4>:<port>`")
+replace(dir .. "/keys/essay-host", PLANTED_ESSAY .. ":9301\n")
 expect_stop("the name resolves elsewhere", m, {}, ", not the address in keys:prod-ssh; the DNS record comes first")
 remove_tree(dir)
-print("deploy_test: 5 cases, each stopped before prod")
+print("deploy_test: 7 cases, each stopped before prod")

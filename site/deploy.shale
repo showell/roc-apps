@@ -19,11 +19,22 @@
 -- and the push is `git_push`'s, unconfined over ssh to a remote of the
 -- remotes file (~/.config/shale/remotes) alone.
 --
+-- The site block proxies POST /animation_feedback to the essay server on
+-- the development box, whose address the repo names nowhere either: the
+-- block holds the placeholder ESSAY_PLACEHOLDER (below) once, and the
+-- secret keys:essay-host, `<IPv4>:<port>`, stored the same way (the name
+-- `essay-host`), takes its place. The script never sees that value
+-- either: `sed` on prod puts it in through `secret_args`, at `<secret
+-- ESSAY>`, and the script compares and installs only the text sed made.
+--
 -- Each step refuses, by name, what it cannot do:
 --
 -- 1. The secret must be `<user>@<IPv4>`, and roc.lynrummy.com must resolve
 --    (through 1.1.1.1) to its address: `expr` matches the secret against
 --    the address dig gives, so only "the same or not" reaches the script.
+--    keys:essay-host must be `<IPv4>:<port>`, checked by `expr` the same way;
+--    the block must hold the placeholder exactly once and no IPv4 address,
+--    and no tracked file may hold keys:essay-host's value.
 -- 2. site/live/ and ops/roc.lynrummy.com.caddy must have no uncommitted
 --    changes, and site/live/ must hold files and folders alone: a symbolic
 --    link (or anything else) there is refused, since rsync would ship it as
@@ -38,8 +49,9 @@
 --    every file's sha256 on prod must equal staging's, no file may be
 --    missing or extra, and prod's copy must hold no link (nor anything but
 --    files and folders) either.
--- 6. It installs ops/roc.lynrummy.com.caddy in /etc/caddy/sites/ only when it
---    differs from prod's copy, its access log
+-- 6. It installs ops/roc.lynrummy.com.caddy in /etc/caddy/sites/, the
+--    placeholder replaced on prod, only when that text differs from prod's
+--    copy, and refuses it when the placeholder survives; its access log
 --    (/var/log/caddy/roc-access.log) made Caddy's first. Caddy validates the
 --    whole config before the reload, and the old block goes back if the new
 --    one fails.
@@ -49,11 +61,15 @@
 --    module must answer.
 --
 -- site/deploy_test.shale tests what can be tested without prod: the
--- refusals of step 1, under a planted secrets mount.
+-- refusals of step 1, under a planted secrets mount, keys:essay-host's among them.
 --
 -- budget: programs=100
 
 const SECRET = "keys:prod-ssh"
+const ESSAY_SECRET = "keys:essay-host"
+-- The site block's stand-in for the essay server's `<IPv4>:<port>`: a word
+-- no Caddyfile holds by accident, and plain for sed.
+const ESSAY_PLACEHOLDER = "__ESSAY_SURFACE_HOST_PORT__"
 const NAME = "roc.lynrummy.com"
 const URL = "https://roc.lynrummy.com"
 const DIR = "/srv/roc-site"
@@ -81,6 +97,21 @@ end
 function to_prod(o)
   o.unconfined = "deploy: ssh reads its key, outside the mounts"
   return with_dest(o)
+end
+
+-- `run`'s options `o` for an ssh to prod whose command also holds the
+-- essay server's address, at `<secret ESSAY>`.
+function to_prod_with_essay(o)
+  local p = to_prod(o)
+  p.secret_args = {PROD = SECRET, ESSAY = ESSAY_SECRET}
+  return p
+end
+
+-- The prod shell's sed that puts the essay server's address in for the
+-- placeholder. keys:essay-host is held to `<IPv4>:<port>` (step 1), so the
+-- value needs no quoting.
+function essay_sed()
+  return "sed 's/" .. ESSAY_PLACEHOLDER .. "/<secret ESSAY>/'"
 end
 
 -- `cmd` run on prod by its shell, whatever its exit.
@@ -111,13 +142,20 @@ function asks_prod(cmd, what)
   return code == 0
 end
 
--- Whether the secret matches the BRE `pattern`, whole: expr prints the
--- match's length, which stays here, and exits 0 for a match, 1 for none.
-function secret_matches(pattern)
-  local r = run({"expr", "<secret PROD>", ":", pattern}, with_dest({timeout_ms = 10000, tail = 1}))
+-- Whether the secret `name` (PROD or ESSAY, of file `file`) matches the
+-- BRE `pattern`, whole: expr prints the match's length, which stays here,
+-- and exits 0 for a match, 1 for none.
+function named_secret_matches(name, file, pattern)
+  local args = {}
+  args[name] = file
+  local r = run({"expr", "<secret " .. name .. ">", ":", pattern}, {timeout_ms = 10000, tail = 1, secret_args = args})
   local code = get(r, "code", -1)
-  if code ~= 0 and code ~= 1 then refuse("expr could not match " .. SECRET .. ": exit " .. code .. ", " .. trim(r.out)) end
+  if code ~= 0 and code ~= 1 then refuse("expr could not match " .. file .. ": exit " .. code .. ", " .. trim(r.out)) end
   return code == 0
+end
+
+function secret_matches(pattern)
+  return named_secret_matches("PROD", SECRET, pattern)
 end
 
 -- The sha256 manifest's lines, `<hash>  ./<path>`, as a set.
@@ -145,6 +183,18 @@ if not exists(LIVE .. "/index.html") or not exists("ops/" .. BLOCK) then refuse(
 if not secret_matches("[a-z_][a-z0-9_-]*@[0-9][0-9]*\\.[0-9][0-9]*\\.[0-9][0-9]*\\.[0-9][0-9]*$") then
   refuse(SECRET .. " is not `<user>@<IPv4>`, the ssh destination of the droplet that serves the site: store it again with `shale --secrets`")
 end
+if not named_secret_matches("ESSAY", ESSAY_SECRET, "[0-9][0-9]*\\.[0-9][0-9]*\\.[0-9][0-9]*\\.[0-9][0-9]*:[0-9][0-9]*$") then
+  refuse(ESSAY_SECRET .. " is not `<IPv4>:<port>`, the essay server the site block proxies /animation_feedback to: store it again with `shale --secrets`")
+end
+-- The block holds the placeholder once and no address; no tracked file
+-- holds the essay server's (git grep exits 0 on a hit, 1 on none).
+local block_text = read("ops/" .. BLOCK)
+local placeholders = #find_all(block_text, ESSAY_PLACEHOLDER)
+if placeholders ~= 1 then refuse("ops/" .. BLOCK .. " holds " .. ESSAY_PLACEHOLDER .. " " .. placeholders .. " times, not once") end
+if re_find(block_text, "[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+") ~= nil then refuse("ops/" .. BLOCK .. " names an IPv4 address: the repo is public, and the essay server's address is " .. ESSAY_SECRET .. "'s") end
+local leak = run({"git", "grep", "-q", "-F", "-e", "<secret ESSAY>"}, {timeout_ms = 60000, tail = 5, secret_args = {ESSAY = ESSAY_SECRET}})
+if get(leak, "code", -1) == 0 then refuse("a tracked file holds " .. ESSAY_SECRET .. "'s value (`git grep -F` finds it): take it out and commit before deploying") end
+if get(leak, "code", -1) ~= 1 then refuse("git grep for " .. ESSAY_SECRET .. "'s value exited " .. get(leak, "code", -1) .. ": " .. trim(leak.out)) end
 local dns = run({"dig", "+short", "@1.1.1.1", "A", NAME}, {timeout_ms = 30000, tail = 5})
 local ip = ""
 for l in lines(trim(dns.out)) do ip = trim(l) end
@@ -212,9 +262,11 @@ if get(links, "code", -1) ~= 0 then refuse(ssh_said(links, "prod's links")) end
 if trim(links.out) ~= "" then refuse("prod's " .. DIR .. "/ holds entries that are neither a file nor a folder (a link is one):\n" .. trim(links.out)) end
 print(#files .. " files on prod, each staging's, and no link")
 
--- 6. The site block, installed only when it changed. cmp exits 2 on a file
--- that is not there, so a first deploy's block counts as changed.
-local same = on_prod("cmp -s - /etc/caddy/sites/" .. BLOCK, {timeout_ms = 60000, tail = 20, stdin = read("ops/" .. BLOCK)})
+-- 6. The site block, with the essay server's address in, installed only
+-- when it changed. cmp exits 2 on a file that is not there, so a first
+-- deploy's block counts as changed.
+local same = run({"ssh", "-o", "BatchMode=yes", "-o", "LogLevel=QUIET", "<secret PROD>", essay_sed() .. " | cmp -s - /etc/caddy/sites/" .. BLOCK},
+  to_prod_with_essay({timeout_ms = 60000, tail = 20, stdin = block_text}))
 if get(same, "code", -1) == 255 then refuse(ssh_said(same, "comparing the site block")) end
 if get(same, "code", -1) == 0 then
   print("the site block is unchanged")
@@ -223,9 +275,16 @@ else
   local cp = run({"scp", "-q", "-O", "-o", "BatchMode=yes", "-o", "LogLevel=QUIET", "ops/" .. BLOCK, "<secret PROD>:/tmp/" .. BLOCK},
     to_prod({timeout_ms = 120000, tail = 20}))
   if get(cp, "code", -1) ~= 0 then refuse("scp of ops/" .. BLOCK .. " to prod's /tmp exited " .. get(cp, "code", -1) .. ": " .. trim(cp.out)) end
-  -- A remote shell script of constants alone: BLOCK, and the paths.
+  -- A remote shell script of constants alone: BLOCK, the paths, and the
+  -- essay server's address, held to `<IPv4>:<port>`.
   local B = "/etc/caddy/sites/" .. BLOCK
   local T = "/tmp/" .. BLOCK
+  local put = run({"ssh", "-o", "BatchMode=yes", "-o", "LogLevel=QUIET", "<secret PROD>", "set -e\n"
+    .. essay_sed() .. " " .. T .. " > " .. T .. ".new\n"
+    .. "mv -f " .. T .. ".new " .. T .. "\n"
+    .. "if grep -qF " .. ESSAY_PLACEHOLDER .. " " .. T .. "; then echo 'the placeholder survived the substitution'; exit 1; fi"},
+    to_prod_with_essay({timeout_ms = 60000, tail = 20}))
+  if get(put, "code", -1) ~= 0 then refuse(ssh_said(put, "putting the essay server's address in the site block")) end
   must_on_prod("set -e\n"
     .. "sudo install -d -m 755 /etc/caddy/sites\n"
     .. "# The block's access log, Caddy's before validate: validate runs as root\n"

@@ -50,6 +50,18 @@ sudo systemctl reload caddy
 rm -f $T $T.validate
 sudo rm -f $T.old"
 }
+# The two commands that put the essay server's address, `$1`, in for the
+# site block's placeholder (keys:essay-host on the box), word for word.
+ESSAY_P=__ESSAY_SURFACE_HOST_PORT__
+roc_apps_essay() {
+    local A="$1"
+    printf '%s\0' \
+        "sed 's/$ESSAY_P/$A/' | cmp -s - $B" \
+        "set -e
+sed 's/$ESSAY_P/$A/' $T > $T.new
+mv -f $T.new $T
+if grep -qF $ESSAY_P $T; then echo 'the placeholder survived the substitution'; exit 1; fi"
+}
 
 # ── roc-chat: tools/deploy.shale ────────────────────────────────────────
 DATA=/var/lib/roc-chat/data
@@ -133,6 +145,10 @@ staged_re="^.*($home/roc-chat-deploy\\.[A-Za-z0-9]{8})([/ ].*)?\$"
 # place the deploys copy to: `scp -t <path>`, times kept (`-p`) or not.
 copy_re_site="^scp( -p)? -t $T\$"
 copy_re_chat="^scp( -p)? -t ($home/roc-chat-deploy\\.[A-Za-z0-9]{8})/(roc-chat|shale|chat_data\\.shale|user_footprint\\.shale|remove_user\\.shale|read\\.mounts|write\\.mounts)\\.new\$|^scp( -p)? -t ($home/roc-chat-deploy\\.[A-Za-z0-9]{8})/(roc-chat\\.service|chat\\.lynrummy\\.com\\.caddy)\$"
+# The address site/deploy.shale's sed puts in: an IPv4 address and a port,
+# found anywhere in the command, which must then be one of roc_apps_essay's
+# for that address exactly.
+essay_re="sed 's/$ESSAY_P/([0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}:[0-9]{1,5})/'"
 # rsync's own server for site/deploy.shale's copy: it writes $SITE alone
 # (no --sender, which would read), with the deploy's options.
 rsync_re="^rsync --server -[A-Za-z.]+ --delete --chmod=D755,F644 \\. $SITE/\$"
@@ -143,6 +159,8 @@ if roc_apps_commands | one_of || roc_chat_fixed | one_of; then
 elif [[ "$cmd" =~ $copy_re_site ]] || [[ "$cmd" =~ $copy_re_chat ]] || [[ "$cmd" =~ $rsync_re ]]; then
     allowed=yes
 elif [[ "$cmd" =~ $staged_re ]] && roc_chat_staged "${BASH_REMATCH[1]}" | one_of; then
+    allowed=yes
+elif [[ "$cmd" =~ $essay_re ]] && roc_apps_essay "${BASH_REMATCH[1]}" | one_of; then
     allowed=yes
 fi
 
