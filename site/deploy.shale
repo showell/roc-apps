@@ -19,7 +19,7 @@
 -- and the push is `git_push`'s, unconfined over ssh to a remote of the
 -- remotes file (~/.config/shale/remotes) alone.
 --
--- The site block proxies POST /animation_feedback to the essay server on
+-- The site block proxies POST and GET /animation_feedback to the essay server on
 -- the development box, whose address the repo names nowhere either: the
 -- block holds the placeholder ESSAY_PLACEHOLDER (below) once, and the
 -- secret keys:essay-host, `<IPv4>:<port>`, stored the same way (the name

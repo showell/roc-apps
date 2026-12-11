@@ -129,12 +129,13 @@ when it changed, and checks the landing page over HTTPS. Its header lists
 every step.
 
 **Director feedback** is the one path that is not a file.
-`POST /animation_feedback` alone is proxied, with a 64 KiB body limit, to
-the essay server on the development box. The essay server checks the
-director key and records the post (essay-surface's README, "Director
-feedback"). Every other method and path stays with `file_server`. The
-Christmas card's director mode (`xmas-card/?director`) posts there from
-its own origin. The development box's address is the operator's too, so
+`POST` and `GET /animation_feedback` alone are proxied, with a 64 KiB body
+limit, to the essay server on the development box. The essay server checks
+the director key, records a post, and answers a GET with the notes so far
+(essay-surface's README, "Director feedback"). Every other method and path
+stays with `file_server`. The Christmas card's director mode
+(`xmas-card/?director`) posts its notes there from its own origin, and
+reads them back to mark them on its timeline. The development box's address is the operator's too, so
 `ops/roc.lynrummy.com.caddy` holds the placeholder
 `__ESSAY_SURFACE_HOST_PORT__` in its place.
 
