@@ -1,15 +1,15 @@
-published 2026-12-12T22:27:54Z
-xmas_card be3569cb https://github.com/showell/xmas_card/commit/be3569cb6345084d4362ba5aeb2c09084730b882
+published 2026-12-12T22:36:05Z
+xmas_card fcd2b9e0 https://github.com/showell/xmas_card/commit/fcd2b9e0c71a6ec90cb294a17e5275f4f4215644
 2684 bytes  v3/crew/projection.mjs
 3698 bytes  v3/draw/art/motion.mjs
 34015 bytes  v3/draw/art/pets.mjs
 29366 bytes  v3/draw/art/props.mjs
 25184 bytes  v3/draw/art/robot.mjs
-3105 bytes  v4/actors/cat.mjs
+4568 bytes  v4/actors/cat.mjs
 8095 bytes  v4/actors/dog.mjs
 5603 bytes  v4/actors/husband.mjs
 5613 bytes  v4/actors/wife.mjs
-3974 bytes  v4/crew/operator.mjs
+4127 bytes  v4/crew/operator.mjs
 3095 bytes  v4/crew/tripod.mjs
 2747 bytes  v4/draw/draw.mjs
 3138 bytes  v4/draw/figures.mjs
@@ -23,7 +23,7 @@ xmas_card be3569cb https://github.com/showell/xmas_card/commit/be3569cb6345084d4
 4990 bytes  v4/house/house.mjs
 714 bytes  v4/house/kitchen.mjs
 1010 bytes  v4/house/lights.mjs
-687 bytes  v4/house/living_room.mjs
+824 bytes  v4/house/living_room.mjs
 159 bytes  v4/house/palette.mjs
 1779 bytes  v4/house/roof.mjs
 1410 bytes  v4/house/windows.mjs
@@ -40,10 +40,10 @@ xmas_card be3569cb https://github.com/showell/xmas_card/commit/be3569cb6345084d4
 4436 bytes  v4/props/tree.mjs
 4050 bytes  v4/props/truck.mjs
 2747 bytes  v4/props/truck_turn.mjs
-5000 bytes  v4/scenes/arrival.mjs
-2361 bytes  v4/scenes/arrival_continuity.mjs
-3564 bytes  v4/world/body.mjs
+5214 bytes  v4/scenes/arrival.mjs
+2356 bytes  v4/scenes/arrival_continuity.mjs
+4306 bytes  v4/world/body.mjs
 2060 bytes  v4/world/places.mjs
 1843 bytes  v4/world/plan.mjs
-6326 bytes  v4/world/sim.mjs
+6517 bytes  v4/world/sim.mjs
 4120 bytes  v4/world/ways.mjs
