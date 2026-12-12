@@ -63,7 +63,7 @@ const Gestures = (() => {
     "2.4": { g: "tug", at: "tree tip", push: true, look: "door", letters: [{ at: "#pull1", text: "SHOVE", kind: "noise" }, { at: "#pull2", text: "SHOVE", kind: "noise" }, { at: "#pull3", text: "SHOVE!", kind: "noise" }] },
     "2.5": { letters: [{ at: 0.1, text: "boing", kind: "noise" }] },
     "2.6": { g: "fume", letters: [{ at: 0.1, text: "STOMP", kind: "noise" }] },
-    "2.7": { g: "push", end: "tip", strain: true, letters: [{ at: 0.6, text: "CHARGE!", kind: "noise" }] },
+    "2.7": { g: "push", end: "tip", strain: true, letters: [{ at: 0.6, text: "RAAAH!", kind: "noise" }] },
     "2.8": { g: "fall", stars: true, letters: [{ at: 0.05, text: "SPROING!", kind: "noise" }, { at: "#impact", text: "WHUMP", kind: "noise" }] },
     "2.9": { worried: 1, hop: 10, perk: 1 },
     "2.10": { g: "situp", dazed: true },
@@ -78,7 +78,7 @@ const Gestures = (() => {
     "2.16c": { g: "stow" },
     "2.17": { g: "pull", letters: [{ at: 0.05, text: "hnn", kind: "grunt" }] },
     "2.18": { g: "bag", look: "tree" },
-    "2.19": { g: "thumb", letters: [{ at: 0.3, text: "done!", kind: "grunt" }] },
+    "2.19": { g: "thumb", letters: [{ at: 0.3, text: "ding!", kind: "magic" }] },
     "2.20": { letters: [{ at: 0.05, text: "SPROING!", kind: "noise" }] },
     "2.21": { letters: [{ at: 0.5, text: "FLUMP", kind: "noise" }] },
     "2.22": { worried: 1, letters: [{ at: 0.05, text: "yelp!", kind: "voice" }] },
@@ -168,7 +168,8 @@ const Gestures = (() => {
     // ---- scene 6 ----
     "6.1": { g: "reach", at: "oven", low: true },
     "6.1a": {},
-    "6.1b": { g: "holdMitts" },
+    "6.1b": {},
+    "6.4a": { g: "holdMitts", look: "robot" },
     "6.2": { stretch: true },
     "6.3": { g: "grab", look: "oven" },
     "6.4": { g: "strain", look: "oven" },
@@ -204,7 +205,7 @@ const Gestures = (() => {
     "7.4": { innocent: true },
     "7.5": {},
     "7.5a": { g: "stop" },
-    "7.6": { g: "pat", on: "cat head", look: "cat", standing: true, letters: [{ at: 0.9, text: "good kitty", kind: "voice" }] },
+    "7.6": { g: "pat", on: "cat head", look: "cat", standing: true, letters: [{ at: 0.9, text: "pat pat", kind: "grunt" }] },
     "7.7": { eye: 0.5, look: 0.8 },
     "7.7b": { g: "look", look: "dog", bang: "!" },
     "7.8a": { g: "pickUp" },
@@ -228,10 +229,12 @@ const Gestures = (() => {
     "8.9": { g: "give", look: "dog" },
     "8.9a": { pose: "sit", wag: 1, chew: true },
     "8.10": { g: "nod", look: "dog" },
-    "8.11": { g: "smile" },
+    // Turned to the dog's thumping tail, east of him: square to D's lens, so
+    // the close-up sees his face whole.
+    "8.11": { g: "smile", look: "east of the dog" },
     "8.17": { g: "look", look: "south-east of the dog" },
     "8.12": { g: "pat", on: "dog head", look: "dog" },
-    "8.13": { stub: "the dog licks his hand", lookAt: "robot" },
+    "8.13": { lookAt: "robot", up: 1, letters: [{ at: 0.2, text: "lick lick", kind: "grunt" }] },
     "8.14": { g: "pluck", look: "robot" },
     "8.15": { g: "hang", noBox: true, look: "tree", high: true },
     "8.16": { look: "tree", lookWhileWalking: false },
@@ -239,18 +242,9 @@ const Gestures = (() => {
 
   // Gestures that are only part done: the closest still pose, captioned.
   // `part`: only while that part of a seq is under way.
-  const STUBS = {
-    "1.4": { text: "he climbs out of the cab", part: 0 },
-    "1.25": { text: "he thinks of the shears in the truck" },
-    "3.10": { text: "he stands the tree up and screws it into the stand", part: 1 },
-    "4.6": { text: "he goes cross-eyed at the purple on his brow" },
-    "5.2b": { text: "she takes out a dish" },
-    "5.7": { text: "she pulls on the mitts", part: 1 },
-    "6.1b": { text: "she slips off the mitts and holds them out" },
-    "6.9": { text: "she pulls the mitts onto his hands", part: 1 },
-    "8.9a": { text: "the dog gobbles the slice" },
-    "8.13": { text: "the dog licks his hand" },
-  };
+  // None left: each is posed now (STUBS.md says how), so the card is
+  // wordless apart from its sound lettering and her one line.
+  const STUBS = {};
   for (const [id, s] of Object.entries(STUBS)) T[id] = { ...(T[id] || {}), stub: s.text, stubPart: s.part };
 
   // An event's gesture entry (or null), a `does` tag standing in for a

@@ -185,6 +185,9 @@ const Poses = (() => {
     // A head event's look turns him to it too, if he is standing still.
     const hg = head ? Gestures.of(head.event) : null;
     if (hg && hg.look && !(ctx && ctx.path)) { const W = target(solved, hg.look, story); if (W) dir = facingTo(p, W); }
+    // So does a face event's (his smile, turned to the thumping tail).
+    const fl = face ? Gestures.of(face.event) : null;
+    if (fl && fl.look && !(ctx && ctx.path)) { const W = target(solved, fl.look, story); if (W) dir = facingTo(p, W); }
     // Turning to a new way as a still event starts: narrowed through the
     // turn (the old card's `turn`), so the flip of his facing doesn't pop.
     if (body && story - body.event.start < TURN && !(ctx && ctx.path)) {
@@ -212,7 +215,8 @@ const Poses = (() => {
     }
     for (const l of [face, layers.voice]) { const fg = l && Gestures.of(l.event); if (fg && fg.g) PERSON[fg.g]({ solved, story, movie, e: l.event, u: l.u, who, pose, out, p, dir, a: out.a, ges: fg }, fg); }
     // His first smile is 8.11's, and he keeps it: never before.
-    if (who === "robot" && mood === "content" && story >= Gestures.smileFrom(solved)) pose.smile = true;
+    // Beaming for good from then: the brows soft, never the cross squint.
+    if (who === "robot" && mood === "content" && story >= Gestures.smileFrom(solved)) { pose.smile = true; pose.beam = true; if (pose.mood === "cross" || pose.mood === "strain") pose.mood = "calm"; }
     out.pose = pose;
     return out;
   }
@@ -341,8 +345,10 @@ const Poses = (() => {
         c.out.extras.flying = { kind: "bent", w: [M.lerp(from[0], to[0], v), M.lerp(from[1], 0.05, v) + 0.5 * Math.sin(Math.PI * v), M.lerp(from[2], to[2], v)], spin: v * 9 };
       }
     },
+    // 1.25: a hand to his chin, a thought bubble of the shears in the truck, then "!".
     think(c) {
       c.pose.hands[1] = local(18, -c.pose.hip - 40); c.pose.headTilt = (c.pose.headTilt || 0) - 0.15; c.pose.mood = "puzzled";
+      if (c.u > 0.15) c.out.extras.thought = "shears";
       if (c.u > 0.75) c.out.extras.bang = "!";
     },
     fall(c, g) {
@@ -479,7 +485,8 @@ const Poses = (() => {
       if (g.crouchLast && m.hang === names.length) Object.assign(c.pose, { hip: 30, lean: 0.35 });
     },
     // 4.6: up at his brow, cross-eyed, then down at his chest and belly.
-    crossEyed(c) { c.pose.headTilt = c.u < 0.45 ? -0.45 * bump(c.u, 0, 0.9) : 0.4 * bump(c.u, 0.4, 1.0); c.pose.mood = c.u < 0.45 ? "aha" : "puzzled"; },
+    // His eye rolls up and in at the purple on his brow, then down at his chest.
+    crossEyed(c) { c.pose.headTilt = c.u < 0.45 ? -0.45 * bump(c.u, 0, 0.9) : 0.4 * bump(c.u, 0.4, 1.0); c.pose.mood = c.u < 0.45 ? "aha" : "puzzled"; c.pose.eyeAt = c.u < 0.45 ? "up" : "down"; },
     // 4.7: he looks at the lit panel on his forearm; a slow palm at the end.
     plate(c) {
       if (c.u < 0.6) { c.pose.hands[1] = local(26, -c.pose.hip - 30); c.pose.dial = 1; c.out.extras.dial = null; c.pose.headTilt = (c.pose.headTilt || 0) + 0.35; c.pose.hands[0] = local(8, -c.pose.hip - 6); }
@@ -545,7 +552,11 @@ const Poses = (() => {
     dish(c) { c.out.items.push({ kind: "plate", empty: true }); c.pose.hands[1] = local(22, -c.pose.hip - 30); },
     pullMitts(c) { if (c.part.index === 1) { c.pose.hands = [local(18, -c.pose.hip - 30), local(20 + 4 * Math.sin(c.movie * 14), -c.pose.hip - 28)]; } },
     call(c) { c.out.says.push("Dear! The turkey!"); c.pose.hands[1] = local(12, -c.pose.hip - 86); },
-    holdMitts(c) { c.pose.hands = [local(26, -c.pose.hip - 32), local(28, -c.pose.hip - 30)]; },
+    // 6.4a: the mitts tugged off, hands together at her chest, then held out to him.
+    holdMitts(c) {
+      const k = ramp(c.u, 0.25, 0.5);
+      c.pose.hands = [local(M.lerp(8, 26, k), -c.pose.hip - M.lerp(48, 32, k)), local(M.lerp(12, 28, k) + (1 - k) * 3 * Math.sin(c.movie * 16), -c.pose.hip - M.lerp(46, 30, k))];
+    },
     // 6.9: she walks over, pulls the mitts onto his hands, steps back.
     mittsOn(c) {
       if (c.part.index !== 1) return;
@@ -579,7 +590,7 @@ const Poses = (() => {
   const DOG_ATTITUDE = {
     alert: { pose: "stand", perk: 0.6 }, eager: { pose: "stand", wag: 0.8, perk: 0.4 }, watching: { pose: "sit", perk: 0.2, wag: 0.15 },
     startled: { pose: "stand", worried: 0.8, perk: 1 }, frightened: { pose: "lying", worried: 1, up: 0.6 }, uneasy: { pose: "lying", worried: 0.6, up: 1 },
-    dozing: { pose: "sleep", thump: 0.6 }, underfoot: { pose: "lying", up: 0.6 }, blamed: { pose: "lying", worried: 1, up: 0.2 },
+    settled: { pose: "lying", up: 0.2, worried: 0.2, thump: 0.6 }, underfoot: { pose: "lying", up: 0.6 }, blamed: { pose: "lying", worried: 1, up: 0.2 },
     curious: { pose: "stand", perk: 0.6, tilt: 0.25 }, flinching: { pose: "sit", worried: 1 }, pleading: { pose: "sit", worried: 0.7, perk: 0.3 },
     cowering: { pose: "lying", worried: 1, up: 0 }, lectured: { pose: "lying", worried: 1, up: 0.3 }, rewarded: { pose: "sit", wag: 1, perk: 0.6 },
   };
