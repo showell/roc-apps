@@ -1,5 +1,5 @@
-published 2026-12-13T11:32:40Z
-xmas_card 5b51dc81 https://github.com/showell/xmas_card/commit/5b51dc81b342e95daf5c1561deedd8ca07cb531b
+published 2026-12-13T12:10:34Z
+xmas_card 0d91d20b https://github.com/showell/xmas_card/commit/0d91d20bb0c45665aa7322c74fc1ed8914402c3c
 2256 bytes  v4/actors/cat.mjs
 832 bytes  v4/actors/cat/at_rest.mjs
 1416 bytes  v4/actors/cat/head_aim.mjs
@@ -29,14 +29,14 @@ xmas_card 5b51dc81 https://github.com/showell/xmas_card/commit/5b51dc81b342e95da
 2285 bytes  v4/actors/dog/steps_round.mjs
 988 bytes  v4/actors/dog/turns_on_feet.mjs
 790 bytes  v4/actors/dog/watches.mjs
-26460 bytes  v4/actors/husband.mjs
+31052 bytes  v4/actors/husband.mjs
 3690 bytes  v4/actors/husband/glances.mjs
-6800 bytes  v4/actors/husband/hands.mjs
+6935 bytes  v4/actors/husband/hands.mjs
 467 bytes  v4/actors/husband/size.mjs
 3917 bytes  v4/actors/wife.mjs
 4954 bytes  v4/actors/wife/door_tasks.mjs
 736 bytes  v4/actors/wife/watches_dog.mjs
-6005 bytes  v4/crew/operator.mjs
+6723 bytes  v4/crew/operator.mjs
 2297 bytes  v4/crew/projection.mjs
 4006 bytes  v4/crew/tripod.mjs
 1534 bytes  v4/draw/cat/figure.mjs
@@ -96,13 +96,14 @@ xmas_card 5b51dc81 https://github.com/showell/xmas_card/commit/5b51dc81b342e95da
 2384 bytes  v4/pace/follow_path.mjs
 1230 bytes  v4/pace/turning.mjs
 4757 bytes  v4/play.html
-6839 bytes  v4/props/tree.mjs
+6959 bytes  v4/props/tree.mjs
 9092 bytes  v4/props/tree_art.mjs
-9372 bytes  v4/props/tree_carry.mjs
-4883 bytes  v4/props/truck.mjs
-4041 bytes  v4/props/truck_art.mjs
+11174 bytes  v4/props/tree_carry.mjs
+4421 bytes  v4/props/truck.mjs
+4267 bytes  v4/props/truck_art.mjs
+637 bytes  v4/props/truck_size.mjs
 3438 bytes  v4/props/truck_turn.mjs
-9411 bytes  v4/scenes/arrival.mjs
+9771 bytes  v4/scenes/arrival.mjs
 3122 bytes  v4/scenes/arrival_continuity.mjs
 2160 bytes  v4/scenes/studies/tree_hoist.mjs
 635 bytes  v4/world/blend.mjs
