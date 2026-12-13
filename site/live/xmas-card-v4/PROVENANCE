@@ -1,5 +1,5 @@
-published 2026-12-13T17:30:10Z
-xmas_card 9357745e https://github.com/showell/xmas_card/commit/9357745e14f70e39f68076e1fa2c2c7b5ad2b20e
+published 2026-12-13T17:36:15Z
+xmas_card 05c96173 https://github.com/showell/xmas_card/commit/05c961732cdcf27cc8411ec6589ba957cbb78957
 2256 bytes  v4/actors/cat.mjs
 832 bytes  v4/actors/cat/at_rest.mjs
 1416 bytes  v4/actors/cat/head_aim.mjs
@@ -116,8 +116,8 @@ xmas_card 9357745e https://github.com/showell/xmas_card/commit/9357745e14f70e39f
 3122 bytes  v4/scenes/arrival_continuity.mjs
 2138 bytes  v4/scenes/studies/tree_drag.mjs
 2294 bytes  v4/scenes/studies/tree_hoist.mjs
-2722 bytes  v4/scenes/studies/tree_pull.mjs
-5029 bytes  v4/study.html
+3253 bytes  v4/scenes/studies/tree_pull.mjs
+5501 bytes  v4/study.html
 635 bytes  v4/world/blend.mjs
 1965 bytes  v4/world/body.mjs
 5446 bytes  v4/world/boxes.mjs
