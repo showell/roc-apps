@@ -1,6 +1,6 @@
 // The tree in the round: a cone of tiers from its base to its tip,
 // each tier the outline of its two rims as the camera sees them, painted as
-// primitives for the painter (draw/painter.mjs). Netted (`net` 1), the
+// primitives for the painter (draw/polygons.mjs). Netted (`net` 1), the
 // tiers are pulled in tight and the netting's diamonds drawn over them
 // (`loose` lets them bulge, a careless re-bag); unnetted, `open` is how far
 // they have sprung, with needles at their rims. At a doorway (`door`:
@@ -9,17 +9,16 @@
 // `bands`: the rope's twine round the bundle; `bow`: tied in a bow.
 // `floorAt(x, z)`: the floor's height under a point (the truck's bed).
 //
-//   Tree: { length, width, wrapped, halfWidth(f) }   its size (art units, 100 to the metre)
+//   Tree: { width, wrapped, halfWidth(f) }   its size (art units, 100 to the metre)
 //   treeFigures(prims, cam, base, tip, options)       base and tip [x, y, z] in metres
 //
-// Its drawn length is the distance from `base` to `tip`; `Tree.length` is
-// not read. `width` scales the cone's half width (art units); `wrapped` is
+// Its drawn length is the distance from `base` to `tip`. `width` scales the cone's half width (art units); `wrapped` is
 // how far the tiers spread when netted, where fully sprung (`open`) is 1.
 
-import { fillPoly, centre } from "../draw/painter.mjs";
+import { fillPoly, centre } from "../draw/polygons.mjs";
 
 export const Tree = {
-  length: 195, width: 75, wrapped: 0.26,
+  width: 75, wrapped: 0.26,
   // Its half width `f` of the way from base to tip: a cone, tiered.
   halfWidth(f) {
     const cone = Tree.width * Math.pow(1 - f, 0.95) * (f < 0.08 ? 0.7 + 3.75 * f : 1);

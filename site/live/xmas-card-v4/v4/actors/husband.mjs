@@ -9,14 +9,14 @@
 //   HEIGHT                        his height, metres
 //   gait, poseRates               his body's limits (see v4/README.md, Actors)
 //   start([x, z, heading]) -> me  in the driver's seat (`riding`)
-//   tasks                         drive, "opens the cab door", turn, walk,
+//   tasks                         drive, "opens the cab door", "turns to", walk,
 //                                 and the tree's: "takes hold of the tree",
 //                                 "draws it out", "hauls it in and lifts it",
 //                                 "carries it", "sets it down", "hunches over it"
 //   standing(me, view)            catching his breath
 //
-// His state, `me`: { x, z, heading, speed, yaw, odometer, riding, pose,
-// mood }. His tasks write nothing on `me` themselves; the sim moves him, and
+// His state, `me`: { x, z, heading, speed, yaw, odometer, riding, pose }.
+// His tasks write nothing on `me` themselves; the sim moves him, and
 // clears `riding` when a decision says `dismount`. His pose numbers, which
 // draw/figures.mjs gives his robot rig (draw/robot/rig.mjs):
 //
@@ -49,7 +49,7 @@
 
 import { followPath } from "../pace/follow_path.mjs";
 import { turnedTo } from "../pace/turning.mjs";
-import { path } from "../world/places.mjs";
+import { walkBetween } from "../world/places.mjs";
 import { findWay, clearWay } from "../world/ways.mjs";
 import { middle } from "../props/truck.mjs";
 import { steer } from "../props/truck_turn.mjs";
@@ -105,7 +105,7 @@ function minding(me, view, mem) {
 // `at`: [x, z, heading]. He starts in the cab, his hands hanging; the sim
 // keeps him in his seat while he rides (props/truck.mjs carryRider).
 export function start(at) {
-  return { x: at[0], z: at[1], heading: at[2], speed: 0, yaw: 0, odometer: 0, riding: true, pose: { ...UPRIGHT, hands: 0, h0x: 0, h0y: -40, h0s: -22, h1x: 0, h1y: -40, h1s: 22 }, mood: "calm" };
+  return { x: at[0], z: at[1], heading: at[2], speed: 0, yaw: 0, odometer: 0, riding: true, pose: { ...UPRIGHT, hands: 0, h0x: 0, h0y: -40, h0s: -22, h1x: 0, h1y: -40, h1s: 22 } };
 }
 
 export const tasks = {
@@ -123,13 +123,13 @@ export const tasks = {
     return { drive: { speed: 0, curvature: 0 }, dismount: done, sounds: done ? [{ name: "the truck door", at: [me.x, me.z], loud: true }] : [], done, keep: true };
   },
   // He turns on the spot to face `heading` (radians).
-  turn(me, view, s) {
+  "turns to"(me, view, s) {
     return { walk: { speed: 0, heading: s.heading }, pose: { ...UPRIGHT, hands: 0 }, done: turnedTo(me, s.heading, 0.05, 0.1) };
   },
   // He walks `from` one spot `to` another along the lot's walks
-  // (world/places.mjs path), or along `points` if given, minding the dog.
+  // (world/places.mjs walkBetween), or along `points` if given, minding the dog.
   walk(me, view, s, mem) {
-    mem.points = mem.points ?? (s.points ?? path(s.from, s.to));
+    mem.points = mem.points ?? (s.points ?? walkBetween(s.from, s.to));
     minding(me, view, mem);
     const out = followPath(me, mem.points, mem, WALK, gait);
     return { walk: out, pose: { ...UPRIGHT, hands: 0 }, done: out.done };
