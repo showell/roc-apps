@@ -1,5 +1,5 @@
-published 2026-12-13T01:50:33Z
-xmas_card 641fd6dd https://github.com/showell/xmas_card/commit/641fd6dd582f36544043137f021e665970da319d
+published 2026-12-13T02:11:18Z
+xmas_card ff6ea489 https://github.com/showell/xmas_card/commit/ff6ea48942a303ba3f090d810c29b67e8a4c1bfa
 2684 bytes  v3/crew/projection.mjs
 3698 bytes  v3/draw/art/motion.mjs
 34726 bytes  v3/draw/art/pets.mjs
@@ -14,8 +14,8 @@ xmas_card 641fd6dd https://github.com/showell/xmas_card/commit/641fd6dd582f36544
 3019 bytes  v4/actors/dog.mjs
 3881 bytes  v4/actors/dog/attention.mjs
 1651 bytes  v4/actors/dog/beside_owner.mjs
-4262 bytes  v4/actors/dog/darts_out.mjs
-815 bytes  v4/actors/dog/gaits.mjs
+4464 bytes  v4/actors/dog/darts_out.mjs
+842 bytes  v4/actors/dog/gaits.mjs
 1635 bytes  v4/actors/dog/in_his_way.mjs
 2549 bytes  v4/actors/dog/keeps_by_owner.mjs
 869 bytes  v4/actors/dog/lies_down.mjs
@@ -33,11 +33,11 @@ xmas_card 641fd6dd https://github.com/showell/xmas_card/commit/641fd6dd582f36544
 1961 bytes  v4/actors/dog/twist.mjs
 659 bytes  v4/actors/dog/watches.mjs
 7309 bytes  v4/actors/husband.mjs
-2301 bytes  v4/actors/wife.mjs
-3553 bytes  v4/actors/wife/door_tasks.mjs
+2321 bytes  v4/actors/wife.mjs
+3841 bytes  v4/actors/wife/door_tasks.mjs
 675 bytes  v4/actors/wife/watches_dog.mjs
 5220 bytes  v4/crew/operator.mjs
-2979 bytes  v4/crew/tripod.mjs
+2980 bytes  v4/crew/tripod.mjs
 1064 bytes  v4/draw/cat.mjs
 811 bytes  v4/draw/dog/eyes.mjs
 4440 bytes  v4/draw/dog/figure.mjs
@@ -52,14 +52,15 @@ xmas_card 641fd6dd https://github.com/showell/xmas_card/commit/641fd6dd582f36544
 587 bytes  v4/draw/stand_up.mjs
 468 bytes  v4/house/bathroom.mjs
 651 bytes  v4/house/bedroom.mjs
-2117 bytes  v4/house/door_opening.mjs
-4221 bytes  v4/house/front_door.mjs
+962 bytes  v4/house/door_coast.mjs
+2818 bytes  v4/house/door_opening.mjs
+3967 bytes  v4/house/front_door.mjs
 2388 bytes  v4/house/garage.mjs
 802 bytes  v4/house/hall.mjs
-5085 bytes  v4/house/house.mjs
+5054 bytes  v4/house/house.mjs
 714 bytes  v4/house/kitchen.mjs
 1010 bytes  v4/house/lights.mjs
-1247 bytes  v4/house/living_room.mjs
+1349 bytes  v4/house/living_room.mjs
 159 bytes  v4/house/palette.mjs
 1779 bytes  v4/house/roof.mjs
 2929 bytes  v4/house/windows.mjs
@@ -85,8 +86,8 @@ xmas_card 641fd6dd https://github.com/showell/xmas_card/commit/641fd6dd582f36544
 4475 bytes  v4/props/tree.mjs
 4196 bytes  v4/props/truck.mjs
 2803 bytes  v4/props/truck_turn.mjs
-7668 bytes  v4/scenes/arrival.mjs
-2574 bytes  v4/scenes/arrival_continuity.mjs
+8008 bytes  v4/scenes/arrival.mjs
+2657 bytes  v4/scenes/arrival_continuity.mjs
 1683 bytes  v4/world/body.mjs
 85 bytes  v4/world/clock.mjs
 540 bytes  v4/world/ease.mjs
