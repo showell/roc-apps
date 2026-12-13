@@ -8,7 +8,7 @@
 //   SIZE, LIMITS                        its sizes (metres) and its body's limits
 //   step(truck, controls, dt?)          moves it a frame; writes the truck
 //   carryRider(truck, rider)            puts the rider in his seat; writes the rider
-//   spots(park, heading?) -> { name: [x, z] }  where he stands around it, parked
+//   spots(park, heading?, beside?) -> { name: [x, z] }  where he stands around it, parked
 //   CLEAR                               how far outside its footprint a body stays
 //   EDGES                               the walks between those spots
 //   footprint(truck) -> { c, ax, hl, hw }  the rectangle it covers on the ground
@@ -25,7 +25,7 @@ import { DT } from "../world/clock.mjs";
 import { dirOf, wrap } from "../world/ground.mjs";
 import { clamp, approach } from "../world/numbers.mjs";
 import { segmentHitsBox } from "../world/segments.mjs";
-import { truckArt } from "./truck_art.mjs";
+import { truckArt, HALF_WIDTH } from "./truck_art.mjs";
 import { SIZE } from "./truck_size.mjs";
 
 export { SIZE };
@@ -54,17 +54,19 @@ export function carryRider(t, rider) {
 
 // Where he stands around it, parked with its wheel at `park` and its nose
 // `heading` (radians; 0 north): so many metres to its right (negative: its
-// left) and ahead of its wheel, turned with it.
-const AROUND = {
+// left) and ahead of its wheel, turned with it. Beside it, `beside` metres
+// out from its middle line: as far as the one walking there needs
+// (actors/husband.mjs works his out from his body).
+const AROUND = (beside) => ({
   seat: [-SIZE.seatLeft, -SIZE.seatBack],
-  "cab door": [-1.35, -SIZE.seatBack],
-  "truck west rear": [-1.35, -SIZE.wheelToTailgate - 1.0],
-  "truck west corner": [-1.35, -SIZE.wheelToTailgate - 0.35],
+  "cab door": [-beside, -SIZE.seatBack],
+  "truck west rear": [-beside, -SIZE.wheelToTailgate - 1.0],
+  "truck west corner": [-beside, -SIZE.wheelToTailgate - 0.35],
   "truck rear": [0, -SIZE.wheelToTailgate - 1.1],
-};
-export function spots(park, heading = 0) {
+});
+export function spots(park, heading = 0, beside = 1.35) {
   const [fx, fz] = dirOf(heading), [rx, rz] = [fz, -fx];
-  return Object.fromEntries(Object.entries(AROUND).map(([k, [r, f]]) => [k, [park[0] + rx * r + fx * f, park[1] + rz * r + fz * f]]));
+  return Object.fromEntries(Object.entries(AROUND(beside)).map(([k, [r, f]]) => [k, [park[0] + rx * r + fx * f, park[1] + rz * r + fz * f]]));
 }
 // How far outside its footprint a body's middle stays, metres: a foot's
 // breadth (at the tailgate he stands 0.15 m back, his toes under the
@@ -73,10 +75,11 @@ export const CLEAR = 0.1;
 export const EDGES = [["seat", "cab door"], ["cab door", "truck west corner"], ["cab door", "truck west rear"], ["truck west rear", "truck rear"], ["truck rear", "tailgate"]];
 
 // Its footprint on the ground: a rectangle from its front bumper to its
-// tailgate, centred a metre behind the wheel.
+// tailgate, centred a metre behind the wheel, as wide as it is drawn
+// (truck_art.mjs HALF_WIDTH, its wheels' outer faces).
 export function footprint(t) {
   const ax = [Math.sin(t.heading), Math.cos(t.heading)];
-  return { c: [t.x - ax[0] * 1.0, t.z - ax[1] * 1.0], ax, hl: (SIZE.wheelToBumper + SIZE.wheelToTailgate) / 2, hw: 0.95 };
+  return { c: [t.x - ax[0] * 1.0, t.z - ax[1] * 1.0], ax, hl: (SIZE.wheelToBumper + SIZE.wheelToTailgate) / 2, hw: HALF_WIDTH };
 }
 
 // The truck's middle, a metre behind its wheel, at bed height.

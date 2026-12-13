@@ -33,13 +33,14 @@
 //   TIP_GRIP          contacts: his strong hand alone on top of it, his other free
 //   PULLING, LIFTING, SETTING, UNDER_ARM_HANDS   contacts: drawing it along
 //                     the bed (both hands over the trunk); lifting it (beside
-//                     it, his strong arm hooked over it, the hand under its
-//                     far side; his other hand on its near side; straddling
+//                     it, his strong arm hooked over it, the hand on its far
+//                     side, his other hand on its near side, squeezing it; straddling
 //                     its centre of gravity); setting it down (a hand
 //                     either side of it, squeezing); tucked under his arm (his
 //                     strong upper arm down its outside, clamping it to his
 //                     ribs, the forearm under it; his other hand free)
 //   SQUASH            how far the bundle gives where his arm and ribs clamp it, metres
+//   HOOK              how far it gives under an arm hooked over it, metres
 //   UNDER_ARM         [forward, up, side] metres: the grip's hold that
 //                     carries it tucked under his strong arm, where it hides
 //                     only his torso: his face and his legs show
@@ -57,7 +58,7 @@ const LET_GO_ARC = 20;
 export const STRONG = 1;
 export const TIP_GRIP = [0, 1, 0, 0, 0, 0, 0, -1];
 export const PULLING = [0.24, 1, 0.3, 0, 0.0, 1, -0.3, 0];
-export const LIFTING = [0.08, -0.35, 0.9, 1, -0.12, 0.3, -1, 0];
+export const LIFTING = [0.08, 0.6, 0.8, 1, -0.12, 0.3, -1, 0];
 export const SETTING = [0.12, 0.2, 1, 0, -0.12, 0.7, -0.7, 0];
 export const UNDER_ARM_HANDS = [0.1, -0.5, 0.95, 1, 0.0, 0.0, 0.0, -1];
 
@@ -103,6 +104,10 @@ export function hanging(pose) {
 // A netted bundle gives where it is clamped: under his arm, against his
 // ribs, it squeezes in this far, metres.
 export const SQUASH = 0.06;
+// Under an arm hooked over it (its wrap above 0), it gives more: the forearm
+// lies across its top (Steve: "let the netting give more where his arm
+// hooks"), metres.
+export const HOOK = 0.12;
 // Tucked under his strong arm: its centre of gravity beside his ribs, its
 // top ARMPIT below his shoulder, so his upper arm angles down its outside,
 // the bundle squeezed against his side (his half width, and its radius where it is

@@ -66,9 +66,9 @@ export function paintOrder(f, camera, W, H) {
   // one it doesn't hide but overlaps on the pane is in front of it, so is
   // painted just after it, whatever their middles' distances.
   // Out of the bed, held, it is painted among its carrier's parts.
-  const inBed = f.tree.inBed, holder = inBed ? null : f.tree.held;
+  const inBed = !!f.tree?.inBed, holder = inBed ? null : f.tree?.held;
   const tk = truck.figure(cam, f.truck, (parts) => { if (inBed) tree.draw(parts, cam, f.tree, truck.middle(f.truck)); });
-  if (!inBed && !holder) tree.draw(prims, cam, f.tree);
+  if (f.tree && !inBed && !holder) tree.draw(prims, cam, f.tree);
   prims.push(tk.fig);
   for (const [n, o] of Object.entries(f.actors)) {
     if (n === "cat" || o.riding || !isOutdoors([o.x, o.z])) continue;

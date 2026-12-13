@@ -46,6 +46,7 @@ import { easeNumbers } from "./ease.mjs";
 import { stepWalker } from "./body.mjs";
 import { isOutdoors } from "./places.mjs";
 import { clearance } from "./ways.mjs";
+import { firstCollision, outOfTheCab } from "./solids.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
 import { stepTree } from "../props/tree.mjs";
 import { carryTree, applyHold } from "../props/tree_carry.mjs";
@@ -71,29 +72,10 @@ export function run(scene) {
   carry(world, scene);
   const frames = [copy(world)];
   for (let n = 1; ; n++) {
-    const heard = world.sounds, seen = world.events; world.sounds = []; world.events = [];
-    // 1. Free objects.
-    stepDoor(world);
-    stepTree(world);
-    // 3 and 4. Perceive and choose, primary first, then by rank.
-    const primary = scene.primary(world);
-    const order = [primary, ...RANK.filter((r) => r !== primary)].filter((r) => world.actors[r]);
-    const decided = {};
-    for (const name of order) {
-      const me = world.actors[name];
-      const view = perceive(me, world, decided, heard, seen);
-      decided[name] = choose(scene.cast[name], me, view);
-    }
-    // 5. Move.
-    for (const name of order) apply(world, world.actors[name], decided[name], scene.cast[name]);
-    // The crew watch the set as it now is, and work the camera.
-    for (const [name, me] of Object.entries(world.crew)) {
-      const view = perceive(me, world, decided, heard, seen);
-      tripod.step(world.camera, choose(scene.crew[name], me, view).frame);
-    }
-    // 6. Carried things follow.
-    carry(world, scene);
-    world.t = Number((n * DT).toFixed(6));
+    stepWorld(world, scene, n);
+    // The world is solid: nothing outdoors passes into anything (world/solids.mjs).
+    const hit = firstCollision(world);
+    if (hit) throw new Error(`[sim] ${scene.name} at ${world.t} s: ${hit}`);
     frames.push(copy(world));
     if (scene.over(world)) break;
     if (world.t > MAX_SECONDS) throw new Error(`[sim] ${scene.name} still running at ${MAX_SECONDS} s: ${JSON.stringify(Object.fromEntries(Object.entries(world.actors).map(([k, a]) => [k, a.step])))}`);
@@ -101,14 +83,43 @@ export function run(scene) {
   return { frames, dt: DT, seconds: world.t, end: scene.endState(world) };
 }
 
+// One frame, the n-th, steps 1 to 6. With `only` (an actor's name), only he
+// chooses and moves, and the crew rest: a rehearsal (world/rehearse.mjs).
+export function stepWorld(world, scene, n, only) {
+  const heard = world.sounds, seen = world.events; world.sounds = []; world.events = [];
+  // 1. Free objects.
+  stepDoor(world);
+  stepTree(world);
+  // 3 and 4. Perceive and choose, primary first, then by rank.
+  const primary = only ?? scene.primary(world);
+  const order = only ? [only] : [primary, ...RANK.filter((r) => r !== primary)].filter((r) => world.actors[r]);
+  const decided = {};
+  for (const name of order) {
+    const me = world.actors[name];
+    const view = perceive(me, world, decided, heard, seen, scene);
+    decided[name] = choose(scene.cast[name], me, view);
+  }
+  // 5. Move.
+  for (const name of order) apply(world, world.actors[name], decided[name], scene.cast[name]);
+  // The crew watch the set as it now is, and work the camera.
+  if (!only) for (const [name, me] of Object.entries(world.crew)) {
+    const view = perceive(me, world, decided, heard, seen, scene);
+    tripod.step(world.camera, choose(scene.crew[name], me, view).frame);
+  }
+  // 6. Carried things follow.
+  carry(world, scene);
+  outOfTheCab(world);
+  world.t = Number((n * DT).toFixed(6));
+}
+
 // What an actor perceives this frame: the sounds he hears now, and
 // everything he has heard and seen so far.
-function perceive(me, world, decided, sounds, events) {
+function perceive(me, world, decided, sounds, events, scene) {
   const now = sounds.filter((s) => hears(me, s)).map((s) => s.name);
   const add = (had, names) => [...had, ...names.filter((n) => !had.includes(n))];
   me.heardSoFar = add(me.heardSoFar ?? [], now);
   me.saw = add(me.saw ?? [], events.map((e) => e.name));
-  return { t: world.t, world, decided, heard: now, heardSoFar: me.heardSoFar, saw: me.saw };
+  return { t: world.t, world, scene, decided, heard: now, heardSoFar: me.heardSoFar, saw: me.saw };
 }
 
 // One actor's choice this frame: its current step, if its cue has come
@@ -144,14 +155,14 @@ function apply(world, me, d, cast) {
   // In the air a body flies on, but can still twist (a cat does).
   else if (me.flight) { stepFlight(me); stepWalker(me, { speed: 0, heading: d.walk?.heading ?? me.heading }, d.gait ?? cast.gait); }
   else {
-    // The truck is solid: a body on the ground never comes within a foot's
-    // breadth of it (truck.CLEAR), except getting out of its cab, where it
-    // only moves out. One that moves further in is a bug in its choice,
-    // and the scene stops there.
+    // The truck is solid (world/solids.mjs checks every body each frame);
+    // getting out of its cab, the one time a body is inside it, he only
+    // moves out. One that moves further in is a bug in its choice, and the
+    // scene stops there.
     const solid = { box: truck.footprint(world.truck), clear: truck.CLEAR }, was = clearance([me.x, me.z], solid);
     stepWalker(me, d.walk ?? { speed: 0, heading: me.heading }, d.gait ?? cast.gait);
     const now = clearance([me.x, me.z], solid);
-    if (now < 0 && now < was - 1e-9) throw new Error(`[sim] ${cast.name} walks into the truck at ${world.t} s (${me.x.toFixed(2)}, ${me.z.toFixed(2)})`);
+    if (me.gettingOut && now < 0 && now < was - 1e-9) throw new Error(`[sim] ${cast.name} moves further into the truck getting out of it, at ${world.t} s (${me.x.toFixed(2)}, ${me.z.toFixed(2)})`);
   }
   // A leap starts now: the body leaves the ground in the next frame.
   if (d.leap) { me.flight = { ...d.leap }; me.speed = 0; me.yaw = 0; }
@@ -162,7 +173,7 @@ function apply(world, me, d, cast) {
   for (const k of ["look", "posture"]) if (d[k] !== undefined) me[k] = d[k];
   if (d.door) world.door.push = d.door;
   applyHold(world, me, d);
-  if (d.dismount) me.riding = false;
+  if (d.dismount) { me.riding = false; me.gettingOut = true; }
   for (const s of d.sounds ?? []) world.sounds.push(s);
   for (const e of d.events ?? []) world.events.push(e);
 }
