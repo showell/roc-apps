@@ -17,6 +17,8 @@
 //           or { x, y, s } (forward, up negative, side) }, lengths in his units
 //
 //   rig(o, pose, k) -> { at, upper, headAt, head, torso, legs, arms, neck }
+//   shoulderOf(pose) -> { f, u }   his shoulders in his own [forward, up], his units
+//     (each SIZE.shoulder to its side)
 //   at(f, u, s), upper(f, u, s), headAt(f, u, s) -> [x, y, z] metres: a point
 //     of his own frame with his hips, of his upper body, of his head (below);
 //   legs [{ side, hip, knee, foot, heel, toe }], arms [{ side, shoulder,
@@ -24,14 +26,20 @@
 //   torso { base, height, up, fore }, head { neck, up, fore, droop }, neck:
 //     in his own [forward, up] (f, u), his units.
 
-import { reach } from "./reach.mjs";
+import { reach, reach3 } from "./reach.mjs";
 import { SIZE } from "./build.mjs";
 import { bodyPoint } from "../../world/spine.mjs";
 
+// His body bends forward at the hip by `lean`; his hips go back to balance.
+const hipOf = (pose) => ({ f: -(pose.lean ?? 0) * 20, u: pose.hip ?? 52 });
+export function shoulderOf(pose) {
+  const lean = pose.lean ?? 0, hip = hipOf(pose), d = SIZE.torso - 8;
+  return { f: hip.f + Math.sin(lean) * d, u: hip.u + Math.cos(lean) * d };
+}
+
 export function rig(o, pose, k) {
   const S = SIZE, m = k / 100;
-  // His body bends forward at the hip by `lean`; his hips go back to balance.
-  const lean = pose.lean ?? 0, hip = { f: -lean * 20, u: pose.hip ?? 52 };
+  const lean = pose.lean ?? 0, hip = hipOf(pose);
   // A point of his own frame, in the world [x, y, z]: with his hips (`at`),
   // or with his upper body, turned on them at the waist (`upper`).
   const body = { x: o.x, z: o.z, heading: o.heading, bend: pose.twist ?? 0 };
@@ -39,7 +47,7 @@ export function rig(o, pose, k) {
   const upper = (f, u, s) => bodyPoint(body, f * m, u * m, s * m, "front", hip.f * m);
   const up = { f: Math.sin(lean), u: Math.cos(lean) }, fore = { f: Math.cos(lean), u: -Math.sin(lean) };
   const along = (base, d) => ({ f: base.f + up.f * d, u: base.u + up.u * d });
-  const shoulder = along(hip, S.torso - 8), neck = along(hip, S.torso + S.neck);
+  const shoulder = shoulderOf(pose), neck = along(hip, S.torso + S.neck);
   // The torso: a rounded box from just below the hip to its top.
   const torso = { base: along(hip, -4), height: S.torso + 4, up, fore };
   // The head: on the neck, tipped forward with half his lean and its own tilt.
@@ -58,15 +66,16 @@ export function rig(o, pose, k) {
     const r = reach({ x: hip.f, y: -hip.u }, foot, S.thigh, S.shin, -1);
     return { side, hip: at(hip.f, hip.u, side * S.hipSpread), knee: at(r.joint.x, -r.joint.y, side * S.hipSpread * 1.1), foot: at(foot.x, -foot.y, side * (S.hipSpread + 1)), heel: at(foot.x - S.footLength / 2, -foot.y, side * (S.hipSpread + 1)), toe: at(foot.x + S.footLength / 2, -foot.y, side * (S.hipSpread + 1)) };
   });
-  // The arms: shoulder to hand, the elbow bent back (v1's reach); a hand
-  // hangs, swinging with the stride, or goes where his pose puts it.
+  // The arms: shoulder to hand, in three dimensions, the elbow out behind
+  // and to his side; a hand hangs, swinging with the stride, or goes where
+  // his pose puts it.
   const arms = [-1, 1].map((side, i) => {
     const hand = (pose.hands ?? [])[i];
     const swing = pose.armSwing ? pose.armSwing * (i === 0 ? 1 : -1) : 0;
     const target = hand ? { x: hand.x, y: hand.y } : { x: shoulder.f + swing * 14, y: -shoulder.u + 48 };
     const s = hand?.s ?? side * (S.shoulder + 4);
-    const r = reach({ x: shoulder.f, y: -shoulder.u }, target, S.upper, S.fore, 1);
-    return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(r.joint.x, -r.joint.y, (side * S.shoulder + s) / 2 + side * 3), hand: upper(r.end.x, -r.end.y, s) };
+    const r = reach3([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, S.fore, [-1, -0.2, side * 0.5]);
+    return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(...r.joint), hand: upper(...r.end) };
   });
   return { at, upper, headAt, head, torso, legs, arms, neck };
 }

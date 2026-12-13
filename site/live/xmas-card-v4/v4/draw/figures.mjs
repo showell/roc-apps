@@ -10,18 +10,17 @@
 //   figure(cam, name, o, t) -> { d, draw(ctx), name }   cam a projected
 //                              camera (crew/projection.mjs); o the actor's
 //                              stored numbers; t the frame's time (seconds)
-//   ROBOT_SCALE                the husband's size against v1's robot (1.3)
+//   robotPose(name, o, k) -> a pose for his rig (robot/rig.mjs), k his scale
 
 import { walkFeet } from "./robot/walk.mjs";
 import { dogFigure } from "./dog/figure.mjs";
 import { catFigure } from "./cat/figure.mjs";
 import { robotFigure } from "./robot/figure.mjs";
 import { COLOURS, WIFE, canDraw } from "./robot/build.mjs";
+import { SCALE as HUSBAND_SCALE } from "../actors/husband/size.mjs";
 
 // A robot's stride, in his units (100 to the metre, times his scale).
 const STRIDE = 26;
-// The husband is cast big: v1's figure at 1.3, about 2.1 m.
-export const ROBOT_SCALE = 1.3;
 
 // A robot's pose for his rig (robot/rig.mjs), from his actor's numbers and
 // his scale `k`: his feet walking while his speed is over 0.05 m/s
@@ -30,20 +29,20 @@ export const ROBOT_SCALE = 1.3;
 // `pose.hands` is 1 (`h0x`..`h1s`, his units), the
 // wife's right hand reaching by `pose.reach`, other hands hanging and
 // swinging with the stride.
-function robotPose(name, o, k) {
+export function robotPose(name, o, k) {
   const p = o.pose, along = (o.odometer * 100) / k, moving = Math.abs(o.speed) > 0.05;
   const g = moving ? walkFeet(along, STRIDE, 7, 1) : { feet: [{ dx: -5, lift: 0 }, { dx: 6, lift: 0 }], bob: 0 };
   const held = name === "husband" && p.hands === 1;
   const hands = held ? [{ x: p.h0x, y: p.h0y, s: p.h0s }, { x: p.h1x, y: p.h1y, s: p.h1s }]
     : name === "wife" && p.reach > 0.05 ? [null, { x: 10 + 26 * p.reach, y: -56 - 10 * p.reach, s: 22 }] : [null, null];
   return { hip: (p.hip ?? 52) + g.bob, lean: (p.lean ?? 0) + (moving ? 0.05 : 0), feet: g.feet, hands, mood: "calm",
-    droop: p.droop ?? 0, headTilt: p.headTilt ?? 0, twist: p.twist ?? 0, headTurn: p.headTurn ?? 0, armSwing: moving && !held ? Math.sin((along / (2 * STRIDE)) * 2 * Math.PI) : 0 };
+    droop: p.droop ?? 0, headTilt: p.headTilt ?? 0, twist: p.twist ?? 0, headTurn: p.headTurn ?? 0, armSwing: moving && !held ? Math.sin((along / (2 * STRIDE)) * 2 * Math.PI) * Math.min(1, Math.abs(o.speed)) : 0 };
 }
 
 export function figure(cam, name, o, t) {
   if (name === "dog") return dogFigure(cam, o, t);
   if (name === "cat") return catFigure(cam, o, t);
-  const k = name === "husband" ? ROBOT_SCALE : 1, pose = robotPose(name, o, k);
+  const k = name === "husband" ? HUSBAND_SCALE : 1, pose = robotPose(name, o, k);
   canDraw(name, pose);
   const look = { k, ...(name === "wife" ? { ...WIFE, wife: true } : COLOURS) };
   return { ...robotFigure(cam, o, pose, look), name };
