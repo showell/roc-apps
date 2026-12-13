@@ -1,5 +1,5 @@
-published 2026-12-13T11:12:48Z
-xmas_card 436592f6 https://github.com/showell/xmas_card/commit/436592f677c6258012fbf4fad81ca96378e7d389
+published 2026-12-13T11:32:40Z
+xmas_card 5b51dc81 https://github.com/showell/xmas_card/commit/5b51dc81b342e95daf5c1561deedd8ca07cb531b
 2256 bytes  v4/actors/cat.mjs
 832 bytes  v4/actors/cat/at_rest.mjs
 1416 bytes  v4/actors/cat/head_aim.mjs
@@ -29,8 +29,8 @@ xmas_card 436592f6 https://github.com/showell/xmas_card/commit/436592f677c625801
 2285 bytes  v4/actors/dog/steps_round.mjs
 988 bytes  v4/actors/dog/turns_on_feet.mjs
 790 bytes  v4/actors/dog/watches.mjs
-25735 bytes  v4/actors/husband.mjs
-3658 bytes  v4/actors/husband/glances.mjs
+26460 bytes  v4/actors/husband.mjs
+3690 bytes  v4/actors/husband/glances.mjs
 6800 bytes  v4/actors/husband/hands.mjs
 467 bytes  v4/actors/husband/size.mjs
 3917 bytes  v4/actors/wife.mjs
@@ -93,7 +93,7 @@ xmas_card 436592f6 https://github.com/showell/xmas_card/commit/436592f677c625801
 552 bytes  v4/pace/braking.mjs
 1007 bytes  v4/pace/eased_axis.mjs
 1457 bytes  v4/pace/eased_move.mjs
-1938 bytes  v4/pace/follow_path.mjs
+2384 bytes  v4/pace/follow_path.mjs
 1230 bytes  v4/pace/turning.mjs
 4757 bytes  v4/play.html
 6839 bytes  v4/props/tree.mjs
@@ -102,7 +102,7 @@ xmas_card 436592f6 https://github.com/showell/xmas_card/commit/436592f677c625801
 4883 bytes  v4/props/truck.mjs
 4041 bytes  v4/props/truck_art.mjs
 3438 bytes  v4/props/truck_turn.mjs
-9180 bytes  v4/scenes/arrival.mjs
+9411 bytes  v4/scenes/arrival.mjs
 3122 bytes  v4/scenes/arrival_continuity.mjs
 2160 bytes  v4/scenes/studies/tree_hoist.mjs
 635 bytes  v4/world/blend.mjs
