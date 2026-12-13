@@ -1,10 +1,5 @@
-published 2026-12-13T02:59:25Z
+published 2026-12-13T02:59:46Z
 xmas_card 0c104314 https://github.com/showell/xmas_card/commit/0c104314583c172a81a1e56ce2da1e1d360ed87a
-2684 bytes  v3/crew/projection.mjs
-3698 bytes  v3/draw/art/motion.mjs
-34726 bytes  v3/draw/art/pets.mjs
-29366 bytes  v3/draw/art/props.mjs
-25184 bytes  v3/draw/art/robot.mjs
 2256 bytes  v4/actors/cat.mjs
 832 bytes  v4/actors/cat/at_rest.mjs
 1416 bytes  v4/actors/cat/head_aim.mjs
