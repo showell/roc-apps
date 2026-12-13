@@ -1,5 +1,5 @@
-published 2026-12-13T02:13:40Z
-xmas_card e2a25806 https://github.com/showell/xmas_card/commit/e2a25806dc08d305534b1f097528f43a6a283d0f
+published 2026-12-13T02:16:40Z
+xmas_card d8d36147 https://github.com/showell/xmas_card/commit/d8d36147aabce253a7ba178033dc2ba998c554d0
 2684 bytes  v3/crew/projection.mjs
 3698 bytes  v3/draw/art/motion.mjs
 34726 bytes  v3/draw/art/pets.mjs
@@ -46,8 +46,9 @@ xmas_card e2a25806 https://github.com/showell/xmas_card/commit/e2a25806dc08d3055
 607 bytes  v4/draw/dog/trot.mjs
 2775 bytes  v4/draw/draw.mjs
 553 bytes  v4/draw/faces_camera.mjs
-2378 bytes  v4/draw/figures.mjs
+2817 bytes  v4/draw/figures.mjs
 3284 bytes  v4/draw/painter.mjs
+4215 bytes  v4/draw/robot_front.mjs
 1723 bytes  v4/draw/shapes.mjs
 587 bytes  v4/draw/stand_up.mjs
 468 bytes  v4/house/bathroom.mjs
