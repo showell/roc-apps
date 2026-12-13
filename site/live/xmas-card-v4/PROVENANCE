@@ -1,5 +1,5 @@
-published 2026-12-13T01:47:35Z
-xmas_card 5e13d448 https://github.com/showell/xmas_card/commit/5e13d448b848abf3276868a1f9ae746949afbef2
+published 2026-12-13T01:50:33Z
+xmas_card 641fd6dd https://github.com/showell/xmas_card/commit/641fd6dd582f36544043137f021e665970da319d
 2684 bytes  v3/crew/projection.mjs
 3698 bytes  v3/draw/art/motion.mjs
 34726 bytes  v3/draw/art/pets.mjs
@@ -11,8 +11,8 @@ xmas_card 5e13d448 https://github.com/showell/xmas_card/commit/5e13d448b848abf32
 1793 bytes  v4/actors/cat/jumps_down.mjs
 1075 bytes  v4/actors/cat/poses.mjs
 1057 bytes  v4/actors/cat/watches.mjs
-2894 bytes  v4/actors/dog.mjs
-3585 bytes  v4/actors/dog/attention.mjs
+3019 bytes  v4/actors/dog.mjs
+3881 bytes  v4/actors/dog/attention.mjs
 1651 bytes  v4/actors/dog/beside_owner.mjs
 4262 bytes  v4/actors/dog/darts_out.mjs
 815 bytes  v4/actors/dog/gaits.mjs
@@ -22,7 +22,7 @@ xmas_card 5e13d448 https://github.com/showell/xmas_card/commit/5e13d448b848abf32
 340 bytes  v4/actors/dog/lies_watching.mjs
 3251 bytes  v4/actors/dog/neck.mjs
 369 bytes  v4/actors/dog/owner.mjs
-2236 bytes  v4/actors/dog/paw_step.mjs
+2788 bytes  v4/actors/dog/paw_step.mjs
 879 bytes  v4/actors/dog/pose_blend.mjs
 2389 bytes  v4/actors/dog/poses.mjs
 130 bytes  v4/actors/dog/size.mjs
@@ -97,6 +97,6 @@ xmas_card 5e13d448 https://github.com/showell/xmas_card/commit/5e13d448b848abf32
 2435 bytes  v4/world/places.mjs
 1843 bytes  v4/world/plan.mjs
 1074 bytes  v4/world/segments.mjs
-6780 bytes  v4/world/sim.mjs
+7007 bytes  v4/world/sim.mjs
 1179 bytes  v4/world/spine.mjs
 3978 bytes  v4/world/ways.mjs
