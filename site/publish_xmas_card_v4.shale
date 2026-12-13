@@ -10,8 +10,9 @@
 -- v4 is developed on xmas_card's branch v2, so the card's main is left
 -- alone: the script takes the files straight from the commit at origin's v2
 -- (after a fetch), with `git show`, so what is published is always a commit
--- anyone can fetch, and no checkout is switched. It copies v4/play.html and
--- v4/study.html (a study played as a movie), every .mjs file under v4/
+-- anyone can fetch, and no checkout is switched. It copies v4/play.html,
+-- v4/study.html (a study played as a movie) and v4/pull_plan.html (the
+-- pull's two poses, drawn), every .mjs file under v4/
 -- except its tools/ and tests/ (v4 stands alone: it imports nothing outside
 -- v4/), keeping their folders, so the page is xmas-card-v4/v4/play.html.
 -- It writes a PROVENANCE: the time, the commit,
@@ -53,7 +54,7 @@ function page_files(head)
   local names = {}
   local page_found = false
   for name in lines(all.out) do
-    local page = name == "v4/play.html" or name == "v4/study.html"
+    local page = name == "v4/play.html" or name == "v4/study.html" or name == "v4/pull_plan.html"
     if page then page_found = true end
     local module = ends_with(name, ".mjs") and not starts_with(name, "v4/tools/") and not contains(name, "/tests/")
     if page or module then push(names, name) end
