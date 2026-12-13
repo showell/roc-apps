@@ -1,5 +1,5 @@
-published 2026-12-13T02:11:18Z
-xmas_card ff6ea489 https://github.com/showell/xmas_card/commit/ff6ea48942a303ba3f090d810c29b67e8a4c1bfa
+published 2026-12-13T02:13:40Z
+xmas_card e2a25806 https://github.com/showell/xmas_card/commit/e2a25806dc08d305534b1f097528f43a6a283d0f
 2684 bytes  v3/crew/projection.mjs
 3698 bytes  v3/draw/art/motion.mjs
 34726 bytes  v3/draw/art/pets.mjs
@@ -34,7 +34,7 @@ xmas_card ff6ea489 https://github.com/showell/xmas_card/commit/ff6ea48942a303ba3
 659 bytes  v4/actors/dog/watches.mjs
 7309 bytes  v4/actors/husband.mjs
 2321 bytes  v4/actors/wife.mjs
-3841 bytes  v4/actors/wife/door_tasks.mjs
+4413 bytes  v4/actors/wife/door_tasks.mjs
 675 bytes  v4/actors/wife/watches_dog.mjs
 5220 bytes  v4/crew/operator.mjs
 2980 bytes  v4/crew/tripod.mjs
@@ -86,7 +86,7 @@ xmas_card ff6ea489 https://github.com/showell/xmas_card/commit/ff6ea48942a303ba3
 4475 bytes  v4/props/tree.mjs
 4196 bytes  v4/props/truck.mjs
 2803 bytes  v4/props/truck_turn.mjs
-8008 bytes  v4/scenes/arrival.mjs
+8136 bytes  v4/scenes/arrival.mjs
 2657 bytes  v4/scenes/arrival_continuity.mjs
 1683 bytes  v4/world/body.mjs
 85 bytes  v4/world/clock.mjs
