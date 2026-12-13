@@ -1,5 +1,5 @@
-published 2026-12-13T04:08:58Z
-xmas_card 2947fe37 https://github.com/showell/xmas_card/commit/2947fe37f8c1f10713d0987b5e0218a617708c44
+published 2026-12-13T04:20:24Z
+xmas_card 9ae5d970 https://github.com/showell/xmas_card/commit/9ae5d970270c696d537731a745357b90d5396184
 2256 bytes  v4/actors/cat.mjs
 832 bytes  v4/actors/cat/at_rest.mjs
 1416 bytes  v4/actors/cat/head_aim.mjs
@@ -29,8 +29,8 @@ xmas_card 2947fe37 https://github.com/showell/xmas_card/commit/2947fe37f8c1f1071
 2285 bytes  v4/actors/dog/steps_round.mjs
 988 bytes  v4/actors/dog/turns_on_feet.mjs
 790 bytes  v4/actors/dog/watches.mjs
-19900 bytes  v4/actors/husband.mjs
-4499 bytes  v4/actors/husband/hands.mjs
+20238 bytes  v4/actors/husband.mjs
+5706 bytes  v4/actors/husband/hands.mjs
 447 bytes  v4/actors/husband/size.mjs
 3917 bytes  v4/actors/wife.mjs
 4954 bytes  v4/actors/wife/door_tasks.mjs
@@ -49,7 +49,7 @@ xmas_card 2947fe37 https://github.com/showell/xmas_card/commit/2947fe37f8c1f1071
 795 bytes  v4/draw/dog/trot.mjs
 3771 bytes  v4/draw/draw.mjs
 922 bytes  v4/draw/faces_camera.mjs
-2990 bytes  v4/draw/figures.mjs
+3049 bytes  v4/draw/figures.mjs
 3359 bytes  v4/draw/polygons.mjs
 541 bytes  v4/draw/quadruped/eyes.mjs
 4892 bytes  v4/draw/quadruped/figure.mjs
