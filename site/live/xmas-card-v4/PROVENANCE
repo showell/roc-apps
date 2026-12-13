@@ -1,5 +1,5 @@
-published 2026-12-13T17:14:09Z
-xmas_card b1fe0a09 https://github.com/showell/xmas_card/commit/b1fe0a090913c0a1c94970f222918753e20e3ba1
+published 2026-12-13T17:26:29Z
+xmas_card f2ca7b0c https://github.com/showell/xmas_card/commit/f2ca7b0c597895d2055aa19b53cb64c8fb83288e
 2256 bytes  v4/actors/cat.mjs
 832 bytes  v4/actors/cat/at_rest.mjs
 1416 bytes  v4/actors/cat/head_aim.mjs
@@ -36,7 +36,7 @@ xmas_card b1fe0a09 https://github.com/showell/xmas_card/commit/b1fe0a090913c0a1c
 3690 bytes  v4/actors/husband/glances.mjs
 7272 bytes  v4/actors/husband/hands.mjs
 5318 bytes  v4/actors/husband/hoist_plan.mjs
-8839 bytes  v4/actors/husband/pull_plan.mjs
+9202 bytes  v4/actors/husband/pull_plan.mjs
 467 bytes  v4/actors/husband/size.mjs
 3917 bytes  v4/actors/wife.mjs
 4954 bytes  v4/actors/wife/door_tasks.mjs
@@ -48,22 +48,23 @@ xmas_card b1fe0a09 https://github.com/showell/xmas_card/commit/b1fe0a090913c0a1c
 1107 bytes  v4/draw/cat/parts.mjs
 1292 bytes  v4/draw/cat/rig.mjs
 356 bytes  v4/draw/colour.mjs
-5864 bytes  v4/draw/cover_order.mjs
+6287 bytes  v4/draw/cover_order.mjs
 1103 bytes  v4/draw/dog/eyes.mjs
 1576 bytes  v4/draw/dog/figure.mjs
 925 bytes  v4/draw/dog/parts.mjs
 1524 bytes  v4/draw/dog/rig.mjs
 795 bytes  v4/draw/dog/trot.mjs
-4587 bytes  v4/draw/draw.mjs
+5137 bytes  v4/draw/draw.mjs
 922 bytes  v4/draw/faces_camera.mjs
 3430 bytes  v4/draw/figures.mjs
-8218 bytes  v4/draw/hulls.mjs
+3145 bytes  v4/draw/group.mjs
+8258 bytes  v4/draw/hulls.mjs
 3359 bytes  v4/draw/polygons.mjs
 541 bytes  v4/draw/quadruped/eyes.mjs
 4892 bytes  v4/draw/quadruped/figure.mjs
 4821 bytes  v4/draw/quadruped/rig.mjs
 1230 bytes  v4/draw/robot/build.mjs
-9146 bytes  v4/draw/robot/figure.mjs
+9670 bytes  v4/draw/robot/figure.mjs
 1872 bytes  v4/draw/robot/reach.mjs
 6439 bytes  v4/draw/robot/rig.mjs
 1177 bytes  v4/draw/robot/walk.mjs
@@ -116,7 +117,7 @@ xmas_card b1fe0a09 https://github.com/showell/xmas_card/commit/b1fe0a090913c0a1c
 2138 bytes  v4/scenes/studies/tree_drag.mjs
 2294 bytes  v4/scenes/studies/tree_hoist.mjs
 2722 bytes  v4/scenes/studies/tree_pull.mjs
-5002 bytes  v4/study.html
+5029 bytes  v4/study.html
 635 bytes  v4/world/blend.mjs
 1965 bytes  v4/world/body.mjs
 5446 bytes  v4/world/boxes.mjs
