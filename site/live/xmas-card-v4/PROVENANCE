@@ -1,5 +1,5 @@
-published 2026-12-13T04:40:32Z
-xmas_card ca6fa034 https://github.com/showell/xmas_card/commit/ca6fa0344ca1ebb5d370cd38cb33fb5434cfb848
+published 2026-12-13T05:03:12Z
+xmas_card 378c6586 https://github.com/showell/xmas_card/commit/378c6586848edd983e0ab4329e7ef0eff4cb04c3
 2256 bytes  v4/actors/cat.mjs
 832 bytes  v4/actors/cat/at_rest.mjs
 1416 bytes  v4/actors/cat/head_aim.mjs
@@ -29,10 +29,10 @@ xmas_card ca6fa034 https://github.com/showell/xmas_card/commit/ca6fa0344ca1ebb5d
 2285 bytes  v4/actors/dog/steps_round.mjs
 988 bytes  v4/actors/dog/turns_on_feet.mjs
 790 bytes  v4/actors/dog/watches.mjs
-21360 bytes  v4/actors/husband.mjs
-3440 bytes  v4/actors/husband/glances.mjs
-5703 bytes  v4/actors/husband/hands.mjs
-447 bytes  v4/actors/husband/size.mjs
+23731 bytes  v4/actors/husband.mjs
+3658 bytes  v4/actors/husband/glances.mjs
+6766 bytes  v4/actors/husband/hands.mjs
+467 bytes  v4/actors/husband/size.mjs
 3917 bytes  v4/actors/wife.mjs
 4954 bytes  v4/actors/wife/door_tasks.mjs
 736 bytes  v4/actors/wife/watches_dog.mjs
@@ -50,7 +50,7 @@ xmas_card ca6fa034 https://github.com/showell/xmas_card/commit/ca6fa0344ca1ebb5d
 795 bytes  v4/draw/dog/trot.mjs
 3771 bytes  v4/draw/draw.mjs
 922 bytes  v4/draw/faces_camera.mjs
-3049 bytes  v4/draw/figures.mjs
+3130 bytes  v4/draw/figures.mjs
 3359 bytes  v4/draw/polygons.mjs
 541 bytes  v4/draw/quadruped/eyes.mjs
 4892 bytes  v4/draw/quadruped/figure.mjs
@@ -58,7 +58,7 @@ xmas_card ca6fa034 https://github.com/showell/xmas_card/commit/ca6fa0344ca1ebb5d
 1230 bytes  v4/draw/robot/build.mjs
 8910 bytes  v4/draw/robot/figure.mjs
 1872 bytes  v4/draw/robot/reach.mjs
-5125 bytes  v4/draw/robot/rig.mjs
+5516 bytes  v4/draw/robot/rig.mjs
 1177 bytes  v4/draw/robot/walk.mjs
 2080 bytes  v4/draw/shapes.mjs
 1395 bytes  v4/draw/wall_tiles.mjs
@@ -96,15 +96,15 @@ xmas_card ca6fa034 https://github.com/showell/xmas_card/commit/ca6fa0344ca1ebb5d
 1938 bytes  v4/pace/follow_path.mjs
 1230 bytes  v4/pace/turning.mjs
 4757 bytes  v4/play.html
-6825 bytes  v4/props/tree.mjs
+6839 bytes  v4/props/tree.mjs
 9092 bytes  v4/props/tree_art.mjs
-7192 bytes  v4/props/tree_carry.mjs
+9350 bytes  v4/props/tree_carry.mjs
 4883 bytes  v4/props/truck.mjs
 4041 bytes  v4/props/truck_art.mjs
 3438 bytes  v4/props/truck_turn.mjs
 9180 bytes  v4/scenes/arrival.mjs
-3120 bytes  v4/scenes/arrival_continuity.mjs
-2158 bytes  v4/scenes/studies/tree_hoist.mjs
+3122 bytes  v4/scenes/arrival_continuity.mjs
+2160 bytes  v4/scenes/studies/tree_hoist.mjs
 635 bytes  v4/world/blend.mjs
 1965 bytes  v4/world/body.mjs
 120 bytes  v4/world/clock.mjs
