@@ -1,5 +1,5 @@
-published 2026-12-13T02:26:35Z
-xmas_card c8c3401d https://github.com/showell/xmas_card/commit/c8c3401d2a85b137eb8d150bb65081ba55e6d06a
+published 2026-12-13T02:33:47Z
+xmas_card bfd785bb https://github.com/showell/xmas_card/commit/bfd785bbb2ed970fbb473088a1b62d13ec7c21be
 2684 bytes  v3/crew/projection.mjs
 3698 bytes  v3/draw/art/motion.mjs
 34726 bytes  v3/draw/art/pets.mjs
@@ -7,9 +7,11 @@ xmas_card c8c3401d https://github.com/showell/xmas_card/commit/c8c3401d2a85b137e
 25184 bytes  v3/draw/art/robot.mjs
 1573 bytes  v4/actors/cat.mjs
 565 bytes  v4/actors/cat/at_rest.mjs
-1228 bytes  v4/actors/cat/head_aim.mjs
+1315 bytes  v4/actors/cat/head_aim.mjs
 1793 bytes  v4/actors/cat/jumps_down.mjs
-1075 bytes  v4/actors/cat/poses.mjs
+1080 bytes  v4/actors/cat/poses.mjs
+2214 bytes  v4/actors/cat/shapes.mjs
+1205 bytes  v4/actors/cat/skeleton.mjs
 1057 bytes  v4/actors/cat/watches.mjs
 3019 bytes  v4/actors/dog.mjs
 3881 bytes  v4/actors/dog/attention.mjs
@@ -23,10 +25,10 @@ xmas_card c8c3401d https://github.com/showell/xmas_card/commit/c8c3401d2a85b137e
 3251 bytes  v4/actors/dog/neck.mjs
 369 bytes  v4/actors/dog/owner.mjs
 2788 bytes  v4/actors/dog/paw_step.mjs
-879 bytes  v4/actors/dog/pose_blend.mjs
+755 bytes  v4/actors/dog/pose_blend.mjs
 2389 bytes  v4/actors/dog/poses.mjs
 130 bytes  v4/actors/dog/size.mjs
-1684 bytes  v4/actors/dog/skeleton.mjs
+789 bytes  v4/actors/dog/skeleton.mjs
 1080 bytes  v4/actors/dog/stands_up.mjs
 710 bytes  v4/actors/dog/stands_watching.mjs
 828 bytes  v4/actors/dog/turns_on_feet.mjs
@@ -38,19 +40,23 @@ xmas_card c8c3401d https://github.com/showell/xmas_card/commit/c8c3401d2a85b137e
 675 bytes  v4/actors/wife/watches_dog.mjs
 5220 bytes  v4/crew/operator.mjs
 2980 bytes  v4/crew/tripod.mjs
-1533 bytes  v4/draw/cat.mjs
+1453 bytes  v4/draw/cat/figure.mjs
+900 bytes  v4/draw/cat/parts.mjs
+1093 bytes  v4/draw/cat/rig.mjs
 811 bytes  v4/draw/dog/eyes.mjs
-4440 bytes  v4/draw/dog/figure.mjs
+1404 bytes  v4/draw/dog/figure.mjs
 716 bytes  v4/draw/dog/parts.mjs
-3820 bytes  v4/draw/dog/rig.mjs
+1374 bytes  v4/draw/dog/rig.mjs
 607 bytes  v4/draw/dog/trot.mjs
-2775 bytes  v4/draw/draw.mjs
+2782 bytes  v4/draw/draw.mjs
 553 bytes  v4/draw/faces_camera.mjs
-2003 bytes  v4/draw/figures.mjs
+2051 bytes  v4/draw/figures.mjs
 3284 bytes  v4/draw/painter.mjs
+4451 bytes  v4/draw/quadruped/figure.mjs
+4126 bytes  v4/draw/quadruped/rig.mjs
 1357 bytes  v4/draw/robot/build.mjs
-8466 bytes  v4/draw/robot/figure.mjs
-3240 bytes  v4/draw/robot/rig.mjs
+8381 bytes  v4/draw/robot/figure.mjs
+4214 bytes  v4/draw/robot/rig.mjs
 1723 bytes  v4/draw/shapes.mjs
 587 bytes  v4/draw/stand_up.mjs
 468 bytes  v4/house/bathroom.mjs
@@ -91,6 +97,7 @@ xmas_card c8c3401d https://github.com/showell/xmas_card/commit/c8c3401d2a85b137e
 2803 bytes  v4/props/truck_turn.mjs
 8136 bytes  v4/scenes/arrival.mjs
 2657 bytes  v4/scenes/arrival_continuity.mjs
+436 bytes  v4/world/blend.mjs
 1683 bytes  v4/world/body.mjs
 85 bytes  v4/world/clock.mjs
 540 bytes  v4/world/ease.mjs
@@ -100,6 +107,7 @@ xmas_card c8c3401d https://github.com/showell/xmas_card/commit/c8c3401d2a85b137e
 402 bytes  v4/world/numbers.mjs
 2435 bytes  v4/world/places.mjs
 1843 bytes  v4/world/plan.mjs
+1717 bytes  v4/world/quadruped.mjs
 1074 bytes  v4/world/segments.mjs
 7007 bytes  v4/world/sim.mjs
 1179 bytes  v4/world/spine.mjs
