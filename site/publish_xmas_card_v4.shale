@@ -11,9 +11,8 @@
 -- alone: the script takes the files straight from the commit at origin's v2
 -- (after a fetch), with `git show`, so what is published is always a commit
 -- anyone can fetch, and no checkout is switched. It copies v4/play.html,
--- every .mjs file under v4/ except its tools/ and tests/, and the v3 files
--- v4 draws with (v3/crew/projection.mjs and v3/draw/art/), keeping their
--- folders, so v4's relative imports of ../v3 resolve and the page is
+-- every .mjs file under v4/ except its tools/ and tests/ (v4 stands alone:
+-- it imports nothing outside v4/), keeping their folders, so the page is
 -- xmas-card-v4/v4/play.html. It writes a PROVENANCE: the time, the commit,
 -- and each file's size.
 --
@@ -49,7 +48,7 @@ end
 
 -- The page's files at the commit, by their names in the repository, sorted.
 function page_files(head)
-  local all = must(run({"git", "ls-tree", "-r", "--name-only", head, "v4/", "v3/crew/projection.mjs", "v3/draw/art/"}, {cwd = CARD, timeout_ms = 10000, whole = 200000}))
+  local all = must(run({"git", "ls-tree", "-r", "--name-only", head, "v4/"}, {cwd = CARD, timeout_ms = 10000, whole = 200000}))
   local names = {}
   local page_found = false
   for name in lines(all.out) do
