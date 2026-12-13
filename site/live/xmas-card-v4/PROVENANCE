@@ -1,5 +1,5 @@
-published 2026-12-13T05:16:34Z
-xmas_card 935e36e5 https://github.com/showell/xmas_card/commit/935e36e553f167b5cd1b903ff75237549d43e226
+published 2026-12-13T11:12:48Z
+xmas_card 436592f6 https://github.com/showell/xmas_card/commit/436592f677c6258012fbf4fad81ca96378e7d389
 2256 bytes  v4/actors/cat.mjs
 832 bytes  v4/actors/cat/at_rest.mjs
 1416 bytes  v4/actors/cat/head_aim.mjs
@@ -29,7 +29,7 @@ xmas_card 935e36e5 https://github.com/showell/xmas_card/commit/935e36e553f167b5c
 2285 bytes  v4/actors/dog/steps_round.mjs
 988 bytes  v4/actors/dog/turns_on_feet.mjs
 790 bytes  v4/actors/dog/watches.mjs
-23961 bytes  v4/actors/husband.mjs
+25735 bytes  v4/actors/husband.mjs
 3658 bytes  v4/actors/husband/glances.mjs
 6800 bytes  v4/actors/husband/hands.mjs
 467 bytes  v4/actors/husband/size.mjs
@@ -119,6 +119,6 @@ xmas_card 935e36e5 https://github.com/showell/xmas_card/commit/935e36e553f167b5c
 402 bytes  v4/world/random.mjs
 2051 bytes  v4/world/robot_body.mjs
 2049 bytes  v4/world/segments.mjs
-8251 bytes  v4/world/sim.mjs
+8364 bytes  v4/world/sim.mjs
 1462 bytes  v4/world/spine.mjs
 4386 bytes  v4/world/ways.mjs
