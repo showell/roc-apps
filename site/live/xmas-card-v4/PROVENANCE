@@ -1,5 +1,5 @@
-published 2026-12-13T00:35:01Z
-xmas_card 77048fd7 https://github.com/showell/xmas_card/commit/77048fd73f7f5d97ac06f0045e25d2f976bdb64c
+published 2026-12-13T01:18:12Z
+xmas_card 2150e842 https://github.com/showell/xmas_card/commit/2150e842a938c56dd4cc6ff953ff06e670a021cc
 2684 bytes  v3/crew/projection.mjs
 3698 bytes  v3/draw/art/motion.mjs
 34726 bytes  v3/draw/art/pets.mjs
@@ -11,17 +11,18 @@ xmas_card 77048fd7 https://github.com/showell/xmas_card/commit/77048fd73f7f5d97a
 1793 bytes  v4/actors/cat/jumps_down.mjs
 1075 bytes  v4/actors/cat/poses.mjs
 1057 bytes  v4/actors/cat/watches.mjs
-1737 bytes  v4/actors/dog.mjs
+2441 bytes  v4/actors/dog.mjs
 1651 bytes  v4/actors/dog/beside_owner.mjs
 4200 bytes  v4/actors/dog/darts_out.mjs
-984 bytes  v4/actors/dog/gaits.mjs
+816 bytes  v4/actors/dog/gaits.mjs
 1635 bytes  v4/actors/dog/in_his_way.mjs
 2548 bytes  v4/actors/dog/keeps_by_owner.mjs
-1303 bytes  v4/actors/dog/lies_watching.mjs
-3651 bytes  v4/actors/dog/neck.mjs
+3069 bytes  v4/actors/dog/lies_watching.mjs
+3728 bytes  v4/actors/dog/neck.mjs
 130 bytes  v4/actors/dog/size.mjs
-2661 bytes  v4/actors/dog/skeleton.mjs
-6996 bytes  v4/actors/husband.mjs
+5341 bytes  v4/actors/dog/skeleton.mjs
+3936 bytes  v4/actors/dog/twist.mjs
+7309 bytes  v4/actors/husband.mjs
 2301 bytes  v4/actors/wife.mjs
 3553 bytes  v4/actors/wife/door_tasks.mjs
 675 bytes  v4/actors/wife/watches_dog.mjs
@@ -31,8 +32,8 @@ xmas_card 77048fd7 https://github.com/showell/xmas_card/commit/77048fd73f7f5d97a
 811 bytes  v4/draw/dog/eyes.mjs
 4440 bytes  v4/draw/dog/figure.mjs
 716 bytes  v4/draw/dog/parts.mjs
-3023 bytes  v4/draw/dog/rig.mjs
-432 bytes  v4/draw/dog/trot.mjs
+3741 bytes  v4/draw/dog/rig.mjs
+607 bytes  v4/draw/dog/trot.mjs
 2775 bytes  v4/draw/draw.mjs
 553 bytes  v4/draw/faces_camera.mjs
 2378 bytes  v4/draw/figures.mjs
@@ -73,8 +74,8 @@ xmas_card 77048fd7 https://github.com/showell/xmas_card/commit/77048fd73f7f5d97a
 4475 bytes  v4/props/tree.mjs
 4196 bytes  v4/props/truck.mjs
 2803 bytes  v4/props/truck_turn.mjs
-7178 bytes  v4/scenes/arrival.mjs
-2533 bytes  v4/scenes/arrival_continuity.mjs
+7601 bytes  v4/scenes/arrival.mjs
+2574 bytes  v4/scenes/arrival_continuity.mjs
 1683 bytes  v4/world/body.mjs
 85 bytes  v4/world/clock.mjs
 540 bytes  v4/world/ease.mjs
