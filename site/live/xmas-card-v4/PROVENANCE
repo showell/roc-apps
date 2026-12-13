@@ -1,5 +1,5 @@
-published 2026-12-13T16:25:42Z
-xmas_card 7a12171a https://github.com/showell/xmas_card/commit/7a12171ab69c3cfd1e1891473c237a0a3e0940e1
+published 2026-12-13T17:04:54Z
+xmas_card 1638644a https://github.com/showell/xmas_card/commit/1638644a4d4d8088af1082e207224a287b723306
 2256 bytes  v4/actors/cat.mjs
 832 bytes  v4/actors/cat/at_rest.mjs
 1416 bytes  v4/actors/cat/head_aim.mjs
@@ -36,6 +36,7 @@ xmas_card 7a12171a https://github.com/showell/xmas_card/commit/7a12171ab69c3cfd1
 3690 bytes  v4/actors/husband/glances.mjs
 7272 bytes  v4/actors/husband/hands.mjs
 5318 bytes  v4/actors/husband/hoist_plan.mjs
+8839 bytes  v4/actors/husband/pull_plan.mjs
 467 bytes  v4/actors/husband/size.mjs
 3917 bytes  v4/actors/wife.mjs
 4954 bytes  v4/actors/wife/door_tasks.mjs
@@ -109,6 +110,7 @@ xmas_card 7a12171a https://github.com/showell/xmas_card/commit/7a12171ab69c3cfd1
 4882 bytes  v4/props/truck_art.mjs
 637 bytes  v4/props/truck_size.mjs
 3438 bytes  v4/props/truck_turn.mjs
+6475 bytes  v4/pull_plan.html
 9921 bytes  v4/scenes/arrival.mjs
 3122 bytes  v4/scenes/arrival_continuity.mjs
 2138 bytes  v4/scenes/studies/tree_drag.mjs
