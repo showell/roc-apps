@@ -14,11 +14,10 @@
 //           headTurn, headTilt (radians), droop (0 to 1, the antenna),
 //           feet: [left, right] { dx (forward), lift },
 //           hands: [left, right] null (hanging, swung by `armSwing`, -1 to 1)
-//           or { x, y, s } (forward, up negative, side) }, lengths in his units
+//           or { x, y, s, w } (forward, up negative, side; w 0 to 1, the
+//           elbow wrapped out and over what the hand holds) }, lengths in his units
 //
 //   rig(o, pose, k) -> { at, upper, headAt, head, torso, legs, arms, neck }
-//   shoulderOf(pose) -> { f, u }   his shoulders in his own [forward, up], his units
-//     (each SIZE.shoulder to its side)
 //   at(f, u, s), upper(f, u, s), headAt(f, u, s) -> [x, y, z] metres: a point
 //     of his own frame with his hips, of his upper body, of his head (below);
 //   legs [{ side, hip, knee, foot, heel, toe }], arms [{ side, shoulder,
@@ -27,15 +26,8 @@
 //     in his own [forward, up] (f, u), his units.
 
 import { reach, reach3 } from "./reach.mjs";
-import { SIZE } from "./build.mjs";
+import { SIZE, hipOf, shoulderOf } from "../../world/robot_body.mjs";
 import { bodyPoint } from "../../world/spine.mjs";
-
-// His body bends forward at the hip by `lean`; his hips go back to balance.
-const hipOf = (pose) => ({ f: -(pose.lean ?? 0) * 20, u: pose.hip ?? 52 });
-export function shoulderOf(pose) {
-  const lean = pose.lean ?? 0, hip = hipOf(pose), d = SIZE.torso - 8;
-  return { f: hip.f + Math.sin(lean) * d, u: hip.u + Math.cos(lean) * d };
-}
 
 export function rig(o, pose, k) {
   const S = SIZE, m = k / 100;
@@ -74,7 +66,8 @@ export function rig(o, pose, k) {
     const swing = pose.armSwing ? pose.armSwing * (i === 0 ? 1 : -1) : 0;
     const target = hand ? { x: hand.x, y: hand.y } : { x: shoulder.f + swing * 14, y: -shoulder.u + 48 };
     const s = hand?.s ?? side * (S.shoulder + 4);
-    const r = reach3([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, S.fore, [-1, -0.2, side * 0.5]);
+    const w = hand?.w ?? 0, hint = [-1 + w, -0.2 + 0.5 * w, side * (0.5 + 0.5 * w)];
+    const r = reach3([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, S.fore, hint);
     return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(...r.joint), hand: upper(...r.end) };
   });
   return { at, upper, headAt, head, torso, legs, arms, neck };
