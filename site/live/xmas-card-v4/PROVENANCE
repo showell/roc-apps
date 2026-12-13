@@ -1,5 +1,5 @@
-published 2026-12-13T03:53:16Z
-xmas_card f03a13f5 https://github.com/showell/xmas_card/commit/f03a13f5538deae3ebc66ed176ca8cd0ac5e068d
+published 2026-12-13T04:08:58Z
+xmas_card 2947fe37 https://github.com/showell/xmas_card/commit/2947fe37f8c1f10713d0987b5e0218a617708c44
 2256 bytes  v4/actors/cat.mjs
 832 bytes  v4/actors/cat/at_rest.mjs
 1416 bytes  v4/actors/cat/head_aim.mjs
@@ -29,8 +29,8 @@ xmas_card f03a13f5 https://github.com/showell/xmas_card/commit/f03a13f5538deae3e
 2285 bytes  v4/actors/dog/steps_round.mjs
 988 bytes  v4/actors/dog/turns_on_feet.mjs
 790 bytes  v4/actors/dog/watches.mjs
-16963 bytes  v4/actors/husband.mjs
-4264 bytes  v4/actors/husband/hands.mjs
+19900 bytes  v4/actors/husband.mjs
+4499 bytes  v4/actors/husband/hands.mjs
 447 bytes  v4/actors/husband/size.mjs
 3917 bytes  v4/actors/wife.mjs
 4954 bytes  v4/actors/wife/door_tasks.mjs
@@ -57,7 +57,7 @@ xmas_card f03a13f5 https://github.com/showell/xmas_card/commit/f03a13f5538deae3e
 1230 bytes  v4/draw/robot/build.mjs
 8910 bytes  v4/draw/robot/figure.mjs
 1872 bytes  v4/draw/robot/reach.mjs
-4849 bytes  v4/draw/robot/rig.mjs
+5125 bytes  v4/draw/robot/rig.mjs
 1177 bytes  v4/draw/robot/walk.mjs
 2080 bytes  v4/draw/shapes.mjs
 1395 bytes  v4/draw/wall_tiles.mjs
@@ -97,8 +97,8 @@ xmas_card f03a13f5 https://github.com/showell/xmas_card/commit/f03a13f5538deae3e
 4757 bytes  v4/play.html
 6825 bytes  v4/props/tree.mjs
 9092 bytes  v4/props/tree_art.mjs
-7076 bytes  v4/props/tree_carry.mjs
-4767 bytes  v4/props/truck.mjs
+7192 bytes  v4/props/tree_carry.mjs
+4798 bytes  v4/props/truck.mjs
 4041 bytes  v4/props/truck_art.mjs
 3438 bytes  v4/props/truck_turn.mjs
 9156 bytes  v4/scenes/arrival.mjs
@@ -116,7 +116,7 @@ xmas_card f03a13f5 https://github.com/showell/xmas_card/commit/f03a13f5538deae3e
 2258 bytes  v4/world/plan.mjs
 1980 bytes  v4/world/quadruped.mjs
 402 bytes  v4/world/random.mjs
-1341 bytes  v4/world/robot_body.mjs
+2051 bytes  v4/world/robot_body.mjs
 2049 bytes  v4/world/segments.mjs
 8251 bytes  v4/world/sim.mjs
 1462 bytes  v4/world/spine.mjs
