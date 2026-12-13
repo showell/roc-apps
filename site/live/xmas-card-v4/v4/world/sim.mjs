@@ -26,7 +26,10 @@
 // step under way, its standing orders. Nothing here knows a story time:
 // the scene runs until its call sheet is done.
 
-import { DT, stepWalker, stepFlight, easeNumbers } from "./body.mjs";
+import { DT } from "./clock.mjs";
+import { stepFlight } from "./flight.mjs";
+import { easeNumbers } from "./ease.mjs";
+import { stepWalker } from "./body.mjs";
 import { isOutdoors } from "./places.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
 import { stepTree, carryTree } from "../props/tree.mjs";
@@ -122,7 +125,7 @@ function apply(world, me, d, cast) {
   // A leap starts now: the body leaves the ground in the next frame.
   if (d.leap) { me.flight = { ...d.leap }; me.speed = 0; me.yaw = 0; }
   if (d.pose) easeNumbers(me.pose, d.pose, cast.poseRates);
-  for (const k of ["look", "mood"]) if (d[k] !== undefined) me[k] = d[k];
+  for (const k of ["look", "mood", "posture"]) if (d[k] !== undefined) me[k] = d[k];
   if (d.door) world.door.push = d.door;
   if (d.grip) Object.assign(world.tree, { held: d.grip.by, inBed: false, grip: d.grip.at });
   if (d.gripRates) easeNumbers(world.tree.grip, d.gripRates.target, d.gripRates.rates);

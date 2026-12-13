@@ -10,7 +10,7 @@ import { NORTH_LANE } from "../outside/road.mjs";
 import { TOP_SPEED } from "../props/truck_turn.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
-import { headingTo } from "../world/body.mjs";
+import { headingTo } from "../world/ground.mjs";
 import { ends } from "../props/tree.mjs";
 import * as tripod from "../crew/tripod.mjs";
 import * as operator from "../crew/operator.mjs";
@@ -30,7 +30,7 @@ export function start() {
     actors: {
       husband: husband.start([0, 0, -Math.PI / 2]),
       wife: wife.start("at the door", headingTo(SPOTS["at the door"], SPOTS["on the threshold"]), { holdingKnob: true }),
-      dog: dog.start("dog waits", headingTo(SPOTS["dog waits"], [PLAN.door.mid, PLAN.F]), "sit"),
+      dog: dog.start("dog waits", headingTo(SPOTS["dog waits"], [PLAN.door.mid, PLAN.F]), "sit", "husband"),
       cat: cat.start("sill", -Math.PI / 2),
     },
   };

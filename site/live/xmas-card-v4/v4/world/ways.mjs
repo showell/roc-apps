@@ -8,16 +8,13 @@
 //   { circle: { c: [x, z], r }, clear }                    a body
 // each to be kept `clear` metres from.
 
-import { dist } from "./body.mjs";
+import { dist } from "./ground.mjs";
+import { fromSegment } from "./segments.mjs";
 
 // How far a point is outside an obstacle's keep-clear zone (negative inside).
 export function room(p, o) {
   if (o.circle) return dist(p, o.circle.c) - o.circle.r - o.clear;
-  if (o.segment) {
-    const { a, b } = o.segment, vx = b[0] - a[0], vz = b[1] - a[1];
-    const k = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vz) / (vx * vx + vz * vz || 1)));
-    return Math.hypot(p[0] - (a[0] + k * vx), p[1] - (a[1] + k * vz)) - o.clear;
-  }
+  if (o.segment) return fromSegment(p, o.segment.a, o.segment.b) - o.clear;
   const { c, ax, hl, hw } = o.box, dx = p[0] - c[0], dz = p[1] - c[1];
   const along = Math.abs(dx * ax[0] + dz * ax[1]) - hl, across = Math.abs(dx * ax[1] - dz * ax[0]) - hw;
   return Math.hypot(Math.max(along, 0), Math.max(across, 0)) + Math.min(Math.max(along, across), 0) - o.clear;
@@ -73,13 +70,13 @@ export function findWay(p, q, obstacles) {
     const e = escape(p, obstacles);
     if (e) return [e, ...findWay(e, q, obstacles)];
   }
-  const blocking = (a, b) => clearWay(a, b, obstacles);
-  if (blocking(p, q)) return [q];
+  const clearBetween = (a, b) => clearWay(a, b, obstacles);
+  if (clearBetween(p, q)) return [q];
   const vias = obstacles.flatMap(roundPoints).filter((v) => isClear(v, obstacles));
   let best = null;
   const consider = (pts) => { if (!best || length([p, ...pts]) < length([p, ...best])) best = pts; };
-  for (const v of vias) if (blocking(p, v) && clearWay(v, q, obstacles)) consider([v, q]);
+  for (const v of vias) if (clearBetween(p, v) && clearWay(v, q, obstacles)) consider([v, q]);
   if (best) return best;
-  for (const v of vias) if (blocking(p, v)) for (const w of vias) if (w !== v && clearWay(v, w, obstacles) && clearWay(w, q, obstacles)) consider([v, w, q]);
+  for (const v of vias) if (clearBetween(p, v)) for (const w of vias) if (w !== v && clearWay(v, w, obstacles) && clearWay(w, q, obstacles)) consider([v, w, q]);
   return best ?? [q];
 }
