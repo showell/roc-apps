@@ -1,5 +1,5 @@
-published 2026-12-13T17:26:29Z
-xmas_card f2ca7b0c https://github.com/showell/xmas_card/commit/f2ca7b0c597895d2055aa19b53cb64c8fb83288e
+published 2026-12-13T17:30:10Z
+xmas_card 9357745e https://github.com/showell/xmas_card/commit/9357745e14f70e39f68076e1fa2c2c7b5ad2b20e
 2256 bytes  v4/actors/cat.mjs
 832 bytes  v4/actors/cat/at_rest.mjs
 1416 bytes  v4/actors/cat/head_aim.mjs
@@ -36,7 +36,7 @@ xmas_card f2ca7b0c https://github.com/showell/xmas_card/commit/f2ca7b0c597895d20
 3690 bytes  v4/actors/husband/glances.mjs
 7272 bytes  v4/actors/husband/hands.mjs
 5318 bytes  v4/actors/husband/hoist_plan.mjs
-9202 bytes  v4/actors/husband/pull_plan.mjs
+11522 bytes  v4/actors/husband/pull_plan.mjs
 467 bytes  v4/actors/husband/size.mjs
 3917 bytes  v4/actors/wife.mjs
 4954 bytes  v4/actors/wife/door_tasks.mjs
