@@ -1,4 +1,7 @@
-published 2026-12-05T16:53:46Z
-roc 0.1.0_RC1
-roc-js-interpreter 55e66fd3 https://github.com/showell/roc-js-interpreter/commit/55e66fd3bfe5202538e3724f384c3118137a4ee1 (its js/build.shale)
-sha256 cb6901e7a68b97cc  8374321 bytes  js.cb6901e7a68b97cc.wasm
+published 2026-12-14T22:44:40Z
+ocaml 4.14.1
+wasm_of_ocaml 6.5.0
+dune 3.25.0
+binaryen 123
+kava-compiler d71ed4ad https://github.com/showell/kava-compiler/commit/d71ed4ad090e431ce35c899cc4b45cef94f4a961 (its scripts/build_playground.shale)
+sha256 df58c45f9bae433f  347170 bytes  playground.bc.wasm.assets/code-88205d05d9f01ff2cbeb.wasm

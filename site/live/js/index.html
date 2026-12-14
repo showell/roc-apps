@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JavaScript, in Roc</title>
-<script src="../shared/home.js"></script>
+<title>JavaScript, in OCaml</title>
 </head>
 <body>
-<!-- A subset of JavaScript run by an interpreter written in Roc. The page,
-     its styles included, is built by js_page.js; the interpreter is js.wasm,
-     driven through js_runner.js. -->
-<script type="module" src="js_page.a97c7d2bfa8ea38e.js"></script>
+<!-- A subset of JavaScript run by kava-compiler's VM, OCaml compiled to
+     wasm by wasm_of_ocaml. js_page.js builds the page, its styles included;
+     ocaml_runner.js loads the VM (playground.bc.wasm.js, which finds its
+     wasm beside itself) and drives it. -->
+<script type="module" src="js_page.js"></script>
 </body>
 </html>
