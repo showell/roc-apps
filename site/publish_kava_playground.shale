@@ -1,0 +1,282 @@
+-- budget: programs=100 steps=100000000 read_bytes=200000000
+-- This script publishes kava-compiler's JavaScript playground to staging at
+-- site/live/js/: the playground's page on kava-compiler's VM, OCaml compiled
+-- to wasm by wasm_of_ocaml. It replaced roc-js-interpreter's Roc playground
+-- there; that repository's book, at site/live/js-book/, is still
+-- site/publish_roc_js.shale's. The landing page's KavaScript card links the
+-- playground.
+--
+--   cd <roc-apps checkout> && shale site/publish_kava_playground.shale
+--   cd <roc-apps checkout> && shale site/publish_kava_playground.shale dry=1
+--
+-- The sources stay in kava-compiler (repos:kava-compiler). The script
+-- refuses that checkout when it has changes of any kind (an untracked file
+-- included) or its HEAD is on no branch of GitHub's, so what is published is
+-- always a commit anyone can fetch. It builds there with the repository's
+-- own scripts/build_playground.shale, which builds the wasm under the opam
+-- switch's dune (the `opam:` mount), assembles the page in
+-- build:scratch/playground-site/, and checks it under node (every sample
+-- against its oracle, and the page's boot). A build that leaves the
+-- checkout changed is refused.
+--
+-- The site folder is copied over site/live/js/ whole, with a PROVENANCE: the
+-- OCaml compiler, wasm_of_ocaml, dune and binaryen versions the switch has,
+-- the kava-compiler commit, and a hash of the wasm. Then it checks what it
+-- copied: the page must hold exactly PAGE_FIXED and one wasm in
+-- playground.bc.wasm.assets/ named as wasm_of_ocaml names it by its bytes,
+-- and no `src`, `href`, `fetch` or `url()` URL may start with `/` or name a
+-- network scheme (an `<a>`'s href aside). A failed check stops before git,
+-- leaving site/live/ changed and uncommitted. The folder is committed alone,
+-- one commit with the PROVENANCE in its message, and pushed with git_push.
+-- site/deploy.shale takes it to prod with the rest.
+--
+-- Only the wasm's name changes with its bytes; the page's other files keep
+-- their names, which is safe because staging sends no-store and prod
+-- no-cache (ops/Caddyfile, ops/roc.lynrummy.com.caddy), so a browser asks
+-- for each again. Both send a .wasm as application/wasm, which
+-- instantiateStreaming needs (the runner falls back to the bytes anyway).
+--
+-- Option, for a proof that touches no staging:
+--
+--   dry=1    build, copy into build:roc-apps/publish_kava_playground.dry/
+--            (replaced each run, left for reading), write the PROVENANCE and
+--            check, then compare it with today's site/live/js/ file by file,
+--            PROVENANCE aside, and stop before git
+
+const KAVA = "repos:kava-compiler"
+const REPO_URL = "https://github.com/showell/kava-compiler"
+const BUILD_SCRIPT = "scripts/build_playground.shale"
+const SITE = "build:scratch/playground-site"
+const DRY = arg("dry", 0) == 1
+const LIVE = "site/live"
+const DRY_DIR = "build:roc-apps/publish_kava_playground.dry"
+const STAGING = "http://localhost:9200/"
+const TOOL_WANT = "version: the opam switch's tools, for the PROVENANCE"
+-- The page's files but its wasm, which is WASM_PATTERN.
+const PAGE_FIXED = {"index.html", "js_memory.js", "js_page.js", "js_painter.js", "js_samples.js", "ocaml_runner.js", "playground.bc.wasm.js"}
+const WASM_PATTERN = "^playground\\.bc\\.wasm\\.assets/code-[0-9a-f]{20}\\.wasm$"
+
+-- Stops the publish when kava-compiler has a change of any kind.
+function refuse_changes(when)
+  if not git_is_clean(KAVA) then
+    for s in git_status(KAVA) do print(s.code .. " " .. s.path) end
+    fail("publish_kava_playground: kava-compiler has changes " .. when .. "; commit and push them first")
+  end
+  return nil
+end
+
+-- The kava-compiler commit to publish, its full hash: clean, and on a
+-- branch of origin.
+function kava_commit()
+  if not exists(KAVA .. "/" .. BUILD_SCRIPT) then fail("publish_kava_playground: no kava-compiler checkout with " .. BUILD_SCRIPT .. " at " .. KAVA) end
+  refuse_changes("before the build")
+  git_fetch(KAVA)
+  local head = trim(must(run({"git", "rev-parse", "HEAD"}, {cwd = KAVA, timeout_ms = 10000, tail = 2})).out)
+  local on = must(run({"git", "branch", "-r", "--contains", head}, {cwd = KAVA, timeout_ms = 10000, tail = 20}))
+  if trim(on.out) == "" then fail("publish_kava_playground: kava-compiler's HEAD " .. sub(head, 1, 7) .. " is on no branch of origin; push it first") end
+  return head
+end
+
+-- One tool's version line, as the switch's environment runs it.
+function tool_says(argv)
+  local env = {PATH = real("opam:bin") .. ":/usr/bin:/bin", OPAM_SWITCH_PREFIX = real("opam:.")}
+  return trim(must(run(argv, {timeout_ms = 30000, tail = 2, env = env, want = TOOL_WANT})).out)
+end
+
+-- The PROVENANCE's toolchain lines: the OCaml compiler (the switch's
+-- ocaml-system is the box's), wasm_of_ocaml, dune and binaryen.
+function toolchain()
+  local bin = real("opam:bin")
+  local text = "ocaml " .. tool_says({"ocamlc", "-version"}) .. "\n"
+  text = text .. "wasm_of_ocaml " .. tool_says({bin .. "/wasm_of_ocaml", "--version"}) .. "\n"
+  text = text .. "dune " .. tool_says({bin .. "/dune", "--version"}) .. "\n"
+  local binaryen = re_find(tool_says({bin .. "/wasm-opt", "--version"}), "version (\\d+)")
+  if binaryen == nil then fail("publish_kava_playground: wasm-opt --version names no version") end
+  text = text .. "binaryen " .. binaryen.groups[1] .. "\n"
+  return text
+end
+
+-- kava-compiler's playground build, run from its root.
+function build()
+  local b = run({"shale", BUILD_SCRIPT}, {cwd = KAVA, timeout_ms = 1500000, tail = 40, nice = 19})
+  print(trim(b.out))
+  if b.code ~= 0 then fail("publish_kava_playground: kava-compiler's " .. BUILD_SCRIPT .. " failed") end
+  return nil
+end
+
+-- Every file below `dir`, by its name under it, sorted.
+function files_under(dir)
+  local names = {}
+  for e in walk_all(dir, {kind = "file"}) do push(names, sub(e.path, #dir + 2, #e.path)) end
+  sort(names)
+  return names
+end
+
+-- Each file's sha256 below `dir`, by its name under it, PROVENANCE aside.
+function sums_under(dir)
+  local names = {}
+  local argv = {"sha256sum"}
+  for f in files_under(dir) do
+    if f ~= "PROVENANCE" then
+      push(names, f)
+      push(argv, real(dir .. "/" .. f))
+    end
+  end
+  local sums = {}
+  if #names == 0 then return sums end
+  local said = lines(trim(must(run(argv, {timeout_ms = 60000, whole = 200000})).out))
+  for i = 1, #names do sums[names[i]] = sub(said[i], 1, 64) end
+  return sums
+end
+
+-- The page's wasm, by its name under `page`.
+function page_wasm(page)
+  for f in files_under(page) do
+    if ends_with(f, ".wasm") then return f end
+  end
+  fail("publish_kava_playground: " .. page .. " holds no wasm")
+end
+
+function provenance(head, tools, page)
+  local stamp = trim(must(run({"date", "-u", "+%Y-%m-%dT%H:%M:%SZ"}, {timeout_ms = 5000, tail = 2})).out)
+  local text = "published " .. stamp .. "\n" .. tools
+  text = text .. "kava-compiler " .. sub(head, 1, 8) .. " " .. REPO_URL .. "/commit/" .. head .. " (its " .. BUILD_SCRIPT .. ")\n"
+  local w = page_wasm(page)
+  local sum = trim(must(run({"sha256sum", real(page .. "/" .. w)}, {timeout_ms = 30000, tail = 2})).out)
+  text = text .. "sha256 " .. sub(sum, 1, 16) .. "  " .. stat(page .. "/" .. w).size .. " bytes  " .. w .. "\n"
+  return text
+end
+
+-- One check's line; a failed one stops the publish.
+function check_line(name, ok, detail)
+  local verdict = "PASS"
+  if not ok then verdict = "FAIL" end
+  print(verdict .. "  " .. name .. ": " .. detail)
+  if not ok then fail("publish_kava_playground: the check of " .. name .. " failed; the copy is changed and not committed") end
+  return nil
+end
+
+-- The page holds PROVENANCE, each of PAGE_FIXED and one wasm named by
+-- WASM_PATTERN, and nothing else.
+function check_page_files(page)
+  local found = files_under(page)
+  local missing = {}
+  for f in PAGE_FIXED do
+    if not has_item(found, f) then push(missing, f) end
+  end
+  if not has_item(found, "PROVENANCE") then push(missing, "PROVENANCE") end
+  local wasms = 0
+  local other = {}
+  for f in found do
+    if re_find(f, WASM_PATTERN) ~= nil then
+      wasms = wasms + 1
+    elseif f ~= "PROVENANCE" and not has_item(PAGE_FIXED, f) then
+      push(other, f)
+    end
+  end
+  local ok = #missing == 0 and #other == 0 and wasms == 1
+  check_line("files", ok, page .. " holds " .. join(found, " ") .. "; expected PROVENANCE, " .. join(PAGE_FIXED, ", ") .. " and one playground.bc.wasm.assets/code-<20 hex digits>.wasm; missing: " .. join(missing, " ") .. "; unexpected: " .. join(other, " ") .. "; wasms: " .. wasms)
+  return nil
+end
+
+-- No resource of the text files below `dir` is rooted at `/`, and none but
+-- an `<a>`'s href names a network scheme (`<scheme>://`).
+function check_relative(dir)
+  local rooted = 0
+  local schemed = 0
+  local files = 0
+  for f in files_under(dir) do
+    if ends_with(f, ".html") or ends_with(f, ".js") or ends_with(f, ".css") then
+      files = files + 1
+      local text = read(dir .. "/" .. f)
+      rooted = rooted + #re_find_all(text, [=[(?:src|href)\s*=\s*["']?/|fetch(?:ed)?\(\s*["'`]/|url\(\s*["']?/]=])
+      schemed = schemed + #re_find_all(text, [=[src\s*=\s*["']?[a-z]+://|<link[^>]*href\s*=\s*["']?[a-z]+://|fetch(?:ed)?\(\s*["'`][a-z]+://|url\(\s*["']?[a-z]+://]=])
+    end
+  end
+  check_line("relative URLs", rooted + schemed == 0, dir .. ": " .. rooted .. " src, href, fetch or url() URLs in its " .. files .. " text files start with /, and " .. schemed .. " resources name a network scheme")
+  return nil
+end
+
+-- A dry run's folder beside today's staging, file by file, PROVENANCE
+-- aside: each file only one side has, and each whose bytes differ.
+function compare(name, built, live)
+  local a = sums_under(built)
+  local b = sums_under(live)
+  local names = {}
+  for k in keys(a) do push(names, k) end
+  for k in keys(b) do
+    if not has_key(a, k) then push(names, k) end
+  end
+  sort(names)
+  local same = 0
+  local differ = 0
+  for f in names do
+    if not has_key(b, f) then
+      differ = differ + 1
+      print("  only in the build: " .. name .. "/" .. f .. " (" .. stat(built .. "/" .. f).size .. " bytes)")
+    elseif not has_key(a, f) then
+      differ = differ + 1
+      print("  only in site/live: " .. name .. "/" .. f .. " (" .. stat(live .. "/" .. f).size .. " bytes)")
+    elseif a[f] ~= b[f] then
+      differ = differ + 1
+      print("  differs: " .. name .. "/" .. f .. " (" .. stat(built .. "/" .. f).size .. " bytes built, " .. stat(live .. "/" .. f).size .. " in site/live)")
+    else
+      same = same + 1
+    end
+  end
+  if differ == 0 then
+    print("SAME  " .. name .. ": " .. same .. " files equal site/live/" .. name .. "'s, PROVENANCE aside")
+  else
+    print("DIFF  " .. name .. ": " .. differ .. " files differ from site/live/" .. name .. "'s, " .. same .. " equal, PROVENANCE aside")
+  end
+  return differ
+end
+
+function main()
+  local head = kava_commit()
+  local tools = toolchain()
+  print("kava-compiler " .. sub(head, 1, 8) .. ", clean and on origin")
+  if not DRY then
+    local staged = run({"git", "diff", "--cached", "--quiet"}, {timeout_ms = 10000, tail = 5})
+    if staged.code ~= 0 then fail("publish_kava_playground: roc-apps' index already holds staged changes; commit or unstage them first") end
+  end
+
+  build()
+  refuse_changes("after the build (it rewrote a tracked file or left an untracked one)")
+
+  local root = LIVE
+  if DRY then
+    if exists(DRY_DIR) then remove_tree(DRY_DIR) end
+    mkdir(DRY_DIR)
+    root = DRY_DIR
+  end
+  local page = root .. "/js"
+  if exists(page) then remove_tree(page) end
+  copy(SITE, page)
+  local text = provenance(head, tools, page)
+  create(page .. "/PROVENANCE", text)
+  print("js/PROVENANCE:\n" .. trim(text))
+
+  check_page_files(page)
+  check_relative(page)
+
+  if DRY then
+    compare("js", page, LIVE .. "/js")
+    print("dry run: nothing committed; the copy is at " .. DRY_DIR)
+    return nil
+  end
+
+  must(run({"git", "add", "-A", "--", page}, {timeout_ms = 30000, tail = 5}))
+  local same = run({"git", "diff", "--cached", "--quiet", "--", page}, {timeout_ms = 10000, tail = 5})
+  if same.code == 0 then
+    print("staging already has this page; nothing to publish")
+    return nil
+  end
+  local msg = "site: publish js (kava-compiler's playground, on the OCaml VM) to staging\n\njs/PROVENANCE:\n" .. text
+  must(run({"git", "commit", "-q", "-F", "-", "--", page}, {timeout_ms = 60000, tail = 10, stdin = msg}))
+  git_push(".")
+  print("published js to staging: " .. STAGING .. "js/")
+  return nil
+end
+
+main()

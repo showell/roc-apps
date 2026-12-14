@@ -105,14 +105,16 @@ Apps"):
   (`ops/Caddyfile`);
 - **staging** is `site/live/`, tracked, which `site/publish.shale`,
   `site/publish_screensavers.shale`, `site/publish_safari_walk.shale`,
-  `site/publish_markdown.shale`, `site/publish_roc_js.shale` and
+  `site/publish_markdown.shale`, `site/publish_roc_js.shale`,
+  `site/publish_kava_playground.shale` and
   `site/publish_xmas_card.shale` write. The Christmas card's sources are in
   xmas_card, plain JavaScript with no build. The
   screensavers' sources are in roc-screensaver, Safari Walk's in
   safari-walk, the markdown playground's (`markdown/` and `user_uploads/`,
   roc-markdown's `TESTING.md`, "What the box publishes") in roc-markdown,
-  and the JavaScript playground's and book's (`js/` and `js-book/`) in
-  roc-js-interpreter; they reach prod only through staging here;
+  the JavaScript playground's (`js/`) in kava-compiler, and its book's
+  (`js-book/`) in roc-js-interpreter; they reach prod only through
+  staging here;
 - **prod** is staging's files verbatim.
 
 **Deploying** is `shale site/deploy.shale`, run on the owner's sign-off
@@ -176,7 +178,7 @@ A page is a folder of the site: `site/live/<name>/` in staging, and
    script in `site/publish.shale`'s header, the staging line above
    and the README's commands.
 4. **Give it a card on the landing page**, unless it is unlisted (as
-   roc-js-interpreter's playground, `js/`, is). In `site/web/index.html`, a
+   the JavaScript playground, `js/`, is). In `site/web/index.html`, a
    `<section class="feature">` (or a `mini`) whose `data-app` is the
    folder's name, so the card shows the date from the first line of the
    page's PROVENANCE (`published <date>`).

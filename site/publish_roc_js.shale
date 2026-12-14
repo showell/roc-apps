@@ -1,9 +1,10 @@
 -- budget: programs=100 steps=100000000 read_bytes=200000000
--- This script publishes roc-js-interpreter's two pages to staging: the
--- JavaScript playground at site/live/js/ and its book, A JavaScript
--- Interpreter in Roc, at site/live/js-book/, as site/publish_markdown.shale
--- does for roc-markdown's playground. The landing page's KavaScript card
--- links the playground; no card links the book.
+-- This script publishes roc-js-interpreter's book, A JavaScript Interpreter
+-- in Roc, to staging at site/live/js-book/, as site/publish_markdown.shale
+-- does for roc-markdown's playground. No card links the book. The
+-- playground at site/live/js/ was roc-js-interpreter's Roc page until
+-- kava-compiler's replaced it; site/publish_kava_playground.shale publishes
+-- that one.
 --
 --   cd <roc-apps checkout> && shale site/publish_roc_js.shale
 --   cd <roc-apps checkout> && shale site/publish_roc_js.shale dry=1
@@ -12,31 +13,28 @@
 -- script refuses that checkout when it has changes of any kind (an untracked
 -- file included) or its HEAD is on no branch of GitHub's, so what is
 -- published is always a commit anyone can fetch. It builds there with the
--- repository's own scripts, one after the other: js/build.shale writes the
--- playground into the dev channel's build:roc-apps/next/js/, and
--- js-book/book.shale the book into build:roc-apps/next/js-book/ (the book is
--- built by the book builder of the roc-apps checkout at repos:roc-apps). A
--- build that leaves the checkout changed is refused.
+-- repository's own js-book/book.shale, which writes the book into the dev
+-- channel's build:roc-apps/next/js-book/ (the book is built by the book
+-- builder of the roc-apps checkout at repos:roc-apps). A build that leaves
+-- the checkout changed is refused.
 --
--- Each dev folder is copied over its staging folder whole, and each gets a
--- PROVENANCE: the Roc compiler, the roc-js-interpreter commit, and for the
--- playground a hash of its wasm. Then it checks what it copied: the
--- playground must hold exactly its page's files (index.html and the six
--- files js/build.shale names by their bytes), the book only pages, its
--- stylesheet and copy.js, and no `src`, `href`, `fetch` or `url()` URL in
--- either may start with `/`, and none but an `<a>`'s href may name a
--- network scheme (`https://`), so the book's links out stay, and so does
--- each page's empty icon, `data:,`. A failed check stops before git, leaving site/live/
--- changed and uncommitted. The two folders are committed alone, as one
--- commit with the PROVENANCE in its message, and pushed with git_push.
--- site/deploy.shale takes them to prod with the rest.
+-- The dev folder is copied over its staging folder whole, with a
+-- PROVENANCE: the Roc compiler and the roc-js-interpreter commit. Then it
+-- checks what it copied: the book must hold only pages, its pictures, its
+-- stylesheet and copy.js, and no `src`, `href`, `fetch` or `url()` URL may
+-- start with `/`, and none but an `<a>`'s href may name a network scheme
+-- (`https://`), so the book's links out stay, and so does each page's empty
+-- icon, `data:,`. A failed check stops before git, leaving site/live/
+-- changed and uncommitted. The folder is committed alone, one commit with
+-- the PROVENANCE in its message, and pushed with git_push.
+-- site/deploy.shale takes it to prod with the rest.
 --
 -- Option, for a proof that touches no staging:
 --
 --   dry=1    build, copy into build:roc-apps/publish_roc_js.dry/ (replaced
---            each run, left for reading), write the PROVENANCEs and check,
---            then compare each folder with today's site/live/ file by file,
---            PROVENANCE aside, and stop before git
+--            each run, left for reading), write the PROVENANCE and check,
+--            then compare the book with today's site/live/js-book/ file by
+--            file, PROVENANCE aside, and stop before git
 
 const JS = "repos:roc-js-interpreter"
 const REPO_URL = "https://github.com/showell/roc-js-interpreter"
@@ -45,9 +43,6 @@ const LIVE = "site/live"
 const DRY_DIR = "build:roc-apps/publish_roc_js.dry"
 const NEXT = "build:roc-apps/next"
 const STAGING = "http://localhost:9200/"
--- The playground's files: index.html, and those js/build.shale names by
--- their bytes, `<name>.<16 hex digits>.<ext>`.
-const PAGE_HASHED = {"js.wasm", "js_memory.js", "js_page.js", "js_painter.js", "js_runner.js", "js_samples.js"}
 const BOOK_FIXED = {"book.css", "copy.js", "index.html"}
 
 -- Stops the publish when roc-js-interpreter has a change of any kind.
@@ -62,7 +57,7 @@ end
 -- The roc-js-interpreter commit to publish, its full hash: clean, and on a
 -- branch of origin.
 function js_commit()
-  if not exists(JS .. "/js/build.shale") then fail("publish_roc_js: no roc-js-interpreter checkout at " .. JS) end
+  if not exists(JS .. "/js-book/book.shale") then fail("publish_roc_js: no roc-js-interpreter checkout at " .. JS) end
   refuse_changes("before the build")
   git_fetch(JS)
   local head = trim(must(run({"git", "rev-parse", "HEAD"}, {cwd = JS, timeout_ms = 10000, tail = 2})).out)
@@ -114,24 +109,11 @@ function sums_under(dir)
   return sums
 end
 
--- The playground's wasm, by its name under `page`.
-function page_wasm(page)
-  for f in files_under(page) do
-    if ends_with(f, ".wasm") then return f end
-  end
-  fail("publish_roc_js: " .. page .. " holds no wasm")
-end
-
-function provenance(head, pin, script, wasm_dir)
+function provenance(head, pin, script)
   local stamp = trim(must(run({"date", "-u", "+%Y-%m-%dT%H:%M:%SZ"}, {timeout_ms = 5000, tail = 2})).out)
   local text = "published " .. stamp .. "\n"
   text = text .. "roc " .. pin .. "\n"
   text = text .. "roc-js-interpreter " .. sub(head, 1, 8) .. " " .. REPO_URL .. "/commit/" .. head .. " (its " .. script .. ")\n"
-  if wasm_dir ~= nil then
-    local w = page_wasm(wasm_dir)
-    local sum = trim(must(run({"sha256sum", real(wasm_dir .. "/" .. w)}, {timeout_ms = 30000, tail = 2})).out)
-    text = text .. "sha256 " .. sub(sum, 1, 16) .. "  " .. stat(wasm_dir .. "/" .. w).size .. " bytes  " .. w .. "\n"
-  end
   return text
 end
 
@@ -141,29 +123,6 @@ function check_line(name, ok, detail)
   if not ok then verdict = "FAIL" end
   print(verdict .. "  " .. name .. ": " .. detail)
   if not ok then fail("publish_roc_js: the check of " .. name .. " failed; the copy is changed and not committed") end
-  return nil
-end
-
--- The playground holds PROVENANCE, index.html and each of PAGE_HASHED once,
--- by its hashed name, and nothing else.
-function check_page_files(page)
-  local found = files_under(page)
-  local left = {}
-  for f in found do
-    if f ~= "PROVENANCE" and f ~= "index.html" then push(left, f) end
-  end
-  local named = 0
-  for want in PAGE_HASHED do
-    local dot = find(want, ".")
-    local pattern = "^" .. sub(want, 1, dot - 1) .. "\\.[0-9a-f]{16}\\." .. sub(want, dot + 1, #want) .. "$"
-    local hits = 0
-    for f in left do
-      if re_find(f, pattern) ~= nil then hits = hits + 1 end
-    end
-    if hits == 1 then named = named + 1 end
-  end
-  local ok = has_item(found, "PROVENANCE") and has_item(found, "index.html") and #left == #PAGE_HASHED and named == #PAGE_HASHED
-  check_line("files", ok, page .. " holds " .. join(found, " ") .. "; expected PROVENANCE, index.html and " .. join(PAGE_HASHED, ", ") .. ", each named by its bytes")
   return nil
 end
 
@@ -266,9 +225,8 @@ function main()
     if staged.code ~= 0 then fail("publish_roc_js: roc-apps' index already holds staged changes; commit or unstage them first") end
   end
 
-  build("js/build.shale")
   build("js-book/book.shale")
-  refuse_changes("after the builds (one rewrote a tracked file or left an untracked one)")
+  refuse_changes("after the build (it rewrote a tracked file or left an untracked one)")
 
   local root = LIVE
   if DRY then
@@ -276,42 +234,33 @@ function main()
     mkdir(DRY_DIR)
     root = DRY_DIR
   end
-  local page = root .. "/js"
   local book = root .. "/js-book"
-  if exists(page) then remove_tree(page) end
   if exists(book) then remove_tree(book) end
-  copy(NEXT .. "/js", page)
   copy(NEXT .. "/js-book", book)
-  local page_text = provenance(head, pin, "js/build.shale", page)
-  local book_text = provenance(head, pin, "js-book/book.shale", nil)
-  create(page .. "/PROVENANCE", page_text)
+  local book_text = provenance(head, pin, "js-book/book.shale")
   create(book .. "/PROVENANCE", book_text)
-  print("js/PROVENANCE:\n" .. trim(page_text))
   print("js-book/PROVENANCE:\n" .. trim(book_text))
 
-  check_page_files(page)
   check_book_files(book)
-  check_relative(page)
   check_relative(book)
   check_no_review_widget(book)
 
   if DRY then
-    compare("js", page, LIVE .. "/js")
     compare("js-book", book, LIVE .. "/js-book")
     print("dry run: nothing committed; the copy is at " .. DRY_DIR)
     return nil
   end
 
-  must(run({"git", "add", "-A", "--", page, book}, {timeout_ms = 30000, tail = 5}))
-  local same = run({"git", "diff", "--cached", "--quiet", "--", page, book}, {timeout_ms = 10000, tail = 5})
+  must(run({"git", "add", "-A", "--", book}, {timeout_ms = 30000, tail = 5}))
+  local same = run({"git", "diff", "--cached", "--quiet", "--", book}, {timeout_ms = 10000, tail = 5})
   if same.code == 0 then
-    print("staging already has these pages; nothing to publish")
+    print("staging already has this book; nothing to publish")
     return nil
   end
-  local msg = "site: publish js and js-book (roc-js-interpreter's playground and book) to staging\n\njs/PROVENANCE:\n" .. page_text .. "\njs-book/PROVENANCE:\n" .. book_text
-  must(run({"git", "commit", "-q", "-F", "-", "--", page, book}, {timeout_ms = 60000, tail = 10, stdin = msg}))
+  local msg = "site: publish js-book (roc-js-interpreter's book) to staging\n\njs-book/PROVENANCE:\n" .. book_text
+  must(run({"git", "commit", "-q", "-F", "-", "--", book}, {timeout_ms = 60000, tail = 10, stdin = msg}))
   git_push(".")
-  print("published js and js-book to staging: " .. STAGING .. "js/ and " .. STAGING .. "js-book/")
+  print("published js-book to staging: " .. STAGING .. "js-book/")
   return nil
 end
 

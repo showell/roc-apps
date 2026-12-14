@@ -32,9 +32,11 @@ book.
 It also builds *JavaScript in Roc: A Compiler and an Interpreter*, the book of
 [roc-js-interpreter](https://github.com/showell/roc-js-interpreter), from a
 checkout of that repo beside this one. roc-js-interpreter holds a subset of
-JavaScript run by a bytecode VM in Roc, graded against node, and a web page
-that runs it; `site/publish_roc_js.shale` publishes the page and the book
-here, at /js/ and /js-book/. `site/publish_xmas_card.shale` publishes the
+JavaScript run by a bytecode VM in Roc, graded against node;
+`site/publish_roc_js.shale` publishes the book here, at /js-book/. The
+playground at /js/ is [kava-compiler](https://github.com/showell/kava-compiler)'s,
+the same JavaScript on its VM in OCaml compiled to WebAssembly, and
+`site/publish_kava_playground.shale` publishes it. `site/publish_xmas_card.shale` publishes the
 Christmas card from [xmas_card](https://github.com/showell/xmas_card), a
 cartoon in plain JavaScript, at /xmas-card/ (unlisted).
 
