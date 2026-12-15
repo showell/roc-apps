@@ -1,6 +1,3 @@
-published 2026-11-30T15:51:30Z
-roc-js-interpreter 87c1bcd2 canvas/corner/kava.html
-sha256 ce1201e93a58b9d8  4730 bytes  wasm_convention.js
-sha256 53cde0c8bab8c79f  566498 bytes  kava_module.js
-sha256 c9d9d04fdeb81574  9232 bytes  source_view.js
-sha256 8c6f88e4c22ecb09  2843 bytes  kava_driver.js
+published 2026-12-15T13:37:45Z
+kava-compiler 8e6a1343 oracles/wasm/programs/canvas/corner_page.kava (build_pages.shale, one self-contained page)
+sha256 b342bf05afbe7a97  467376 bytes  index.html
