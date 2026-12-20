@@ -7,8 +7,7 @@
 --   cd <roc-apps checkout> && shale site/publish_xmas_card_v4.shale
 --   cd <roc-apps checkout> && shale site/publish_xmas_card_v4.shale dry=1
 --
--- v4 is developed on xmas_card's branch v2, so the card's main is left
--- alone: the script takes the files straight from the commit at origin's v2
+-- The script takes the files straight from the commit at origin's main
 -- (after a fetch), with `git show`, so what is published is always a commit
 -- anyone can fetch, and no checkout is switched. It copies v4/play.html,
 -- v4/study.html (a study played as a movie) and v4/pull_plan.html (the
@@ -32,7 +31,7 @@
 --            then stop before git
 
 const CARD = "repos:xmas_card"
-const BRANCH = "v2"
+const BRANCH = "main"
 const REPO_URL = "https://github.com/showell/xmas_card"
 const DRY = arg("dry", 0) == 1
 const LIVE = "site/live/xmas-card-v4"
@@ -40,7 +39,7 @@ const DRY_DIR = "build:roc-apps/publish_xmas_card_v4.dry"
 const STAGING = "http://localhost:9200/"
 const MOST_FILE_BYTES = 4000000
 
--- The commit to publish: origin's v2, after a fetch, as a full hash.
+-- The commit to publish: origin's main, after a fetch, as a full hash.
 function card_commit()
   if not exists(CARD .. "/.git") then fail("publish_xmas_card_v4: no xmas_card checkout at " .. CARD) end
   git_fetch(CARD)
