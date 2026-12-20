@@ -1,5 +1,5 @@
-published 2026-12-14T12:17:18Z
-xmas_card 281cd312 https://github.com/showell/xmas_card/commit/281cd312831883f887a43228f7169d4c813a278c
+published 2026-12-20T20:04:48Z
+xmas_card 12dc7409 https://github.com/showell/xmas_card/commit/12dc7409cc846f250096a8932f340ef144329f8f
 2256 bytes  v4/actors/cat.mjs
 832 bytes  v4/actors/cat/at_rest.mjs
 1416 bytes  v4/actors/cat/head_aim.mjs
@@ -29,7 +29,7 @@ xmas_card 281cd312 https://github.com/showell/xmas_card/commit/281cd312831883f88
 2285 bytes  v4/actors/dog/steps_round.mjs
 988 bytes  v4/actors/dog/turns_on_feet.mjs
 790 bytes  v4/actors/dog/watches.mjs
-48813 bytes  v4/actors/husband.mjs
+48704 bytes  v4/actors/husband.mjs
 2511 bytes  v4/actors/husband/body_faults.mjs
 2718 bytes  v4/actors/husband/clearance.mjs
 6659 bytes  v4/actors/husband/footwork.mjs
@@ -113,7 +113,7 @@ xmas_card 281cd312 https://github.com/showell/xmas_card/commit/281cd312831883f88
 1170 bytes  v4/props/truck_size.mjs
 3438 bytes  v4/props/truck_turn.mjs
 6475 bytes  v4/pull_plan.html
-9921 bytes  v4/scenes/arrival.mjs
+10781 bytes  v4/scenes/arrival.mjs
 3122 bytes  v4/scenes/arrival_continuity.mjs
 11106 bytes  v4/scenes/studies/tree_pull.mjs
 5965 bytes  v4/study.html
@@ -134,7 +134,7 @@ xmas_card 281cd312 https://github.com/showell/xmas_card/commit/281cd312831883f88
 2290 bytes  v4/world/robot_body.mjs
 3620 bytes  v4/world/robot_reach.mjs
 2049 bytes  v4/world/segments.mjs
-9722 bytes  v4/world/sim.mjs
-3331 bytes  v4/world/solids.mjs
+10846 bytes  v4/world/sim.mjs
+3400 bytes  v4/world/solids.mjs
 1462 bytes  v4/world/spine.mjs
 4386 bytes  v4/world/ways.mjs
