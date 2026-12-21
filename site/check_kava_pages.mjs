@@ -1,23 +1,23 @@
-// check_kavascript.mjs loads each KavaScript page as the site hosts it
-// (site/live/kavascript/<name>/index.html, from a file: the pages need no
+// check_kava_pages.mjs loads each Kava page as the site hosts it
+// (site/live/kava/<name>/index.html, from a file: the pages need no
 // server, since each wasm module is base64 in a script) in headless
 // Chromium, and fails unless every page drew: after a few seconds its canvas
 // must hold a non-blank pixel, its error line (if it has one) must be empty,
 // and nothing may be thrown or said at the console's error level. It saves
 // one frame of each as <name>.png in the shots folder, <name> being the
 // page's folder; the landing page's card picture,
-// site/web/shared/kavascript-campfire.png, is campfire's.
+// site/web/shared/kava-campfire.png, is campfire's.
 //
-//   node site/check_kavascript.mjs <shots folder> <page file>...
+//   node site/check_kava_pages.mjs <shots folder> <page file>...
 //
-// site/publish_kavascript.shale runs it on the copies before committing them.
+// kava-compiler's scripts/publish_pages.shale runs it on the pages it stages.
 import { mkdirSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { evaluate, load, shot, sleep, tab, withBrowser } from "../tools/chromium.mjs";
 
 const [shots, ...files] = process.argv.slice(2);
 if (!shots || files.length === 0) {
-  console.error("usage: check_kavascript.mjs <shots folder> <page file>...");
+  console.error("usage: check_kava_pages.mjs <shots folder> <page file>...");
   process.exit(2);
 }
 mkdirSync(shots, { recursive: true });

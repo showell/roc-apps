@@ -81,7 +81,7 @@ the code should read.
   language or the input always has another spelling the refusals missed.
   Watch for a deny-list in disguise. If forgetting to list something lets
   it through, the list is a deny-list, even when each entry says what it
-  allows. The fix moves the allow-list up a level. In KavaScript's checker
+  allows. The fix moves the allow-list up a level. In Kava's checker
   (roc-js-interpreter), allow-listing what each conversion site takes
   still let through the sites nobody listed, and the answer was a
   signature for every built-in the typed code may call.

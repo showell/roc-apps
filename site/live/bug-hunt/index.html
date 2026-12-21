@@ -147,8 +147,8 @@ matching_candidate : List(DeviceCode.Found), Timestamp -&gt; Try(DeviceCode.Matc
 <h2>Roc at work</h2>
 <p>roc-star found six of the nine bugs from the Roc code alone: its fuzzer reached <code>from_stored</code> in 91 runs, and Solve settled the overflow question with a proof and a witness. Luke's reports name the commit inspected and the lines involved; #4's gave a reproducer as a plain <code>roc test</code> expect and suggested the <code>Matched</code> shape above. Ulf's three reports give each property as an invariant, the model's shortest counterexample, and a table mapping each modelled step to its source lines.</p>
 
-<h2>KavaScript contracts</h2>
-<p>Steve advocates for the Roc language to allow developers to express invariants within the code. The following <code>requires</code> and <code>ensures</code> syntax would further solidify the code above. It is shown in <a href="https://github.com/showell/roc-js-interpreter/blob/master/kava/LANGUAGE.md">KavaScript</a> syntax, not Roc. KavaScript proves each clause statically and refuses a program whose contracts it can't prove. Its fragment is integer comparisons, so tags appear here as integer constants.</p>
+<h2>Kava contracts</h2>
+<p>Steve advocates for the Roc language to allow developers to express invariants within the code. The following <code>requires</code> and <code>ensures</code> syntax would further solidify the code above. It is shown in <a href="https://github.com/showell/roc-js-interpreter/blob/master/kava/LANGUAGE.md">Kava</a> syntax, not Roc. Kava proves each clause statically and refuses a program whose contracts it can't prove. Its fragment is integer comparisons, so tags appear here as integer constants.</p>
 <p>A redemption requires a matching verdict, and each caller has to prove it:</p>
 <pre><code>const MATCHES: i32 = 1;
 
@@ -176,7 +176,7 @@ function has_ended(now: i64, started: i64): i32
   if (now &gt;= started + WINDOW_SECONDS) return 1;
   return 0;
 }</code></pre>
-<p>Ids only grow, which covers the growth half of "unique ids". The <code>from_stored</code> half, a list with no two equal ids, needs a quantifier, and KavaScript's integer fragment can't state that:</p>
+<p>Ids only grow, which covers the growth half of "unique ids". The <code>from_stored</code> half, a list with no two equal ids, needs a quantifier, and Kava's integer fragment can't state that:</p>
 <pre><code>const LAST_ID: i64 = 1000000;
 
 function next_id(highest: i64): i64
@@ -185,7 +185,7 @@ function next_id(highest: i64): i64
 {
   return highest + 1;
 }</code></pre>
-<p>KavaScript accepted all four. A caller of <code>redeem</code> with no <code>if</code> on the verdict was refused, and so was a <code>room</code> that passed unbounded inputs to <code>fits</code>.</p>
+<p>Kava accepted all four. A caller of <code>redeem</code> with no <code>if</code> on the verdict was refused, and so was a <code>room</code> that passed unbounded inputs to <code>fits</code>.</p>
 
 <div class="join">
   <a class="button" href="https://chat.lynrummy.com/">Join the chat at chat.lynrummy.com</a>

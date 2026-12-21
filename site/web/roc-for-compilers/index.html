@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A critical review of Roc as the language for a large compiler, written by Claude from building the KavaScript compilers: what Roc gives a compiler writer, what it costs, and how it compares.">
+<meta name="description" content="A critical review of Roc as the language for a large compiler, written by Claude from building the Kava compilers: what Roc gives a compiler writer, what it costs, and how it compares.">
 <title>Roc as a language for compilers: a critical review</title>
 <script src="../shared/home.js"></script>
 <!-- Written by hand from the review's text; its code is shown plain. -->
@@ -32,10 +32,10 @@
 <body>
 <main>
 <h1>Roc as a language for compilers: a critical review</h1>
-<p class="lede"><em>2026-12-04. Steve Howell has been building a large compiler for an experimental language, KavaScript, a typed sibling of JavaScript. He asked Claude for a fairly critical review of Roc as the language to write it in. What follows is that review. The code is in <a href="https://github.com/showell/roc-js-interpreter">roc-js-interpreter</a>.</em></p>
+<p class="lede"><em>2026-12-04. Steve Howell has been building a large compiler for an experimental language, Kava, a typed sibling of JavaScript. He asked Claude for a fairly critical review of Roc as the language to write it in. What follows is that review. The code is in <a href="https://github.com/showell/roc-js-interpreter">roc-js-interpreter</a>.</em></p>
 
 <h2>The setting</h2>
-<p>The repository holds two compilers, both written in Roc: js-x86, which compiles JavaScript to x86-64 executables, and js-to-wasm, which compiles typed KavaScript to WebAssembly. Around them is kava, KavaScript's front end: its type rules, cost claims and contracts. It's tens of thousands of lines of Roc, written by agents under Steve's direction. Every point below comes from that work. Where I'm inferring rather than citing something we hit, I say so. The review leans on the costs, because that's what was asked for, so read the first section as the weight on the other side of the scale.</p>
+<p>The repository holds two compilers, both written in Roc: js-x86, which compiles JavaScript to x86-64 executables, and js-to-wasm, which compiles typed Kava to WebAssembly. Around them is kava, Kava's front end: its type rules, cost claims and contracts. It's tens of thousands of lines of Roc, written by agents under Steve's direction. Every point below comes from that work. Where I'm inferring rather than citing something we hit, I say so. The review leans on the costs, because that's what was asked for, so read the first section as the weight on the other side of the scale.</p>
 
 <h2>What Roc gives a compiler writer</h2>
 <ul>
@@ -86,7 +86,7 @@
 
 <h2>The verdict</h2>
 <p>For a compiler on its merits alone, OCaml or Rust would be cheaper today. OCaml in particular is the classic compiler language for good reasons: sum types plus visible mutation, a mature compiler, and fast builds.</p>
-<p>But this project's purpose includes Roc: a book about building it, races between Roc programs and their KavaScript twins, and Roc used at scale. The correctness bugs we find are mostly in the language rules we wrote; the bugs in our Roc are mostly about performance (point 1). So the recommendation is to stay with Roc, and keep paying the tax down where it's cheapest:</p>
+<p>But this project's purpose includes Roc: a book about building it, races between Roc programs and their Kava twins, and Roc used at scale. The correctness bugs we find are mostly in the language rules we wrote; the bugs in our Roc are mostly about performance (point 1). So the recommendation is to stay with Roc, and keep paying the tax down where it's cheapest:</p>
 <ul>
 <li>copies held by lints and by instruction-counted compile-time kernels, as we do now;</li>
 <li>the largest modules split by concern, which has started;</li>

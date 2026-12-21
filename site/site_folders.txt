@@ -12,7 +12,7 @@
 #   rocco-emitters              site/build_rocco_emitters.shale writes it
 #   chess                       the chess toys' index, and the code page site/build_chess_code.shale writes
 #   bug-hunt                    the roc-chat bug hunt's postmortem, written by hand
-#   kava-hunt                   the KavaScript cost-claims writeup, written by hand
+#   kava-hunt                   the Kava cost-claims writeup, written by hand
 #   roc-for-compilers           a critical review of Roc for compilers, written by hand
 shared
 notes

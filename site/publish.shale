@@ -28,8 +28,8 @@
 -- request with no-store, so a publish there is live at once (a publish from
 -- another worktree is not on staging until it is merged there). Six other
 -- scripts write site/live/: site/publish_xmas_card.shale writes the
--- Christmas card (xmas-card/, unlisted), site/publish_kavascript.shale writes the
--- KavaScript pages (kavascript/soccer/, campfire/ and queens/), site/publish_screensavers.shale writes
+-- Christmas card (xmas-card/, unlisted), kava-compiler's scripts/publish_pages.shale writes the
+-- Kava pages (kava/soccer/, campfire/ and queens/), site/publish_screensavers.shale writes
 -- roc-screensaver's folders (welcome-to-roc/, bubbles/, tides/),
 -- site/publish_safari_walk.shale writes safari-walk/,
 -- site/publish_markdown.shale writes roc-markdown's playground (markdown/ and

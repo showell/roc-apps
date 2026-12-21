@@ -64,6 +64,12 @@ roc.lynrummy.com {
 		}
 		reverse_proxy __ESSAY_SURFACE_HOST_PORT__
 	}
+	# The Kava demo pages' old addresses, from when the language was called
+	# KavaScript: kavascript/<page>/ goes to kava/<page>/. 302, as Dog Park's
+	# old address below, so a later change of target reaches a browser that
+	# followed this one before.
+	@kavascript path_regexp kavascript ^/kavascript/(.*)$
+	redir @kavascript /kava/{re.kavascript.1} 302
 	file_server {
 		precompressed zstd gzip
 	}

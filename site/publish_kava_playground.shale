@@ -3,7 +3,7 @@
 -- site/live/js/: the playground's page on kava-compiler's VM, OCaml compiled
 -- to wasm by wasm_of_ocaml. It replaced roc-js-interpreter's Roc playground
 -- there; that repository's book, at site/live/js-book/, is still
--- site/publish_roc_js.shale's. The landing page's KavaScript card links the
+-- site/publish_roc_js.shale's. The landing page's Kava card links the
 -- playground.
 --
 --   cd <roc-apps checkout> && shale site/publish_kava_playground.shale
